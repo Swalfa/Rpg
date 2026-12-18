@@ -1,0 +1,87 @@
+// =====================================================================
+//  scr_novo_jogo  —  classes, dificuldades e início de uma nova aventura
+// =====================================================================
+
+// Classe = kit inicial de equipamentos (muda visual e status)
+function dados_classes() {
+    global.classes = {
+        guerreiro: {
+            nome: "Guerreiro", desc: "Linha de frente. Aguenta pancada e bate forte.",
+            equip: ["cota_malha", "espada_ferro", "escudo_madeira"]
+        },
+        mago: {
+            nome: "Mago", desc: "Frágil, mas suas magias ignoram armaduras.",
+            equip: ["manto_arcano", "cajado_carvalho", "amuleto_lua"]
+        },
+        ladino: {
+            nome: "Ladino", desc: "Rápido e furtivo. Age antes de quase todos.",
+            equip: ["capuz_couro", "tunica_linho", "adaga"]
+        }
+    };
+    global.lista_classes = ["guerreiro", "mago", "ladino"];
+}
+
+function dados_dificuldades() {
+    global.dificuldades = [
+        {
+            nome: "Fácil", desc: "Para curtir a história e explorar sem pressa.",
+            vida_inimigo: 0.75, dano_inimigo: 0.7, recompensa: 1.25, fuga: 0.25
+        },
+        {
+            nome: "Normal", desc: "A experiência pensada para o jogo.",
+            vida_inimigo: 1.0, dano_inimigo: 1.0, recompensa: 1.0, fuga: 0
+        },
+        {
+            nome: "Difícil", desc: "Cada luta é perigosa. Planeje bem cada turno.",
+            vida_inimigo: 1.35, dano_inimigo: 1.3, recompensa: 1.0, fuga: -0.15
+        }
+    ];
+    global.dificuldade = 1;
+}
+
+function dificuldade() {
+    return global.dificuldades[global.dificuldade];
+}
+
+// Começa uma aventura nova do zero
+function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) {
+    global.dificuldade    = _dificuldade;
+    global.flags          = {};
+    global.ouro           = 15;
+    global.inventario     = [];
+    global.retorno        = undefined;
+    global.combate        = undefined;
+    global.estado         = ESTADO.EXPLORAR;
+    global.bloqueio_input = 5;
+    global.capitulo       = 0;
+    global.tempo_jogo     = 0;     // segundos
+    global.reputacao      = 0;     // -100 (odiado) a 100 (herói)
+    global.hora           = 8;     // 0 a 24 (começa de manhã)
+    global.dia            = 1;
+    global.aprovacao      = {};    // aprovação de cada companheiro
+    global.camp_retorno   = undefined;
+
+    // ---------- herói criado pelo jogador ----------
+    var _heroi = new Personagem((_nome == "") ? "Herói" : _nome, _raca);
+    _heroi.classe     = _classe;
+    _heroi.cor_cabelo = _cor_cabelo;
+    _heroi.tom_pele   = _tom_pele;
+    var _kit = global.classes[$ _classe].equip;
+    for (var i = 0; i < array_length(_kit); i++) _heroi.equipar(_kit[i]);
+
+    global.grupo = [_heroi];
+
+    // ---------- companheiro inicial (complementa a classe do herói) ----------
+    // O outro (Lyra ou Bram) e a Mira podem ser recrutados na vila.
+    var _inicial = (_classe == "mago") ? "bram" : "lyra";
+    array_push(global.grupo, companheiro_criar(_inicial));
+    flag_set("recrutado_" + _inicial);
+    global.aprovacao[$ _inicial] = 10;   // já viajam juntos há alguns dias
+
+    // ---------- mochila inicial ----------
+    inv_adicionar("pocao_vida", 3);
+    inv_adicionar("erva_curativa", 2);
+    inv_adicionar("elmo_ferro");
+    inv_adicionar("escudo_madeira");
+    inv_adicionar("tunica_linho");
+}

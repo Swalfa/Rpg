@@ -1,0 +1,73 @@
+/// obj_player — Step
+if (global.estado != ESTADO.EXPLORAR) exit;
+if (global.bloqueio_input > 0) { global.bloqueio_input--; exit; }
+
+if (!movendo) {
+    var _h = input_check("direita") - input_check("esquerda");
+    var _v = input_check("baixo")   - input_check("cima");
+    if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
+
+    if (_h != 0 || _v != 0) {
+        if (_h > 0)      dir = DIR.DIREITA;
+        else if (_h < 0) dir = DIR.ESQUERDA;
+        else if (_v > 0) dir = DIR.BAIXO;
+        else             dir = DIR.CIMA;
+
+        var _nx = x + _h * TILE;
+        var _ny = y + _v * TILE;
+
+        // Encostou num inimigo do mapa -> luta
+        var _ini = instancia_no_tile(obj_inimigo_mapa, _nx, _ny);
+        if (_ini != noone) { _ini.iniciar(); exit; }
+
+        if (!posicao_bloqueada(_nx, _ny)) {
+            alvo_x  = _nx;
+            alvo_y  = _ny;
+            movendo = true;
+        }
+    } else {
+        anim = 0;
+    }
+
+    // Conversar com quem está na frente
+    if (TECLA_OK) {
+        var _vet = dir_para_vetor(dir);
+        var _npc = instancia_no_tile(obj_npc, x + _vet[0] * TILE, y + _vet[1] * TILE);
+        if (_npc != noone) { _npc.conversar(id); exit; }
+    }
+
+    // Menu de pausa
+    if (TECLA_PAUSA) {
+        instance_create_depth(0, 0, -1000, obj_pausa);
+        exit;
+    }
+
+    // Menu de equipamentos
+    if (TECLA_MENU) {
+        instance_create_depth(0, 0, -1000, obj_menu);
+        exit;
+    }
+}
+
+if (movendo) {
+    x = aproximar(x, alvo_x, VEL_MOVE);
+    y = aproximar(y, alvo_y, VEL_MOVE);
+    anim += 0.12;
+
+    if (x == alvo_x && y == alvo_y) {
+        movendo = false;
+
+        // Porta / saída para outro mapa
+        var _porta = instancia_no_tile(obj_porta, x, y);
+        if (_porta != noone) { _porta.atravessar(dir); exit; }
+
+        // Encontro aleatório no mato
+        var _no_mato = tile_em("Encontros", x + TILE / 2, y + TILE / 2) > 0 || instancia_no_tile(obj_mato, x, y) != noone;
+        if (_no_mato && random(1) < config_chance_encontro()) {
+            var _lista = global.encontros_padrao;
+            combate_iniciar(_lista[irandom(array_length(_lista) - 1)]);
+        }
+    }
+}
+
+depth = -y;

@@ -1,0 +1,116 @@
+// =====================================================================
+//  scr_desenho  —  desenha personagens em camadas (corpo + equipamentos)
+//
+//  Layout dos sprites (16x16, origem no canto superior esquerdo, 8 frames):
+//     frames 0-1 = baixo | 2-3 = esquerda | 4-5 = direita | 6-7 = cima
+//  Nomes:  spr_corpo_<raca>   ex: spr_corpo_elfo
+//          sprite definido no item  ex: spr_eq_espada_ferro
+//  Se o sprite não existir, é desenhado um boneco provisório colorido,
+//  então o jogo já roda sem nenhuma arte.
+// =====================================================================
+
+// Retângulo na "grade de pixels" 16x16 do boneco (x2/y2 exclusivos)
+function px_ret(_x, _y, _x1, _y1, _x2, _y2, _cor, _esc) {
+    draw_set_color(_cor);
+    draw_rectangle(_x + _x1 * _esc, _y + _y1 * _esc, _x + _x2 * _esc - 1, _y + _y2 * _esc - 1, false);
+}
+
+function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
+    var _alpha = draw_get_alpha();
+    var _passo = floor(_anim) mod 2;
+    var _sub   = _dir * 2 + _passo;
+
+    // ---------- CORPO (raça) ----------
+    var _spr = asset_get_index("spr_corpo_" + _p.raca);
+    if (_spr != -1) {
+        draw_sprite_ext(_spr, _sub, _x, _y, _esc, _esc, 0, c_white, _alpha);
+    } else {
+        var _r    = global.racas[$ _p.raca];
+        var _pele = _r.cor_pele;
+        var _tom  = _p[$ "tom_pele"] ?? 0;
+        if (_tom < 0) _pele = merge_color(_pele, c_white, 0.3);
+        if (_tom > 0) _pele = merge_color(_pele, c_black, 0.35);
+        var _cab  = _p[$ "cor_cabelo"] ?? _r.cor_cabelo;
+        // pernas (alternam ao andar)
+        px_ret(_x, _y, 5, 13, 7, 16 - _passo, make_color_rgb(70, 50, 40), _esc);
+        px_ret(_x, _y, 9, 13, 11, 15 + _passo, make_color_rgb(70, 50, 40), _esc);
+        // tronco e braços
+        px_ret(_x, _y, 4, 8, 12, 13, make_color_rgb(105, 95, 85), _esc);
+        px_ret(_x, _y, 3, 8, 4, 12, _pele, _esc);
+        px_ret(_x, _y, 12, 8, 13, 12, _pele, _esc);
+        // cabeça
+        px_ret(_x, _y, 5, 2, 11, 8, _pele, _esc);
+        if (_r.traco == "orelhas") {
+            px_ret(_x, _y, 3, 3, 5, 5, _pele, _esc);
+            px_ret(_x, _y, 11, 3, 13, 5, _pele, _esc);
+        }
+        // cabelo
+        if (_dir == DIR.CIMA) px_ret(_x, _y, 5, 2, 11, 7, _cab, _esc);
+        else                  px_ret(_x, _y, 5, 2, 11, 4, _cab, _esc);
+        // olhos
+        switch (_dir) {
+            case DIR.BAIXO:
+                px_ret(_x, _y, 6, 5, 7, 6, c_black, _esc);
+                px_ret(_x, _y, 9, 5, 10, 6, c_black, _esc);
+            break;
+            case DIR.ESQUERDA: px_ret(_x, _y, 5, 5, 6, 6, c_black, _esc); break;
+            case DIR.DIREITA:  px_ret(_x, _y, 10, 5, 11, 6, c_black, _esc); break;
+        }
+        // traços de raça
+        if (_dir != DIR.CIMA) {
+            if (_r.traco == "barba")  px_ret(_x, _y, 5, 6, 11, 10, _cab, _esc);
+            if (_r.traco == "presas") {
+                px_ret(_x, _y, 6, 7, 7, 8, c_white, _esc);
+                px_ret(_x, _y, 9, 7, 10, 8, c_white, _esc);
+            }
+        }
+        if (_r.traco == "chifres") {
+            px_ret(_x, _y, 5, 0, 6, 2, make_color_rgb(50, 30, 40), _esc);
+            px_ret(_x, _y, 10, 0, 11, 2, make_color_rgb(50, 30, 40), _esc);
+        }
+    }
+
+    // ---------- EQUIPAMENTOS (ordem das camadas) ----------
+    var _ordem = [SLOT.CORPO, SLOT.CABECA, SLOT.ESCUDO, SLOT.ARMA, SLOT.ACESSORIO];
+    for (var i = 0; i < array_length(_ordem); i++) {
+        var _slot = _ordem[i];
+        var _id = _p.equipado[_slot];
+        if (_id == undefined) continue;
+        var _it = global.itens[$ _id];
+
+        var _spr_eq = asset_get_index(_it.sprite);
+        if (_spr_eq != -1) {
+            draw_sprite_ext(_spr_eq, _sub, _x, _y, _esc, _esc, 0, c_white, _alpha);
+            continue;
+        }
+        // provisório: blocos coloridos
+        var _c = _it.cor;
+        var _lado_arma   = (_dir == DIR.ESQUERDA) ? 2 : 13;
+        var _lado_escudo = (_dir == DIR.ESQUERDA) ? 12 : 1;
+        switch (_slot) {
+            case SLOT.CORPO:     px_ret(_x, _y, 4, 8, 12, 13, _c, _esc); break;
+            case SLOT.CABECA:    px_ret(_x, _y, 4, 1, 12, 4, _c, _esc); break;
+            case SLOT.ARMA:      px_ret(_x, _y, _lado_arma, 4, _lado_arma + 1, 13, _c, _esc); break;
+            case SLOT.ESCUDO:    if (_dir != DIR.CIMA) px_ret(_x, _y, _lado_escudo, 8, _lado_escudo + 3, 13, _c, _esc); break;
+            case SLOT.ACESSORIO: if (_dir != DIR.CIMA) px_ret(_x, _y, 7, 8, 9, 10, _c, _esc); break;
+        }
+    }
+    draw_set_color(c_white);
+}
+
+function desenhar_inimigo(_dados, _x, _y, _esc) {
+    var _spr = asset_get_index(_dados.sprite);
+    if (_spr != -1) {
+        var _img = floor(current_time / 250) mod max(1, sprite_get_number(_spr));
+        draw_sprite_ext(_spr, _img, _x, _y, _esc, _esc, 0, c_white, draw_get_alpha());
+        return;
+    }
+    var _c = _dados.cor;
+    px_ret(_x, _y, 2, 6, 14, 15, _c, _esc);       // corpo
+    px_ret(_x, _y, 3, 3, 5, 6, _c, _esc);         // orelhas
+    px_ret(_x, _y, 11, 3, 13, 6, _c, _esc);
+    px_ret(_x, _y, 5, 8, 7, 10, c_red, _esc);     // olhos
+    px_ret(_x, _y, 9, 8, 11, 10, c_red, _esc);
+    px_ret(_x, _y, 6, 12, 10, 13, c_black, _esc); // boca
+    draw_set_color(c_white);
+}

@@ -1,0 +1,102 @@
+// =====================================================================
+//  scr_personagem  —  personagens do grupo e inimigos de combate
+// =====================================================================
+
+function Personagem(_nome, _raca) constructor {
+    nome = _nome;
+    raca = _raca;
+    lado = "grupo";
+
+    var _r = global.racas[$ _raca];
+    base = {
+        vida_max:  _r.vida_max,
+        ataque:    _r.ataque,
+        defesa:    _r.defesa,
+        magia:     _r.magia,
+        agilidade: _r.agilidade
+    };
+    habilidade = _r.habilidade;
+    equipado   = array_create(SLOT.TOTAL, undefined);   // id do item em cada slot
+    nivel = 1;
+    xp    = 0;
+    vida  = base.vida_max;
+
+    // aparência escolhida na criação (undefined/0 = padrão da raça)
+    classe     = "";
+    comp       = "";     // id do companheiro ("lyra", "bram", "mira"); "" = herói
+    cor_cabelo = undefined;
+    tom_pele   = 0;      // -1 mais clara | 0 padrão | 1 mais escura
+
+    // usados no combate
+    recarga    = 0;
+    defendendo = false;
+    flash      = 0;
+    pos_x = 0; pos_y = 0;
+
+    // Status total = base da raça + bônus de todos os equipamentos
+    static stat = function(_s) {
+        var _v = base[$ _s];
+        for (var i = 0; i < SLOT.TOTAL; i++) {
+            _v += item_bonus(equipado[i], _s);
+        }
+        return max(_v, 0);
+    };
+
+    // Equipa e devolve o item antigo daquele slot (ou undefined)
+    static equipar = function(_id) {
+        var _it = global.itens[$ _id];
+        if (_it == undefined || _it.tipo != "equip") return undefined;
+        var _antigo = equipado[_it.slot];
+        equipado[_it.slot] = _id;
+        vida = min(vida, stat("vida_max"));
+        return _antigo;
+    };
+
+    static desequipar = function(_slot) {
+        var _antigo = equipado[_slot];
+        equipado[_slot] = undefined;
+        vida = min(vida, stat("vida_max"));
+        return _antigo;
+    };
+
+    static vivo = function() { return vida > 0; };
+
+    static xp_proximo = function() { return nivel * 20; };
+
+    // Devolve true se subiu de nível
+    static ganhar_xp = function(_qtd) {
+        xp += _qtd;
+        var _subiu = false;
+        while (xp >= xp_proximo()) {
+            xp -= xp_proximo();
+            nivel++;
+            base.vida_max  += 5;
+            base.ataque    += 1;
+            base.defesa    += 1;
+            base.magia     += 1;
+            base.agilidade += 1;
+            _subiu = true;
+        }
+        if (_subiu) vida = stat("vida_max");
+        return _subiu;
+    };
+}
+
+function Inimigo(_tipo) constructor {
+    tipo  = _tipo;
+    dados = global.inimigos[$ _tipo];
+    nome  = dados.nome;
+    lado  = "inimigo";
+    vida_max_real = max(1, round(dados.vida_max * dificuldade().vida_inimigo));   // dificuldade
+    vida  = vida_max_real;
+    recarga    = 0;
+    defendendo = false;
+    flash      = 0;
+    pos_x = 0; pos_y = 0;
+
+    static stat  = function(_s) {
+        if (_s == "vida_max") return vida_max_real;
+        return dados[$ _s] ?? 0;
+    };
+    static vivo  = function()   { return vida > 0; };
+}

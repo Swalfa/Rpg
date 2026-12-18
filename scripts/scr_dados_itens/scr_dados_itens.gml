@@ -1,0 +1,93 @@
+// =====================================================================
+//  scr_dados_itens  —  banco de itens
+//  tipo "equip": vai num SLOT e dá "bonus" de status. Muda o visual:
+//     - se existir o sprite com o nome em "sprite", ele é desenhado por cima do corpo
+//     - se não existir, o boneco provisório usa a "cor"
+//  tipo "consumivel": usado no combate (cura).
+//  Status possíveis: vida_max, ataque, defesa, magia, agilidade
+// =====================================================================
+
+function dados_itens() {
+    global.itens = {
+        // ---------------- CABEÇA ----------------
+        capuz_couro: {
+            nome: "Capuz de Couro", tipo: "equip", slot: SLOT.CABECA,
+            bonus: { defesa: 1, agilidade: 1 },
+            cor: make_color_rgb(120, 80, 50), sprite: "spr_eq_capuz_couro",
+            desc: "Leve e discreto."
+        },
+        elmo_ferro: {
+            nome: "Elmo de Ferro", tipo: "equip", slot: SLOT.CABECA,
+            bonus: { defesa: 3, agilidade: -1 },
+            cor: make_color_rgb(175, 180, 190), sprite: "spr_eq_elmo_ferro",
+            desc: "Pesado, mas salva cabeças."
+        },
+        // ---------------- CORPO ----------------
+        tunica_linho: {
+            nome: "Túnica de Linho", tipo: "equip", slot: SLOT.CORPO,
+            bonus: { vida_max: 4 },
+            cor: make_color_rgb(70, 110, 160), sprite: "spr_eq_tunica_linho",
+            desc: "Roupa simples de viajante."
+        },
+        cota_malha: {
+            nome: "Cota de Malha", tipo: "equip", slot: SLOT.CORPO,
+            bonus: { defesa: 4, vida_max: 6, agilidade: -1 },
+            cor: make_color_rgb(150, 150, 165), sprite: "spr_eq_cota_malha",
+            desc: "Anéis de aço entrelaçados."
+        },
+        manto_arcano: {
+            nome: "Manto Arcano", tipo: "equip", slot: SLOT.CORPO,
+            bonus: { magia: 4, defesa: 1 },
+            cor: make_color_rgb(110, 60, 150), sprite: "spr_eq_manto_arcano",
+            desc: "Bordado com runas que brilham no escuro."
+        },
+        // ---------------- ARMA ----------------
+        adaga: {
+            nome: "Adaga", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 2, agilidade: 2 },
+            cor: make_color_rgb(200, 200, 210), sprite: "spr_eq_adaga",
+            desc: "Rápida e silenciosa."
+        },
+        espada_ferro: {
+            nome: "Espada de Ferro", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 5 },
+            cor: make_color_rgb(210, 215, 225), sprite: "spr_eq_espada_ferro",
+            desc: "Forjada por Borin."
+        },
+        cajado_carvalho: {
+            nome: "Cajado de Carvalho", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 1, magia: 5 },
+            cor: make_color_rgb(140, 100, 60), sprite: "spr_eq_cajado_carvalho",
+            desc: "Canaliza magia da natureza."
+        },
+        machado_guerra: {
+            nome: "Machado de Guerra", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 8, agilidade: -2 },
+            cor: make_color_rgb(95, 95, 110), sprite: "spr_eq_machado_guerra",
+            desc: "Lento e devastador."
+        },
+        // ---------------- ESCUDO ----------------
+        escudo_madeira: {
+            nome: "Escudo de Madeira", tipo: "equip", slot: SLOT.ESCUDO,
+            bonus: { defesa: 2 },
+            cor: make_color_rgb(150, 100, 60), sprite: "spr_eq_escudo_madeira",
+            desc: "Melhor que nada."
+        },
+        // ---------------- ACESSÓRIO ----------------
+        amuleto_lua: {
+            nome: "Amuleto da Lua", tipo: "equip", slot: SLOT.ACESSORIO,
+            bonus: { magia: 2, vida_max: 4 },
+            cor: make_color_rgb(180, 220, 255), sprite: "spr_eq_amuleto_lua",
+            desc: "Frio ao toque."
+        },
+        // ---------------- CONSUMÍVEIS ----------------
+        pocao_vida: {
+            nome: "Poção de Vida", tipo: "consumivel", cura: 25,
+            desc: "Recupera 25 de vida."
+        },
+        erva_curativa: {
+            nome: "Erva Curativa", tipo: "consumivel", cura: 10,
+            desc: "Recupera 10 de vida."
+        }
+    };
+}
