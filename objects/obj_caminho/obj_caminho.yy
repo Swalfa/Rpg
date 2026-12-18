@@ -9,8 +9,8 @@
   "name":"obj_caminho",
   "overriddenProperties":[],
   "parent":{
-    "name":"Mapa",
-    "path":"folders/Objetos/Mapa.yy",
+    "name":"Ambiente",
+    "path":"folders/Objetos/Estruturas/Ambiente.yy",
   },
   "parentObjectId":null,
   "persistent":false,

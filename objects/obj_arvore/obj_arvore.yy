@@ -8,8 +8,8 @@
   "name":"obj_arvore",
   "overriddenProperties":[],
   "parent":{
-    "name":"Mapa",
-    "path":"folders/Objetos/Mapa.yy",
+    "name":"Ambiente",
+    "path":"folders/Objetos/Estruturas/Ambiente.yy",
   },
   "parentObjectId":{
     "name":"obj_parede",

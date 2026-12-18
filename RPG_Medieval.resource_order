@@ -1,4 +1,23 @@
 {
-  "FolderOrderSettings":[],
-  "ResourceOrderSettings":[],
+  "FolderOrderSettings":[
+    {"name":"Entidades","order":1,"path":"folders/Objetos/Entidades.yy",},
+    {"name":"Jogador","order":2,"path":"folders/Objetos/Entidades/Jogador.yy",},
+    {"name":"NPCs","order":1,"path":"folders/Objetos/Entidades/NPCs.yy",},
+    {"name":"Acampamento","order":8,"path":"folders/Objetos/Estruturas/Acampamento.yy",},
+    {"name":"Ambiente","order":9,"path":"folders/Objetos/Estruturas/Ambiente.yy",},
+    {"name":"Construções","order":10,"path":"folders/Objetos/Estruturas/Construções.yy",},
+    {"name":"Infraestrutura","order":2,"path":"folders/Objetos/Sistemas/Infraestrutura.yy",},
+    {"name":"Interações","order":1,"path":"folders/Objetos/Sistemas/Interações.yy",},
+  ],
+  "ResourceOrderSettings":[
+    {"name":"obj_arvore","order":1,"path":"objects/obj_arvore/obj_arvore.yy",},
+    {"name":"obj_caminho","order":2,"path":"objects/obj_caminho/obj_caminho.yy",},
+    {"name":"obj_dialogo","order":1,"path":"objects/obj_dialogo/obj_dialogo.yy",},
+    {"name":"obj_menu_principal","order":2,"path":"objects/obj_menu_principal/obj_menu_principal.yy",},
+    {"name":"obj_menu","order":1,"path":"objects/obj_menu/obj_menu.yy",},
+    {"name":"obj_parede","order":1,"path":"objects/obj_parede/obj_parede.yy",},
+    {"name":"obj_pausa","order":3,"path":"objects/obj_pausa/obj_pausa.yy",},
+    {"name":"obj_porta","order":2,"path":"objects/obj_porta/obj_porta.yy",},
+    {"name":"obj_telhado","order":3,"path":"objects/obj_telhado/obj_telhado.yy",},
+  ],
 }

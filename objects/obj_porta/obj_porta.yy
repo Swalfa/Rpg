@@ -8,8 +8,8 @@
   "name":"obj_porta",
   "overriddenProperties":[],
   "parent":{
-    "name":"Mapa",
-    "path":"folders/Objetos/Mapa.yy",
+    "name":"Construções",
+    "path":"folders/Objetos/Estruturas/Construções.yy",
   },
   "parentObjectId":null,
   "persistent":false,

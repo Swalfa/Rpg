@@ -10,7 +10,7 @@
   "overriddenProperties":[],
   "parent":{
     "name":"Acampamento",
-    "path":"folders/Objetos/Acampamento.yy",
+    "path":"folders/Objetos/Estruturas/Acampamento.yy",
   },
   "parentObjectId":{
     "name":"obj_npc",

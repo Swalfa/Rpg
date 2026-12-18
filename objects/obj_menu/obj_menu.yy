@@ -10,8 +10,8 @@
   "name":"obj_menu",
   "overriddenProperties":[],
   "parent":{
-    "name":"Sistemas",
-    "path":"folders/Objetos/Sistemas.yy",
+    "name":"Infraestrutura",
+    "path":"folders/Objetos/Sistemas/Infraestrutura.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -10,7 +10,7 @@
   "overriddenProperties":[],
   "parent":{
     "name":"Inimigos",
-    "path":"folders/Objetos/Inimigos.yy",
+    "path":"folders/Objetos/Entidades/Inimigos.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -10,8 +10,8 @@
   "name":"obj_player",
   "overriddenProperties":[],
   "parent":{
-    "name":"Mapa",
-    "path":"folders/Objetos/Mapa.yy",
+    "name":"Jogador",
+    "path":"folders/Objetos/Entidades/Jogador.yy",
   },
   "parentObjectId":null,
   "persistent":false,

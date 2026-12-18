@@ -10,7 +10,7 @@
   "overriddenProperties":[],
   "parent":{
     "name":"NPCs",
-    "path":"folders/Objetos/NPCs.yy",
+    "path":"folders/Objetos/Entidades/NPCs.yy",
   },
   "parentObjectId":null,
   "persistent":false,

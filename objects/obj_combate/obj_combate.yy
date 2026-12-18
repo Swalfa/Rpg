@@ -10,8 +10,8 @@
   "name":"obj_combate",
   "overriddenProperties":[],
   "parent":{
-    "name":"Sistemas",
-    "path":"folders/Objetos/Sistemas.yy",
+    "name":"Interações",
+    "path":"folders/Objetos/Sistemas/Interações.yy",
   },
   "parentObjectId":null,
   "persistent":false,

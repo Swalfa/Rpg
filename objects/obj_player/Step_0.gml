@@ -3,7 +3,10 @@ if (global.estado != ESTADO.EXPLORAR) exit;
 if (global.bloqueio_input > 0) { global.bloqueio_input--; exit; }
 
 if (!movendo) {
+	// alterando movimentação para permitir diagonais sem quebrar a direção calculada no sistema e quebrar a interação com NPCs
     var _h = input_check("direita") - input_check("esquerda");
+	
+	
     var _v = input_check("baixo")   - input_check("cima");
     if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
 
