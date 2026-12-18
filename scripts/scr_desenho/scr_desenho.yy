@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_desenho",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Arte",
+    "path":"folders/Scripts/Arte.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

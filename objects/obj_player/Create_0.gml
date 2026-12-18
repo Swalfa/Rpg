@@ -4,6 +4,8 @@ y = floor(y / TILE) * TILE;
 dir     = DIR.BAIXO;
 movendo = false;
 anim    = 0;
+diag = true
+
 
 // Voltando de um combate ou chegando por uma porta
 if (global.retorno != undefined && global.retorno.sala == room) {

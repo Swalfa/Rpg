@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_config",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Configurações",
+    "path":"folders/Scripts/Configurações.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_ciclo_dia",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Jogo",
+    "path":"folders/Scripts/Jogo.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

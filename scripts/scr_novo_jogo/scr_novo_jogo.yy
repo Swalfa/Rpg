@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_novo_jogo",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Jogo",
+    "path":"folders/Scripts/Jogo.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_dados_racas",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Armazenamento",
+    "path":"folders/Scripts/Armazenamento.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

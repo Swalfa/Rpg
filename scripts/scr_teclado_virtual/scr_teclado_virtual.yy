@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_teclado_virtual",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Inputs",
+    "path":"folders/Scripts/Inputs.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

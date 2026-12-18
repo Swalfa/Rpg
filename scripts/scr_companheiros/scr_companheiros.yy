@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_companheiros",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Jogador",
+    "path":"folders/Scripts/Jogador.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

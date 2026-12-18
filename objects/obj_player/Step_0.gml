@@ -8,13 +8,18 @@ if (!movendo) {
 	
 	
     var _v = input_check("baixo")   - input_check("cima");
-    if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
+	
+	if (_h > 0) and (_v > 0) {diag = true}
+   // if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
 
     if (_h != 0 || _v != 0) {
+		
         if (_h > 0)      dir = DIR.DIREITA;
         else if (_h < 0) dir = DIR.ESQUERDA;
         else if (_v > 0) dir = DIR.BAIXO;
         else             dir = DIR.CIMA;
+		
+		
 
         var _nx = x + _h * TILE;
         var _ny = y + _v * TILE;
@@ -53,9 +58,18 @@ if (!movendo) {
 }
 
 if (movendo) {
-    x = aproximar(x, alvo_x, VEL_MOVE);
+	if (diag == true) {
+	x = aproximar(x, alvo_x, 1);
+    y = aproximar(y, alvo_y, 1);
+	anim += 0.12;
+	diag = false
+	} else {
+	x = aproximar(x, alvo_x, VEL_MOVE);
     y = aproximar(y, alvo_y, VEL_MOVE);
     anim += 0.12;
+	}
+	
+    
 
     if (x == alvo_x && y == alvo_y) {
         movendo = false;
