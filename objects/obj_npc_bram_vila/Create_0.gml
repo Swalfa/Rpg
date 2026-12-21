@@ -6,4 +6,5 @@ dialogo_id    = "bram_vila";
 equipamentos  = "cota_malha, machado_guerra";
 direcao       = DIR.ESQUERDA;
 sumir_se_flag = "recrutado_bram";
+retrato = "spr_retrato_bram";
 event_inherited();

@@ -4,6 +4,7 @@ var _d     = global.companheiros[$ comp];
 nome       = _d.nome;
 raca       = _d.raca;
 dialogo_id = _d.dialogo_camp;
+retrato = "spr_retrato_" + comp;
 event_inherited();
 // usa o próprio membro do grupo, assim aparece com os equipamentos atuais
 var _membro = companheiro_no_grupo(comp);
