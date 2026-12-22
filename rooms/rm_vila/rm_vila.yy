@@ -301,6 +301,7 @@
     {"name":"inst_6FED1649","path":"rooms/rm_vila/rm_vila.yy",},
     {"name":"inst_5495371A","path":"rooms/rm_vila/rm_vila.yy",},
     {"name":"inst_4745E5D1","path":"rooms/rm_vila/rm_vila.yy",},
+    {"name":"inst_73EB1802","path":"rooms/rm_vila/rm_vila.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -601,6 +602,7 @@
         {"$GMRInstance":"v4","%Name":"inst_6FED1649","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_6FED1649","objectId":{"name":"obj_cerca","path":"objects/obj_cerca/obj_cerca.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":464.0,"y":112.0,},
         {"$GMRInstance":"v4","%Name":"inst_5495371A","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_5495371A","objectId":{"name":"obj_barril","path":"objects/obj_barril/obj_barril.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":32.0,"y":80.0,},
         {"$GMRInstance":"v4","%Name":"inst_4745E5D1","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_4745E5D1","objectId":{"name":"obj_barril","path":"objects/obj_barril/obj_barril.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":32.0,"y":64.0,},
+        {"$GMRInstance":"v4","%Name":"inst_73EB1802","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_73EB1802","objectId":{"name":"obj_porta","path":"objects/obj_porta/obj_porta.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":320.0,"y":176.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRTileLayer":"","%Name":"Map","depth":200,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Map","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":18,"SerialiseWidth":40,"TileCompressedData":[
           -242,2,1,17,-19,18,1,19,-19,2,1,33,-19,34,1,35,-19,2,6,49,50,50,49,34,51,-8,50,1,34,-5,50,1,51,-22,2,

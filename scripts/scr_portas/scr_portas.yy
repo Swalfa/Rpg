@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_portas",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_portas",
+  "parent":{
+    "name":"Itens",
+    "path":"folders/Scripts/Itens.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
