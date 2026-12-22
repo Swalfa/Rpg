@@ -317,13 +317,13 @@ switch (aba) {
         // agulha (balança de leve, como uma bússola de verdade)
         var _ang = 90 + sin(tempo / 25) * 5;
         var _nx = _bx + lengthdir_x(14, _ang), _ny = _by + lengthdir_y(14, _ang);
-        var _sx = _bx - lengthdir_x(14, _ang), _sy = _by - lengthdir_y(14, _ang);
+        var _agx = _bx - lengthdir_x(14, _ang), _agy = _by - lengthdir_y(14, _ang);
         var _lx1 = _bx + lengthdir_x(3, _ang + 90), _ly1 = _by + lengthdir_y(3, _ang + 90);
         var _lx2 = _bx + lengthdir_x(3, _ang - 90), _ly2 = _by + lengthdir_y(3, _ang - 90);
         draw_set_color(make_color_rgb(200, 40, 40));
         draw_triangle(_nx, _ny, _lx1, _ly1, _lx2, _ly2, false);
         draw_set_color(make_color_rgb(70, 70, 80));
-        draw_triangle(_sx, _sy, _lx1, _ly1, _lx2, _ly2, false);
+        draw_triangle(_agx, _agy, _lx1, _ly1, _lx2, _ly2, false);
         draw_set_color(make_color_rgb(200, 160, 70));
         draw_circle(_bx, _by, 2, false);
 
