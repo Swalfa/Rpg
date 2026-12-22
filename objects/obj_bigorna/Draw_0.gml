@@ -1,0 +1,1 @@
+draw_sprite(spr_bigorna, 0, x, y);

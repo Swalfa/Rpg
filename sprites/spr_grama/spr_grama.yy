@@ -17,7 +17,7 @@
   "gridX":0,
   "gridY":0,
   "height":16,
-  "HTile":false,
+  "HTile":true,
   "layers":[
     {"$GMImageLayer":"","%Name":"c6401b0c-58ee-4d73-92d5-801461996468","blendMode":0,"displayName":"default","isLocked":false,"name":"c6401b0c-58ee-4d73-92d5-801461996468","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
@@ -85,6 +85,6 @@
     "path":"texturegroups/Default",
   },
   "type":0,
-  "VTile":false,
+  "VTile":true,
   "width":16,
 }

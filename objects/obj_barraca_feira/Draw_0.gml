@@ -1,0 +1,1 @@
+draw_sprite(spr_barraca_feira, 0, x, y - 16);

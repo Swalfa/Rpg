@@ -26,8 +26,8 @@
   "nineSlice":null,
   "origin":0,
   "parent":{
-    "name":"Mapa",
-    "path":"folders/Sprites/Mapa.yy",
+    "name":"Construções",
+    "path":"folders/Sprites/Construções.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

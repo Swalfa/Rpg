@@ -1,0 +1,1 @@
+draw_sprite(spr_caixote, 0, x, y);

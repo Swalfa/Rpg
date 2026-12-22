@@ -1,0 +1,1 @@
+draw_sprite(spr_barril, 0, x, y);
