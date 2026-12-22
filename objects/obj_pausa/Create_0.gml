@@ -34,19 +34,24 @@ cfg_ui = new ConfigUI(cx1, cy1, cx2, cy2);
 
 // ---------- Sistema ----------
 sis_opcoes = ["Continuar jogo", no_acampamento() ? "Voltar à aventura" : "Ir ao acampamento",
-              "Salvar jogo", "Sair para o menu principal"];
+              "Salvar jogo", "Carregar jogo", "Sair para o menu principal"];          // <<< NOVO: "Carregar jogo"
 sis_sel    = 0;
-sis_rect   = function(_i) { return [GUI_W / 2 - 150, 112 + _i * 44, GUI_W / 2 + 150, 146 + _i * 44]; };
+sis_rect   = function(_i) { return [GUI_W / 2 - 150, 100 + _i * 38, GUI_W / 2 + 150, 130 + _i * 38]; };   // <<< NOVO: 5 botões
 mensagem   = "";
 msg_t      = 0;
-resumo     = save_resumo();
+resumo     = save_resumo(global.slot_atual);                                         // <<< NOVO
+
+// ---------- slots de save ----------                                               <<< NOVO
+slots_ui      = undefined;   // tela de slots aberta por cima da pausa
+sair_depois   = false;       // "Salvar e sair": depois de salvar, vai para o menu
+carregar_slot = -1;          // slot a carregar quando a tela escurecer
 
 confirmando = false;   // janela "sair sem salvar?"
 conf_opcoes = ["Salvar e sair", "Sair sem salvar", "Cancelar"];
 conf_sel    = 0;
 conf_rect   = function(_i) { return [GUI_W / 2 - 110, 186 + _i * 30, GUI_W / 2 + 110, 210 + _i * 30]; };
 
-saindo = false;        // indo para o menu principal
+saindo = false;        // indo para o menu principal (ou carregando um save)
 fade   = 0;
 
 // ---------- ações ----------
@@ -57,14 +62,21 @@ fechar = function() {
     global.bloqueio_input = 5;
 };
 
+// grava no slot em uso (usado pelo "Salvar e sair" quando o jogo já tem slot)        <<< NOVO
 salvar = function() {
-    if (salvar_jogo()) {
-        mensagem = "Jogo salvo!";
-        resumo   = save_resumo();
+    if (salvar_jogo(global.slot_atual)) {
+        mensagem = "Jogo salvo no Slot " + string(global.slot_atual + 1) + "!";
+        resumo   = save_resumo(global.slot_atual);
     } else {
         mensagem = "Não foi possível salvar.";
     }
     msg_t = 150;
+};
+
+// abre a tela de slots ("salvar" ou "carregar")                                      <<< NOVO
+abrir_slots = function(_modo, _sair = false) {
+    slots_ui    = new SlotsUI(_modo);
+    sair_depois = _sair;
 };
 
 sair_para_menu = function() {
@@ -76,14 +88,19 @@ escolher_sistema = function(_i) {
         case "Continuar jogo":             fechar(); break;
         case "Ir ao acampamento":          fechar(); acampamento_ir(); break;
         case "Voltar à aventura":          fechar(); acampamento_sair(); break;
-        case "Salvar jogo":                salvar(); break;
+        case "Salvar jogo":                abrir_slots("salvar"); break;       // <<< NOVO
+        case "Carregar jogo":              abrir_slots("carregar"); break;     // <<< NOVO
         case "Sair para o menu principal": confirmando = true; conf_sel = 0; break;
     }
 };
 
 escolher_confirmacao = function(_i) {
     switch (_i) {
-        case 0: salvar(); sair_para_menu(); break;
+        case 0:   // salvar e sair                                                    <<< NOVO
+            confirmando = false;
+            if (global.slot_atual >= 0) { salvar(); sair_para_menu(); }
+            else abrir_slots("salvar", true);      // primeira vez: escolhe o slot
+        break;
         case 1: sair_para_menu(); break;
         case 2: confirmando = false; break;
     }

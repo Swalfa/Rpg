@@ -50,6 +50,7 @@ function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) 
     global.ouro           = 15;
     global.inventario     = [];
     global.retorno        = undefined;
+	    global.slot_atual     = -1;    // escolhe o slot na primeira vez que salvar
     global.combate        = undefined;
     global.estado         = ESTADO.EXPLORAR;
     global.bloqueio_input = 5;

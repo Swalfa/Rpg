@@ -10,6 +10,9 @@ if (!movendo) {
     var _v = input_check("baixo")   - input_check("cima");
 	
 	if (_h > 0) and (_v > 0) {diag = true}
+	
+	//particulas dos passos
+	part_particles_create(global.particulas, x + 8, y + 15, global.pt_poeira, 3);
    // if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
 
     if (_h != 0 || _v != 0) {

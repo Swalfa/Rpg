@@ -1,14 +1,39 @@
 // =====================================================================
-//  scr_save  —  salvar e carregar o jogo (arquivo JSON)
+//  scr_save  —  slots de save (cada slot é um arquivo JSON)
+//  Slot 0 = save1.json, slot 1 = save2.json ...  (o save1.json antigo vira o Slot 1)
 // =====================================================================
 
-#macro ARQUIVO_SAVE "save1.json"
+#macro SAVE_SLOTS 4                 // quantos slots aparecem nos menus
 
-function save_existe() {
-    return file_exists(ARQUIVO_SAVE);
+global.slot_atual = -1;             // slot do jogo em andamento (-1 = ainda não salvou)
+
+function save_arquivo(_slot) {
+    return "save" + string(_slot + 1) + ".json";
 }
 
-function salvar_jogo() {
+// Sem argumento: existe algum save em qualquer slot?
+function save_existe(_slot = -1) {
+    if (_slot >= 0) return file_exists(save_arquivo(_slot));
+    for (var i = 0; i < SAVE_SLOTS; i++) if (file_exists(save_arquivo(i))) return true;
+    return false;
+}
+
+function apagar_save(_slot) {
+    if (file_exists(save_arquivo(_slot))) file_delete(save_arquivo(_slot));
+    if (global.slot_atual == _slot) global.slot_atual = -1;
+}
+
+// Nome amigável da sala para mostrar no slot
+function nome_local(_sala_nome) {
+    switch (_sala_nome) {
+        case "rm_vila":         return "Vila";
+        case "rm_acampamento":  return "Acampamento";
+    }
+    return string_replace(_sala_nome, "rm_", "");
+}
+
+function salvar_jogo(_slot = global.slot_atual) {
+    if (_slot < 0) _slot = 0;
     if (!instance_exists(obj_player)) return false;
 
     var _grupo = [];
@@ -27,6 +52,7 @@ function salvar_jogo() {
     var _dados = {
         versao:      1,
         data:        date_datetime_string(date_current_datetime()),
+        momento:     date_current_datetime(),   // número: serve para achar o save mais recente
         sala:        room_get_name(room),
         x:           obj_player.alvo_x,
         y:           obj_player.alvo_y,
@@ -47,35 +73,82 @@ function salvar_jogo() {
         grupo:       _grupo
     };
 
-    var _f = file_text_open_write(ARQUIVO_SAVE);
+    var _f = file_text_open_write(save_arquivo(_slot));
     if (_f == -1) return false;
     file_text_write_string(_f, json_stringify(_dados));
     file_text_close(_f);
+    global.slot_atual = _slot;
     return true;
 }
 
-function ler_save() {
-    if (!save_existe()) return undefined;
-    var _f = file_text_open_read(ARQUIVO_SAVE);
+function ler_save(_slot) {
+    if (_slot < 0 || !save_existe(_slot)) return undefined;
+    var _f = file_text_open_read(save_arquivo(_slot));
     if (_f == -1) return undefined;
     var _txt = "";
     while (!file_text_eof(_f)) _txt += file_text_readln(_f);
     file_text_close(_f);
     try { return json_parse(_txt); }
-    catch (_erro) { show_debug_message("Save corrompido: " + string(_erro)); return undefined; }
+    catch (_erro) { show_debug_message("Save corrompido no slot " + string(_slot + 1) + ": " + string(_erro)); return undefined; }
 }
 
-// Resumo para mostrar no menu principal
-function save_resumo() {
-    var _d = ler_save();
-    if (_d == undefined) return "";
+// Slot salvo por último (para o "Continuar"). -1 se não houver nenhum.
+function save_mais_recente() {
+    var _melhor = -1, _momento = -1;
+    for (var i = 0; i < SAVE_SLOTS; i++) {
+        var _d = ler_save(i);
+        if (_d == undefined) continue;
+        var _m = _d[$ "momento"] ?? 0;          // saves antigos não têm "momento"
+        if (_m > _momento) { _momento = _m; _melhor = i; }
+    }
+    return _melhor;
+}
+
+// Tudo que a tela de slots precisa mostrar (undefined = slot vazio/corrompido)
+function save_info(_slot) {
+    var _d = ler_save(_slot);
+    if (_d == undefined) return undefined;
     var _cap = global.capitulos[clamp(_d.capitulo, 0, array_length(global.capitulos) - 1)];
-    return "Cap. " + string(_d.capitulo + 1) + ": " + _cap.titulo + "  -  " + tempo_texto(_d.tempo_jogo) + "  -  " + _d.data;
+    var _h   = _d.grupo[0];
+
+    // bonequinho do herói, com o equipamento que estava usando
+    var _p = new Personagem(_h.nome, _h.raca);
+    _p.classe     = _h.classe;
+    _p.cor_cabelo = (_h.cor_cabelo == -1) ? undefined : _h.cor_cabelo;
+    _p.tom_pele   = _h.tom_pele;
+    for (var s = 0; s < SLOT.TOTAL; s++) _p.equipado[s] = (_h.equipado[s] == "") ? undefined : _h.equipado[s];
+
+    return {
+        heroi:      _p,
+        nome:       _h.nome,
+        descricao:  global.racas[$ _h.raca].nome + " " + global.classes[$ _h.classe].nome + "  -  Nv. " + string(_h.nivel),
+        capitulo:   "Cap. " + string(_d.capitulo + 1) + ": " + _cap.titulo,
+        local:      nome_local(_d.sala),
+        tempo:      tempo_texto(_d.tempo_jogo),
+        data:       data_curta(_d),
+        dificuldade: global.dificuldades[clamp(_d.dificuldade, 0, array_length(global.dificuldades) - 1)].nome,
+        grupo:      array_length(_d.grupo)
+    };
 }
 
-// Carrega e prepara tudo. Depois é só ir para global.retorno.sala
-function carregar_jogo() {
-    var _d = ler_save();
+// "22/12/2026 10:22" (saves antigos usam o texto que foi gravado)
+function data_curta(_d) {
+    var _m = _d[$ "momento"];
+    if (_m == undefined) return _d.data;
+    var _dd = function(_n) { return (_n < 10 ? "0" : "") + string(_n); };
+    return _dd(date_get_day(_m)) + "/" + _dd(date_get_month(_m)) + "/" + string(date_get_year(_m))
+         + " " + _dd(date_get_hour(_m)) + ":" + _dd(date_get_minute(_m));
+}
+
+// Resumo em uma linha (menu principal / pausa)
+function save_resumo(_slot = save_mais_recente()) {
+    var _i = save_info(_slot);
+    if (_i == undefined) return "";
+    return "Slot " + string(_slot + 1) + "  -  " + _i.nome + "  -  " + _i.capitulo + "  -  " + _i.tempo;
+}
+
+function carregar_jogo(_slot) {
+    var _d = ler_save(_slot);
     if (_d == undefined) return false;
 
     global.dificuldade    = _d.dificuldade;
@@ -121,5 +194,6 @@ function carregar_jogo() {
     var _sala = asset_get_index(_d.sala);
     if (_sala == -1) _sala = asset_get_index("rm_vila");
     global.retorno = { sala: _sala, x: _d.x, y: _d.y, dir: _d.dir };
+    global.slot_atual = _slot;          // salvar de novo grava no mesmo slot
     return true;
 }

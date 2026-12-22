@@ -432,12 +432,12 @@ switch (aba) {
         if (msg_t > 0) {
             draw_set_alpha(min(1, msg_t / 30));
             draw_set_color(_verde);
-            draw_text(GUI_W / 2, 292, mensagem);
+            draw_text(GUI_W / 2, 296, mensagem);                                  // <<< NOVO (296)
             draw_set_alpha(1);
         }
         draw_set_color(_cinza);
         draw_text(GUI_W / 2, 336 - 8, "Tempo de jogo: " + tempo_texto(global.tempo_jogo));
-        draw_text(GUI_W / 2, 314, (resumo != "") ? "Último save: " + resumo : "Nenhum jogo salvo ainda.");
+        draw_text(GUI_W / 2, 314, (resumo != "") ? "Save atual: " + resumo : "Este jogo ainda não foi salvo.");   // <<< NOVO
     break;
 }
 
@@ -472,6 +472,9 @@ if (confirmando) {
         draw_text(GUI_W / 2, (_r[1] + _r[3]) / 2, conf_opcoes[i]);
     }
 }
+
+// tela de slots (salvar / carregar) por cima de tudo                              <<< NOVO
+if (slots_ui != undefined) slots_ui.draw();
 
 // fade ao sair
 if (fade > 0) {
