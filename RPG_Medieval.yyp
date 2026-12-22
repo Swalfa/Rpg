@@ -158,6 +158,7 @@
     {"id":{"name":"spr_muro","path":"sprites/spr_muro/spr_muro.yy",},},
     {"id":{"name":"spr_placa","path":"sprites/spr_placa/spr_placa.yy",},},
     {"id":{"name":"spr_poco","path":"sprites/spr_poco/spr_poco.yy",},},
+    {"id":{"name":"spr_portas","path":"sprites/spr_portas/spr_portas.yy",},},
     {"id":{"name":"spr_poste","path":"sprites/spr_poste/spr_poste.yy",},},
     {"id":{"name":"spr_saco_dormir","path":"sprites/spr_saco_dormir/spr_saco_dormir.yy",},},
     {"id":{"name":"spr_tenda","path":"sprites/spr_tenda/spr_tenda.yy",},},
