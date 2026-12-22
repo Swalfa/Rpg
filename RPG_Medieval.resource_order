@@ -16,8 +16,8 @@
     {"name":"Jogo","order":3,"path":"folders/Scripts/Jogo.yy",},
     {"name":"Sprites","order":8,"path":"folders/Sprites.yy",},
     {"name":"equipamentos","order":8,"path":"folders/Sprites/equipamentos.yy",},
-    {"name":"Mapa","order":9,"path":"folders/Sprites/Mapa.yy",},
     {"name":"inimigos","order":7,"path":"folders/Sprites/inimigos.yy",},
+    {"name":"Mapa","order":9,"path":"folders/Sprites/Mapa.yy",},
     {"name":"Personagens","order":6,"path":"folders/Sprites/Personagens.yy",},
   ],
   "ResourceOrderSettings":[
@@ -69,5 +69,7 @@
     {"name":"spr_inimigo_esqueleto","order":3,"path":"sprites/spr_inimigo_esqueleto/spr_inimigo_esqueleto.yy",},
     {"name":"spr_inimigo_goblin","order":1,"path":"sprites/spr_inimigo_goblin/spr_inimigo_goblin.yy",},
     {"name":"spr_mato","order":2,"path":"sprites/spr_mato/spr_mato.yy",},
+    {"name":"Sprite29","order":10,"path":"sprites/Sprite29/Sprite29.yy",},
+    {"name":"Acampamento","order":9,"path":"tilesets/Acampamento/Acampamento.yy",},
   ],
 }
