@@ -12,15 +12,15 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"3487d33f-6802-43cb-9747-69d1faf79fc1","name":"3487d33f-6802-43cb-9747-69d1faf79fc1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"0eb5f777-ef8c-4ca6-b615-f4942e6d64fa","name":"0eb5f777-ef8c-4ca6-b615-f4942e6d64fa","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"aa1e0975-f2c5-4892-9e8c-005e571b0aa2","name":"aa1e0975-f2c5-4892-9e8c-005e571b0aa2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"4db8d7c2-5af0-4793-a809-bbcaaa215a61","name":"4db8d7c2-5af0-4793-a809-bbcaaa215a61","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
   "height":16,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"81c66959-2d7a-4f45-aa4b-edba6be7801c","blendMode":0,"displayName":"default","isLocked":false,"name":"81c66959-2d7a-4f45-aa4b-edba6be7801c","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"141840ea-08c0-4a5a-9173-659fe9b190e2","blendMode":0,"displayName":"default","isLocked":false,"name":"141840ea-08c0-4a5a-9173-659fe9b190e2","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_inimigo_bandido",
   "nineSlice":null,
@@ -70,11 +70,11 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"3487d33f-6802-43cb-9747-69d1faf79fc1","path":"sprites/spr_inimigo_bandido/spr_inimigo_bandido.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"fa320038-7116-4573-8dc8-07125cfc6202","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"aa1e0975-f2c5-4892-9e8c-005e571b0aa2","path":"sprites/spr_inimigo_bandido/spr_inimigo_bandido.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"15cc25cb-e940-44e9-9713-f169ecbba179","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0eb5f777-ef8c-4ca6-b615-f4942e6d64fa","path":"sprites/spr_inimigo_bandido/spr_inimigo_bandido.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"cf82ce71-3794-44c8-a3e0-4376bf424019","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4db8d7c2-5af0-4793-a809-bbcaaa215a61","path":"sprites/spr_inimigo_bandido/spr_inimigo_bandido.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"4189c5e6-7e88-46d2-bd9c-f92a36115a60","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

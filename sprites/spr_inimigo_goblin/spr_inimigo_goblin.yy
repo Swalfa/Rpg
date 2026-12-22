@@ -12,15 +12,15 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"751fb2ad-5d99-4021-9b68-f4b348c63add","name":"751fb2ad-5d99-4021-9b68-f4b348c63add","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"b98b58b3-c9b1-4f57-bf4f-0b0d468496f7","name":"b98b58b3-c9b1-4f57-bf4f-0b0d468496f7","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1eecba41-e94e-4fd6-81bd-97741c41a0c5","name":"1eecba41-e94e-4fd6-81bd-97741c41a0c5","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"46e0e53c-5adc-4ac8-bedc-329d44c932ad","name":"46e0e53c-5adc-4ac8-bedc-329d44c932ad","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
   "height":16,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"6c26d37e-7f6c-4ac9-8252-3a79fccb15f0","blendMode":0,"displayName":"default","isLocked":false,"name":"6c26d37e-7f6c-4ac9-8252-3a79fccb15f0","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"1b99eee3-9d41-48d0-a22e-4f47382b3e4c","blendMode":0,"displayName":"default","isLocked":false,"name":"1b99eee3-9d41-48d0-a22e-4f47382b3e4c","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_inimigo_goblin",
   "nineSlice":null,
@@ -70,11 +70,11 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"751fb2ad-5d99-4021-9b68-f4b348c63add","path":"sprites/spr_inimigo_goblin/spr_inimigo_goblin.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a636324a-c302-49c1-9ae3-f2a9875dfd8a","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1eecba41-e94e-4fd6-81bd-97741c41a0c5","path":"sprites/spr_inimigo_goblin/spr_inimigo_goblin.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"d0e3a479-a9d8-4a36-a0bd-b28121e6fd08","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b98b58b3-c9b1-4f57-bf4f-0b0d468496f7","path":"sprites/spr_inimigo_goblin/spr_inimigo_goblin.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"75f0249e-dafa-4ef4-9976-805be92821ed","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"46e0e53c-5adc-4ac8-bedc-329d44c932ad","path":"sprites/spr_inimigo_goblin/spr_inimigo_goblin.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"765f90b1-cc10-472c-a23c-9cd28a48a039","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
