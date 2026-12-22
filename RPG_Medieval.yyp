@@ -158,6 +158,8 @@
     {"id":{"name":"spr_saco_dormir","path":"sprites/spr_saco_dormir/spr_saco_dormir.yy",},},
     {"id":{"name":"spr_tenda","path":"sprites/spr_tenda/spr_tenda.yy",},},
     {"id":{"name":"spr_tronco","path":"sprites/spr_tronco/spr_tronco.yy",},},
+    {"id":{"name":"Sprite29","path":"sprites/Sprite29/Sprite29.yy",},},
+    {"id":{"name":"Acampamento","path":"tilesets/Acampamento/Acampamento.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",

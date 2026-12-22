@@ -92,5 +92,7 @@
     {"name":"spr_poste","order":9,"path":"sprites/spr_poste/spr_poste.yy",},
     {"name":"spr_tenda","order":4,"path":"sprites/spr_tenda/spr_tenda.yy",},
     {"name":"spr_tronco","order":1,"path":"sprites/spr_tronco/spr_tronco.yy",},
+    {"name":"Sprite29","order":10,"path":"sprites/Sprite29/Sprite29.yy",},
+    {"name":"Acampamento","order":9,"path":"tilesets/Acampamento/Acampamento.yy",},
   ],
 }
