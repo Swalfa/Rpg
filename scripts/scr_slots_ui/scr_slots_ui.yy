@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_slots_ui",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_slots_ui",
+  "parent":{
+    "name":"Configurações",
+    "path":"folders/Scripts/Configurações.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

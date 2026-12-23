@@ -10,6 +10,9 @@ if (!movendo) {
     var _v = input_check("baixo")   - input_check("cima");
 	
 	if (_h > 0) and (_v > 0) {diag = true}
+	
+	//particulas dos passos
+	part_particles_create(global.particulas, x + 8, y + 15, global.pt_poeira, 3);
    // if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
 
     if (_h != 0 || _v != 0) {
@@ -28,6 +31,10 @@ if (!movendo) {
         var _ini = instancia_no_tile(obj_inimigo_mapa, _nx, _ny);
         if (_ini != noone) { _ini.iniciar(); exit; }
 
+        // Porta na frente: porta fechada abre ao andar contra ela; passagem trancada avisa   <<< NOVO
+        var _pt = instancia_no_tile(obj_porta, _nx, _ny);
+        if (_pt != noone && _pt.bloqueia_passagem()) { _pt.tentar_abrir(); exit; }
+
         if (!posicao_bloqueada(_nx, _ny)) {
             alvo_x  = _nx;
             alvo_y  = _ny;
@@ -37,9 +44,13 @@ if (!movendo) {
         anim = 0;
     }
 
-    // Conversar com quem está na frente
+    // Conversar com quem está na frente (ou abrir a porta da frente)
     if (TECLA_OK) {
         var _vet = dir_para_vetor(dir);
+
+        var _pf = instancia_no_tile(obj_porta, x + _vet[0] * TILE, y + _vet[1] * TILE);          // <<< NOVO
+        if (_pf != noone && _pf.bloqueia_passagem()) { _pf.tentar_abrir(); exit; }               // <<< NOVO
+
         var _npc = instancia_no_tile(obj_npc, x + _vet[0] * TILE, y + _vet[1] * TILE);
         if (_npc != noone) { _npc.conversar(id); exit; }
     }

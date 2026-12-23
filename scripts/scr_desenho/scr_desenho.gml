@@ -15,15 +15,20 @@ function px_ret(_x, _y, _x1, _y1, _x2, _y2, _cor, _esc) {
     draw_rectangle(_x + _x1 * _esc, _y + _y1 * _esc, _x + _x2 * _esc - 1, _y + _y2 * _esc - 1, false);
 }
 
+// Qual frame usar: funciona com sprites de 8 frames (2 por direção) ou 16 (4 por direção)   <<< NOVO
+function quadro_dir(_spr, _dir, _anim) {
+    var _por_dir = max(1, sprite_get_number(_spr) div 4);
+    return _dir * _por_dir + (floor(_anim) mod _por_dir);
+}
+
 function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
     var _alpha = draw_get_alpha();
-    var _passo = floor(_anim) mod 2;
-    var _sub   = _dir * 2 + _passo;
+    var _passo = floor(_anim) mod 2;      // usado só pelo boneco provisório
 
     // ---------- CORPO (raça) ----------
     var _spr = asset_get_index("spr_corpo_" + _p.raca);
     if (_spr != -1) {
-        draw_sprite_ext(_spr, _sub, _x, _y, _esc, _esc, 0, c_white, _alpha);
+        draw_sprite_ext(_spr, quadro_dir(_spr, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);   // <<< NOVO
     } else {
         var _r    = global.racas[$ _p.raca];
         var _pele = _r.cor_pele;
@@ -80,7 +85,7 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
 
         var _spr_eq = asset_get_index(_it.sprite);
         if (_spr_eq != -1) {
-            draw_sprite_ext(_spr_eq, _sub, _x, _y, _esc, _esc, 0, c_white, _alpha);
+            draw_sprite_ext(_spr_eq, quadro_dir(_spr_eq, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);   // <<< NOVO
             continue;
         }
         // provisório: blocos coloridos

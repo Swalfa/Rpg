@@ -2,10 +2,18 @@
 tempo++;
 if (msg_t > 0) msg_t--;
 
-// Indo para o menu principal: escurece e troca de sala
+// Saindo: escurece e vai para o menu principal (ou carrega um save)          <<< NOVO
 if (saindo) {
     fade = min(1, fade + 0.05);
     if (fade >= 1) {
+        // carregando um save: prepara tudo e vai para a sala do save
+        if (carregar_slot >= 0 && carregar_jogo(carregar_slot)) {
+            global.estado = ESTADO.EXPLORAR;
+            global.bloqueio_input = 5;
+            var _sala = global.retorno.sala;
+            if (_sala == room) room_restart(); else room_goto(_sala);
+            exit;
+        }
         global.estado = ESTADO.MENU;
         room_goto(asset_get_index("rm_menu"));
     }
@@ -13,6 +21,30 @@ if (saindo) {
 }
 
 if (espera > 0) { espera--; exit; }
+
+// ---------------------------------------------------------------------
+//  Tela de slots (salvar / carregar) por cima de tudo                        <<< NOVO
+// ---------------------------------------------------------------------
+if (slots_ui != undefined) {
+    var _res = slots_ui.step();
+    if (_res == "salvo") {
+        mensagem = "Jogo salvo no Slot " + string(slots_ui.escolhido + 1) + "!";
+        msg_t    = 150;
+        resumo   = save_resumo(global.slot_atual);
+        slots_ui = undefined;
+        espera   = 2;
+        if (sair_depois) sair_para_menu();
+    } else if (_res == "carregar") {
+        carregar_slot = slots_ui.escolhido;
+        slots_ui = undefined;
+        saindo   = true;                  // escurece e carrega
+    } else if (_res == "voltar") {
+        slots_ui = undefined;
+        espera   = 2;
+        resumo   = save_resumo(global.slot_atual);   // o slot atual pode ter sido apagado
+    }
+    exit;
+}
 
 var _clique = mouse_check_button_pressed(mb_left);
 

@@ -30,8 +30,8 @@ switch (tela) {
     case "principal":
         var _escolher = TECLA_OK;
         for (var i = 0; i < array_length(opcoes); i++) {
-            var _y = 148 + i * 28;
-            if (hover_em(GUI_W / 2 - 95, _y - 13, GUI_W / 2 + 95, _y + 13)) {
+            var _y = 148 + i * 26;
+            if (hover_em(GUI_W / 2 - 95, _y - 12, GUI_W / 2 + 95, _y + 12)) {
                 sel = i;
                 if (_clique) _escolher = true;
             }
@@ -41,11 +41,15 @@ switch (tela) {
 
         if (_escolher) {
             switch (opcoes[sel]) {
-                case "Continuar":
-                    if (carregar_jogo()) {
+                case "Continuar":                                   // <<< NOVO: carrega o save mais recente
+                    if (carregar_jogo(slot_recente)) {
                         saindo  = true;
                         destino = global.retorno.sala;
                     }
+                break;
+                case "Carregar jogo":                               // <<< NOVO: abre a lista de slots
+                    slots_ui = new SlotsUI("carregar");
+                    tela = "slots";
                 break;
                 case "Novo jogo":
                     tela = "criar";
@@ -65,6 +69,21 @@ switch (tela) {
                     destino = -1;
                 break;
             }
+        }
+    break;
+
+    // =================================================================
+    case "slots":                                                   // <<< NOVO: tela de slots
+        var _r = slots_ui.step();
+        if (_r == "carregar") {
+            if (carregar_jogo(slots_ui.escolhido)) {
+                saindo  = true;
+                destino = global.retorno.sala;
+            } else slots_ui.avisar("Não foi possível carregar este save.");
+        } else if (_r == "voltar") {
+            tela = "principal";
+            montar_opcoes();        // atualiza a lista (pode ter apagado saves)
+            espera = 2;
         }
     break;
 

@@ -1,6 +1,9 @@
 /// obj_telhado — Draw (filho de obj_parede: telhado)
-draw_set_color(make_color_rgb(160, 55, 45));
-draw_rectangle(x, y, x + TILE - 1, y + TILE - 1, false);
-draw_set_color(make_color_rgb(120, 40, 35));
-for (var i = 3; i < TILE; i += 4) draw_line(x, y + i, x + TILE, y + i);
-draw_set_color(c_white);
+var _canto = instancia_no_tile(obj_telhado, x - TILE, y) == noone
+          && instancia_no_tile(obj_telhado, x, y - TILE) == noone;
+if (_canto) {
+    var _noite = (global.hora >= 18.5 || global.hora < 5.5);
+    var _tipo  = variable_instance_exists(id, "casa_tipo") ? casa_tipo : "casa";
+    var _spr   = (_tipo == "forja") ? spr_forja : spr_casa;
+    draw_sprite(_spr, _noite ? 1 : 0, x, y);
+}

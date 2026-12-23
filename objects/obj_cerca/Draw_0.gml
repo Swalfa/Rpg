@@ -1,0 +1,1 @@
+draw_sprite(spr_cerca, 0, x, y);

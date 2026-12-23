@@ -81,6 +81,7 @@ for (var i = 0; i < array_length(desfile); i++) {
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 var _grande = (tela == "principal" || tela == "creditos");
+if (tela == "slots") _grande = false;                    // <<< NOVO: título pequeno na tela de slots
 var _ty = _grande ? 64 + sin(_t / 50) * 3 : 28;
 usar_fonte_titulo();
 draw_set_color(make_color_rgb(40, 20, 10));
@@ -103,9 +104,9 @@ switch (tela) {
     // -----------------------------------------------------------------
     case "principal":
         var _n = array_length(opcoes);
-        desenhar_caixa(GUI_W / 2 - 95, 128, GUI_W / 2 + 95, 140 + _n * 28);
+        desenhar_caixa(GUI_W / 2 - 95, 128, GUI_W / 2 + 95, 142 + _n * 26);   // <<< NOVO (26)
         for (var i = 0; i < _n; i++) {
-            var _y = 148 + i * 28;
+            var _y = 148 + i * 26;                                            // <<< NOVO (26)
             var _escolhido = (i == sel);
             draw_set_color(_escolhido ? _dourado : _cinza);
             draw_text(GUI_W / 2, _y, opcoes[i]);
@@ -122,11 +123,19 @@ switch (tela) {
         draw_text(GUI_W - 10, GUI_H - 12, _ok + " ou clique: confirmar");
         if (opcoes[sel] == "Continuar" && resumo_save != "") {
             draw_set_halign(fa_center);
+            var _ry = 158 + _n * 26;                                          // <<< NOVO: logo abaixo da caixa
             draw_set_color(c_black);
-            draw_text(GUI_W / 2 + 1, 297, resumo_save);
+            draw_text(GUI_W / 2 + 1, _ry + 1, resumo_save);
             draw_set_color(_dourado);
-            draw_text(GUI_W / 2, 296, resumo_save);
+            draw_text(GUI_W / 2, _ry, resumo_save);
         }
+    break;
+
+    // -----------------------------------------------------------------
+    case "slots":                                                             // <<< NOVO
+        slots_ui.draw();
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_middle);
     break;
 
     // -----------------------------------------------------------------

@@ -14,11 +14,11 @@ resolver_orador = function(_quem) {
         case "narrador": return { nome: "Narrador", pers: undefined, retrato: "" };
         case "heroi":    return { nome: global.grupo[0].nome, pers: global.grupo[0], retrato: "" };
         case "grupo1":
-            if (array_length(global.grupo) > 1) return { nome: global.grupo[1].nome, pers: global.grupo[1], retrato: "" };
+           if (array_length(global.grupo) > 1) return { nome: global.grupo[1].nome, pers: global.grupo[1], retrato: "spr_retrato_" + global.grupo[1].comp };
             return orador_padrao;
     }
     var _c = companheiro_no_grupo(_quem);
-    if (_c != undefined) return { nome: _c.nome, pers: _c, retrato: "" };
+    if (_c != undefined) return { nome: _c.nome, pers: _c, retrato: "spr_retrato_" + _c.comp };
     return orador_padrao;
 };
 
