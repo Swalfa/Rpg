@@ -12,15 +12,15 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"6009822f-d9ce-44d7-91c7-d74b4a110d50","name":"6009822f-d9ce-44d7-91c7-d74b4a110d50","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"73a25cce-9cbf-4d36-a2e2-557ba83044c1","name":"73a25cce-9cbf-4d36-a2e2-557ba83044c1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a6c0e324-bbd4-4539-b4d6-d54bfd13556d","name":"a6c0e324-bbd4-4539-b4d6-d54bfd13556d","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ee7bfa06-6fa3-43fe-bbc1-a697cb00519c","name":"ee7bfa06-6fa3-43fe-bbc1-a697cb00519c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
   "height":16,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"1b65e2d4-31aa-4041-ba6e-db73e61027a0","blendMode":0,"displayName":"default","isLocked":false,"name":"1b65e2d4-31aa-4041-ba6e-db73e61027a0","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"85bf0294-3dad-44c8-afe9-ffd404d16543","blendMode":0,"displayName":"default","isLocked":false,"name":"85bf0294-3dad-44c8-afe9-ffd404d16543","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_inimigo_esqueleto",
   "nineSlice":null,
@@ -70,11 +70,11 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"6009822f-d9ce-44d7-91c7-d74b4a110d50","path":"sprites/spr_inimigo_esqueleto/spr_inimigo_esqueleto.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"134add4b-633a-434b-a4c4-1352948360a9","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a6c0e324-bbd4-4539-b4d6-d54bfd13556d","path":"sprites/spr_inimigo_esqueleto/spr_inimigo_esqueleto.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a6fef9ac-e4b5-4414-a980-38b580403128","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"73a25cce-9cbf-4d36-a2e2-557ba83044c1","path":"sprites/spr_inimigo_esqueleto/spr_inimigo_esqueleto.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"31c8b261-6675-4c31-9c0a-3381fb81fca2","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ee7bfa06-6fa3-43fe-bbc1-a697cb00519c","path":"sprites/spr_inimigo_esqueleto/spr_inimigo_esqueleto.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"e963e142-09be-4b32-a2a7-6f2a3515673a","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

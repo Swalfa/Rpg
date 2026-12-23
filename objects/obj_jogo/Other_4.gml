@@ -7,12 +7,7 @@ view_hport[0]   = CAM_H;
 surface_resize(application_surface, CAM_W, CAM_H);
 
 if (instance_exists(obj_player)) {
-    camera_set_view_target(camera, noone);   // nós mesmos vamos mover a câmera
-if (instance_exists(obj_player)) {
-    camera_set_view_pos(camera,
-        clamp(obj_player.x + TILE / 2 - CAM_W / 2, 0, max(0, room_width - CAM_W)),
-        clamp(obj_player.y + TILE / 2 - CAM_H / 2, 0, max(0, room_height - CAM_H)));
-}
+    camera_set_view_target(camera, obj_player);
 } else {
     camera_set_view_target(camera, noone);
     camera_set_view_pos(camera, 0, 0);

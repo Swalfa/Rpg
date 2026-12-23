@@ -9,8 +9,8 @@
   "name":"obj_parede",
   "overriddenProperties":[],
   "parent":{
-    "name":"Ambiente",
-    "path":"folders/Objetos/Estruturas/Ambiente.yy",
+    "name":"Construções",
+    "path":"folders/Objetos/Estruturas/Construções.yy",
   },
   "parentObjectId":null,
   "persistent":false,

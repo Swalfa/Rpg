@@ -1,1 +1,0 @@
-/// invisível: só bloqueia a passagem

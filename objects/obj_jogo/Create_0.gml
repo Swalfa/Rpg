@@ -39,15 +39,3 @@ display_set_gui_size(GUI_W, GUI_H);
 camera = camera_create_view(0, 0, CAM_W, CAM_H, 0, noone, -1, -1, CAM_W / 2, CAM_H / 2);
 
 room_goto_next();   // próxima sala = rm_menu (menu principal)
-
-// Partículas: poeira dos passos
-global.particulas = part_system_create();
-part_system_depth(global.particulas, 40);        // acima do chão, abaixo dos personagens
-global.pt_poeira = part_type_create();
-part_type_shape(global.pt_poeira, pt_shape_pixel);
-part_type_size(global.pt_poeira, 1, 2, -0.02, 0);
-part_type_color2(global.pt_poeira, make_color_rgb(200, 180, 140), make_color_rgb(150, 130, 100));
-part_type_alpha2(global.pt_poeira, 0.8, 0);
-part_type_speed(global.pt_poeira, 0.1, 0.4, -0.01, 0);
-part_type_direction(global.pt_poeira, 60, 120, 0, 0);
-part_type_life(global.pt_poeira, 15, 25);

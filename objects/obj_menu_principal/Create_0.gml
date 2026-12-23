@@ -1,23 +1,16 @@
 /// obj_menu_principal — Create
 global.estado = ESTADO.MENU;
 
-// Telas: principal | slots | config | creditos | criar | nome | dificuldade   <<< NOVO
+// Telas: principal | config | creditos | criar | nome | dificuldade
 tela    = "principal";
 sel     = 0;
 
-// "Continuar" (save mais recente) e "Carregar jogo" só aparecem se existir algum save   <<< NOVO
-resumo_save  = "";
-slot_recente = -1;
-slots_ui     = undefined;       // tela de slots (criada ao abrir "Carregar jogo")
+// "Continuar" só aparece se existir um jogo salvo
+resumo_save = "";
 montar_opcoes = function() {
     opcoes = ["Novo jogo", "Configurações", "Créditos", "Sair"];
-    slot_recente = save_mais_recente();
-    resumo_save  = save_resumo(slot_recente);
-    if (resumo_save != "") {
-        array_insert(opcoes, 0, "Continuar");
-        array_insert(opcoes, 2, "Carregar jogo");
-    }
-    sel = clamp(sel, 0, array_length(opcoes) - 1);
+    resumo_save = save_resumo();
+    if (resumo_save != "") array_insert(opcoes, 0, "Continuar");
 };
 montar_opcoes();
 tempo   = 0;

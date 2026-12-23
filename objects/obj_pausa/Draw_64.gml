@@ -317,13 +317,13 @@ switch (aba) {
         // agulha (balança de leve, como uma bússola de verdade)
         var _ang = 90 + sin(tempo / 25) * 5;
         var _nx = _bx + lengthdir_x(14, _ang), _ny = _by + lengthdir_y(14, _ang);
-        var _agx = _bx - lengthdir_x(14, _ang), _agy = _by - lengthdir_y(14, _ang);
+        var _sx = _bx - lengthdir_x(14, _ang), _sy = _by - lengthdir_y(14, _ang);
         var _lx1 = _bx + lengthdir_x(3, _ang + 90), _ly1 = _by + lengthdir_y(3, _ang + 90);
         var _lx2 = _bx + lengthdir_x(3, _ang - 90), _ly2 = _by + lengthdir_y(3, _ang - 90);
         draw_set_color(make_color_rgb(200, 40, 40));
         draw_triangle(_nx, _ny, _lx1, _ly1, _lx2, _ly2, false);
         draw_set_color(make_color_rgb(70, 70, 80));
-        draw_triangle(_agx, _agy, _lx1, _ly1, _lx2, _ly2, false);
+        draw_triangle(_sx, _sy, _lx1, _ly1, _lx2, _ly2, false);
         draw_set_color(make_color_rgb(200, 160, 70));
         draw_circle(_bx, _by, 2, false);
 
@@ -432,12 +432,12 @@ switch (aba) {
         if (msg_t > 0) {
             draw_set_alpha(min(1, msg_t / 30));
             draw_set_color(_verde);
-            draw_text(GUI_W / 2, 296, mensagem);                                  // <<< NOVO (296)
+            draw_text(GUI_W / 2, 292, mensagem);
             draw_set_alpha(1);
         }
         draw_set_color(_cinza);
         draw_text(GUI_W / 2, 336 - 8, "Tempo de jogo: " + tempo_texto(global.tempo_jogo));
-        draw_text(GUI_W / 2, 314, (resumo != "") ? "Save atual: " + resumo : "Este jogo ainda não foi salvo.");   // <<< NOVO
+        draw_text(GUI_W / 2, 314, (resumo != "") ? "Último save: " + resumo : "Nenhum jogo salvo ainda.");
     break;
 }
 
@@ -472,9 +472,6 @@ if (confirmando) {
         draw_text(GUI_W / 2, (_r[1] + _r[3]) / 2, conf_opcoes[i]);
     }
 }
-
-// tela de slots (salvar / carregar) por cima de tudo                              <<< NOVO
-if (slots_ui != undefined) slots_ui.draw();
 
 // fade ao sair
 if (fade > 0) {

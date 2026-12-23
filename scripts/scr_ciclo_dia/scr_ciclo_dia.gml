@@ -84,46 +84,6 @@ function ciclo_desenhar() {
         draw_set_alpha(0.4 * _forca);
         draw_circle_color(_sx, _sy, 36 + _pul, make_color_rgb(150, 110, 60), c_black, false);
         gpu_set_blendmode(bm_normal);
-		// luz dos postes
-        gpu_set_blendmode(bm_add);
-        with (obj_poste) {
-            var _lx = (x + 11 - camera_get_view_x(_cam)) * _esc;
-            var _ly = (y - 6  - camera_get_view_y(_cam)) * _esc;
-            draw_set_alpha(0.5 * _forca);
-            draw_circle_color(_lx, _ly, 50, make_color_rgb(140, 100, 40), c_black, false);
-        }
-        gpu_set_blendmode(bm_normal);
-		 // ---- janelas acesas das casas e fornalha da forja ----
-        gpu_set_blendmode(bm_add);
-        with (obj_telhado) {
-            // só o canto superior esquerdo representa a casa inteira
-            var _canto = instancia_no_tile(obj_telhado, x - TILE, y) == noone
-                      && instancia_no_tile(obj_telhado, x, y - TILE) == noone;
-            if (_canto) {
-                var _forja = variable_instance_exists(id, "casa_tipo") && casa_tipo == "forja";
-                // posição de cada luz dentro do sprite da casa (80x64): [x, y, raio]
-                var _luzes = _forja
-                    ? [[67, 41, 30], [16, 54, 50]]     // janela + fornalha
-                    : [[13, 41, 30], [67, 41, 30]];    // duas janelas
-                for (var i = 0; i < array_length(_luzes); i++) {
-                    var _l  = _luzes[i];
-                    var _lx = (x + _l[0] - camera_get_view_x(_cam)) * _esc;
-                    var _ly = (y + _l[1] - camera_get_view_y(_cam)) * _esc;
-                    // brilho espalhado em volta
-                    draw_set_alpha(0.5 * _forca);
-                    draw_circle_color(_lx, _ly, _l[2], make_color_rgb(150, 100, 40), c_black, false);
-                    // o vidro da janela bem aceso
-                    if (_l[2] == 30) {
-                        draw_set_alpha(0.8 * _forca);
-                        draw_set_color(make_color_rgb(140, 110, 40));
-                        draw_rectangle(_lx - 9, _ly - 8, _lx + 8, _ly + 7, false);
-                    }
-                }
-            }
-        }
-        gpu_set_blendmode(bm_normal);
-        draw_set_alpha(1);
-        draw_set_color(c_white);
     }
     draw_set_alpha(1);
     draw_set_color(c_white);

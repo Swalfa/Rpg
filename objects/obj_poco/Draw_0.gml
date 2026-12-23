@@ -1,1 +1,0 @@
-draw_sprite(spr_poco, 0, x, y - 8);
