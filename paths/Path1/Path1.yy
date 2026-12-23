@@ -1,0 +1,19 @@
+{
+  "$GMPath":"",
+  "%Name":"Path1",
+  "closed":false,
+  "kind":0,
+  "name":"Path1",
+  "parent":{
+    "name":"RPG_Medieval",
+    "path":"RPG_Medieval.yyp",
+  },
+  "points":[
+    {"speed":100.0,"x":196.0,"y":151.0,},
+    {"speed":100.0,"x":546.0,"y":151.0,},
+    {"speed":100.0,"x":198.0,"y":150.0,},
+  ],
+  "precision":4,
+  "resourceType":"GMPath",
+  "resourceVersion":"2.0",
+}
