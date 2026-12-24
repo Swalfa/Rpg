@@ -91,7 +91,7 @@ if (movendo) {
 
         // Encontro aleatório no mato
         var _no_mato = tile_em("Encontros", x + TILE / 2, y + TILE / 2) > 0 || instancia_no_tile(obj_mato, x, y) != noone;
-        if (_no_mato && random(1) < config_chance_encontro()) {
+        if (_no_mato && !debug_sem_lutas() && random(1) < config_chance_encontro()) {   // <<< NOVO: debug_sem_lutas
             var _lista = global.encontros_padrao;
             combate_iniciar(_lista[irandom(array_length(_lista) - 1)]);
         }

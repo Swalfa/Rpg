@@ -28,6 +28,7 @@ function nome_local(_sala_nome) {
     switch (_sala_nome) {
         case "rm_vila":         return "Vila";
         case "rm_acampamento":  return "Acampamento";
+        case "rm_casa_vila":    return "Casa da Vila";   // <<< NOVO
     }
     return string_replace(_sala_nome, "rm_", "");
 }

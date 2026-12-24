@@ -88,6 +88,20 @@ function dados_itens() {
         erva_curativa: {
             nome: "Erva Curativa", tipo: "consumivel", cura: 10,
             desc: "Recupera 10 de vida."
+        },
+        // ---------------- CHAVES ----------------   // <<< NOVO
+        // tipo "chave": só serve para abrir portas. "icone" = frame do spr_chaves.
+        chave_ferro: {
+            nome: "Chave de Ferro", tipo: "chave", icone: 0,
+            desc: "Uma chave pesada. Abre alguma porta da vila."
+        },
+        chave_dourada: {
+            nome: "Chave Dourada", tipo: "chave", icone: 1,
+            desc: "Brilha mesmo no escuro."
+        },
+        chave_masmorra: {
+            nome: "Chave Antiga", tipo: "chave", icone: 2,
+            desc: "Coberta de limo. Cheira a masmorra."
         }
     };
 }

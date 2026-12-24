@@ -29,7 +29,8 @@ function dados_capitulos() {
     // Nome bonito de cada mapa (aparece na aba Mapa)
     global.nomes_salas = {
         rm_vila: "Vila de Pedra-Funda",
-        rm_acampamento: "Acampamento"
+        rm_acampamento: "Acampamento",
+        rm_casa_vila: "Casa da Vila"   // <<< NOVO
     };
 }
 

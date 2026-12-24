@@ -51,3 +51,6 @@ part_type_alpha2(global.pt_poeira, 0.8, 0);
 part_type_speed(global.pt_poeira, 0.1, 0.4, -0.01, 0);
 part_type_direction(global.pt_poeira, 60, 120, 0, 0);
 part_type_life(global.pt_poeira, 15, 25);
+
+// Modo debug (F1 ou Ctrl+D). Desligue em scr_debug -> DEBUG_ATIVO   // <<< NOVO
+instance_create_depth(0, 0, -9000, obj_debug);                     // <<< NOVO

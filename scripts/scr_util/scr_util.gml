@@ -72,6 +72,7 @@ function instancia_no_tile(_obj, _x, _y) {
 
 function posicao_bloqueada(_x, _y) {
     if (_x < 0 || _y < 0 || _x >= room_width || _y >= room_height) return true;
+    if (debug_pode_atravessar()) return false;   // F7 do modo debug   // <<< NOVO
     if (tile_em("Colisao", _x + TILE / 2, _y + TILE / 2) > 0) return true;
     if (instancia_no_tile(obj_parede, _x, _y) != noone) return true;   // paredes, árvores, casas
     if (instancia_no_tile(obj_npc, _x, _y) != noone) return true;
