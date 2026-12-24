@@ -65,15 +65,19 @@
 | Controlador | `obj_jogo` (persistente) |
 | Jogador | `obj_player` (toda a movimentação está no Step) |
 | Menus | `obj_menu_principal`, `obj_pausa` (abas Personagem/Mapa/História/Configurações/Sistema), `obj_menu` (equipamentos) |
-| Diálogo e combate | `obj_dialogo`, `obj_combate`, `scr_tipos_golpe` (fraquezas) |
+| Diálogo e combate | `obj_dialogo`, `obj_combate`, `scr_tipos_golpe` (fraquezas), `scr_habilidades` (habilidades e Vigor) |
 
-### Batalha (detalhes) — em construção, etapa 1 pronta
+### Batalha (detalhes) — em construção, etapas 1 e 2 prontas
 - **Decisão do grupo:** tela no estilo **Omori** (inimigos no centro, um retrato em cada canto) e regras no estilo **Persona**. **Sem** sistema de emoções.
 - **Tipos de golpe** (`scr_tipos_golpe`): corte, perfuracao, impacto, fogo, gelo, luz. Cada raça e cada inimigo tem `fraquezas` e `resistencias`; a arma tem `tipo_golpe`; a habilidade tem `golpe` (`"arma"` = tipo da arma).
+- **Habilidades** (`scr_habilidades`): todas em `global.habilidades`. Raça, classe e companheiro guardam só os ids; classe e companheiro usam `[id, nível]`. `_p.habilidades()` calcula pelo nível, então a lista não vai no save.
+- **Vigor:** `_p.vigor` (vai no save) e `_p.vigor_max()`. Volta `VIGOR_POR_TURNO` por turno e tudo ao descansar ou subir de nível. Não existe mais recarga.
+- **Efeitos:** `veneno`, `quebra` (defesa pela metade) e `provocando`, contados em turnos; zeram no começo da luta.
 - **Fraqueza:** 1.5x de dano, o alvo fica `caido` e quem bateu ganha `turno_extra`. Quem se defende não cai; quem já caiu não dá outro turno extra; o caído levanta na própria vez. Vale para os dois lados.
 - **Fraquezas descobertas** ficam em flags `golpe_<inimigo>_<tipo>` (vão no save).
 - **Retratos:** `spr_retrato_<companheiro>` ou, no herói, `spr_retrato_<raça>`. Sem sprite, usa o boneco ampliado.
-- **Próximas etapas:** 2. Vigor e habilidades novas (hoje ainda é recarga); 3. Ataque em Conjunto quando todos caem; 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
+- **Balanceamento:** fica para quando o jogo estiver mais pronto (decisão do Pedro).
+- **Próximas etapas:** 3. Ataque em Conjunto quando todos caem; 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
 
 ### Portas (detalhes)
 - Cada instância é configurada no **Creation Code** com: `tipo`, `destino` (nome da sala), `destino_x`/`destino_y` (**em tiles**), `destino_dir`, `chave`, `gasta_chave`, `flag_req`, `msg_trancada`, `id_porta`.

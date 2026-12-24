@@ -36,7 +36,11 @@ draw_set_color(c_white);
 draw_text(106, 212, "Vida " + string(_p.vida) + " / " + string(_p.stat("vida_max")));
 draw_text(106, 232, "XP " + string(_p.xp) + " / " + string(_p.xp_proximo()));
 draw_set_color(_cinza);
-draw_text(106, 262, "Hab.: " + _p.habilidade.nome);
+draw_text(106, 250, "Vigor " + string(_p.vigor) + " / " + string(_p.vigor_max()));   // <<< NOVO
+var _habs = _p.habilidades();                                                        // <<< NOVO
+draw_set_color(_dourado);
+for (var i = 0; i < array_length(_habs); i++) draw_text(106, 270 + i * 15, global.habilidades[$ _habs[i]].nome);
+draw_set_color(_cinza);
 if (array_length(global.grupo) > 1) draw_text(106, 318, "<   trocar   >");
 draw_set_halign(fa_left);
 

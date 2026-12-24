@@ -15,18 +15,21 @@ function dados_companheiros() {
             nome: "Lyra", raca: "elfo",
             equip: ["manto_arcano", "cajado_carvalho"],
             dialogo_camp: "camp_lyra",
+            habilidades: [["cura", 1], ["raio_luz", 3]],   // <<< NOVO: [id, nível em que aprende]
             gosta: "compaixão e conhecimento", nao_gosta: "crueldade e ganância"
         },
         bram: {
             nome: "Bram", raca: "anao",
             equip: ["cota_malha", "machado_guerra"],
             dialogo_camp: "camp_bram",
+            habilidades: [["quebra_escudo", 1]],   // <<< NOVO: [id, nível em que aprende]
             gosta: "honra e coragem", nao_gosta: "covardia e subornos"
         },
         mira: {
             nome: "Mira", raca: "halfling",
             equip: ["capuz_couro", "tunica_linho", "adaga"],
             dialogo_camp: "camp_mira",
+            habilidades: [["chuva_adagas", 1], ["assobio", 3]],   // <<< NOVO: [id, nível em que aprende]
             gosta: "esperteza e liberdade", nao_gosta: "obediência cega e sermões"
         }
     };
@@ -50,6 +53,7 @@ function companheiro_criar(_id) {
     var _alvo = global.grupo[0].nivel;
     while (_p.nivel < _alvo) _p.ganhar_xp(_p.xp_proximo() - _p.xp);
     _p.vida = _p.stat("vida_max");
+    _p.vigor = _p.vigor_max();   // <<< NOVO
     return _p;
 }
 
@@ -140,10 +144,10 @@ function grupo_descansar() {
     for (var i = 0; i < array_length(global.grupo); i++) {
         var _p = global.grupo[i];
         _p.vida = _p.stat("vida_max");
-        _p.recarga = 0;
+        _p.vigor = _p.vigor_max();   // <<< NOVO
     }
     // dormir leva até a manhã seguinte
     if (global.hora >= 7) global.dia++;
     global.hora = 7;
-    aviso_mostrar("O grupo descansou e recuperou toda a vida.", make_color_rgb(140, 210, 120));
+    aviso_mostrar("O grupo descansou e recuperou toda a vida e o Vigor.", make_color_rgb(140, 210, 120));
 }

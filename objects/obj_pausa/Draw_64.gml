@@ -136,12 +136,12 @@ switch (aba) {
         }
         draw_set_halign(fa_left);
         draw_set_color(_dourado);
-        draw_text(_sx, 194, "Habilidade:");
+        draw_text(_sx, 185, "Habilidades   (Vigor " + string(_p.vigor) + "/" + string(_p.vigor_max()) + ")");   // <<< NOVO
         draw_set_color(c_white);
-        draw_text(_sx + string_width("Habilidade: "), 194, _p.habilidade.nome);
+        texto_ajustado(_sx, 200, habilidades_texto(_p), cx2 - 14 - _sx);   // <<< NOVO
 
         draw_set_color(_dourado);
-        draw_text(_sx, 216, "Equipamento");
+        draw_text(_sx, 218, "Equipamento");
         var _nomes_slot = ["Cabeça", "Corpo", "Arma", "Escudo", "Acessório"];
         for (var s = 0; s < SLOT.TOTAL; s++) {
             var _id = _p.equipado[s];

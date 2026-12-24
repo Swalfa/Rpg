@@ -45,12 +45,14 @@ for (var i = 0; i < array_length(grupo); i++) {
     _p.pos_x = _c[0] + 58;
     _p.pos_y = _c[1] + 112;
     _p.caido = false;
-    _p.recarga = 0;
+    _p.provocando = 0;   // <<< NOVO
+    _p.veneno = 0;       // <<< NOVO
+    _p.quebra = 0;       // <<< NOVO
     _p.defendendo = false;
     _p.flash = 0;
 }
 
-estado    = "inicio";     // inicio | menu | alvo | item | pensando | mensagem | fim
+estado    = "inicio";     // inicio | menu | alvo | item | habilidade | pensando | mensagem | fim
 mensagem  = "Inimigos surgem!";
 timer     = 60;
 resultado = "";
@@ -69,6 +71,9 @@ item_sel       = 0;
 item_escolhido = "";
 numeros        = [];      // números de dano flutuando
 hover_combatente = undefined;   // quem está embaixo do mouse
+hab_lista      = [];      // <<< NOVO: habilidades de quem está jogando
+hab_sel        = 0;       // <<< NOVO
+hab_escolhida  = "";      // <<< NOVO: id da habilidade que está sendo mirada
 turno_extra    = false;   // <<< NOVO: quem agiu acertou uma fraqueza e joga de novo
 
 // ---------- áreas clicáveis (as mesmas posições usadas no Draw GUI) ----------
@@ -144,8 +149,25 @@ proximo_turno = function() {
     }
     atual.defendendo = false;
     atual.caido = false;                    // <<< NOVO: levanta quando chega a vez dele
-    if (atual.recarga > 0) atual.recarga--;
-    iniciar_vez();
+    if (atual.quebra > 0)     atual.quebra--;                                   // <<< NOVO
+    if (atual.provocando > 0) atual.provocando--;                               // <<< NOVO
+    if (atual.lado == "grupo") atual.vigor = min(atual.vigor_max(), atual.vigor + VIGOR_POR_TURNO);   // <<< NOVO
+
+    // <<< NOVO: o veneno age no começo da vez e pode tirar a pessoa da luta
+    var _antes = "";
+    if (atual.veneno > 0) {
+        atual.veneno--;
+        var _dv = max(1, round(atual.stat("vida_max") * VENENO_DANO));
+        aplicar_dano(atual, _dv, make_color_rgb(150, 220, 90));
+        if (!atual.vivo()) {
+            mensagem = atual.nome + " não resiste ao veneno!";
+            estado   = "mensagem";
+            timer    = 60;
+            return;
+        }
+        _antes = "Veneno: -" + string(_dv) + ". ";
+    }
+    iniciar_vez(_antes);
 };
 
 // Abre o menu (grupo) ou prepara o ataque (inimigo)   // <<< NOVO
@@ -168,7 +190,13 @@ abrir_alvos = function(_lado) {
 };
 
 alvos_validos = function() {
-    return (alvo_lado == "inimigo") ? vivos(inimigos) : vivos(grupo);
+    if (alvo_lado == "inimigo" || alvo_lado == "inimigos") return vivos(inimigos);   // <<< NOVO
+    if (alvo_lado == "fora") {                                                       // <<< NOVO
+        var _r = [];
+        for (var i = 0; i < array_length(grupo); i++) if (!grupo[i].vivo() || grupo[i].caido) array_push(_r, grupo[i]);
+        return _r;
+    }
+    return vivos(grupo);
 };
 
 calcular_dano = function(_atk, _def, _alvo, _tipo) {
@@ -180,6 +208,9 @@ calcular_dano = function(_atk, _def, _alvo, _tipo) {
     if (_alvo.defendendo) _d *= 0.5;
     return max(1, round(_d));
 };
+
+// Defesa na hora do golpe: Quebra-Escudo corta pela metade   // <<< NOVO
+defesa_de = function(_c) { return _c.stat("defesa") * ((_c.quebra > 0) ? 0.5 : 1); };
 
 // Dá o golpe e devolve o texto. É aqui que a fraqueza vira queda e turno extra.   // <<< NOVO
 golpear = function(_ator, _alvo, _atk, _def, _tipo) {
@@ -201,6 +232,7 @@ golpear = function(_ator, _alvo, _atk, _def, _tipo) {
             if (_alvo.vivo()) _txt += " " + _alvo.nome + " caiu!";
         }
     }
+    if (!_alvo.vivo()) _txt += " " + _alvo.nome + " sai da luta!";   // <<< NOVO
     return _txt;
 };
 
@@ -218,17 +250,69 @@ curar = function(_alvo, _qtd) {
     return _real;
 };
 
-// Tipo da habilidade ("arma" = o mesmo da arma equipada)   // <<< NOVO
-tipo_habilidade = function(_p) {
-    var _t = _p.habilidade[$ "golpe"] ?? "arma";
-    return (_t == "arma") ? _p.tipo_ataque() : _t;
-};
-
 // Tipo do golpe que está sendo mirado agora ("" = cura ou item)   // <<< NOVO
 tipo_pendente = function() {
     if (acao_pendente == "atacar") return atual.tipo_ataque();
-    if (acao_pendente == "habilidade" && atual.habilidade.tipo != "cura") return tipo_habilidade(atual);
+    if (acao_pendente == "habilidade") return habilidade_golpe(atual, global.habilidades[$ hab_escolhida]);   // <<< NOVO
     return "";
+};
+
+// Por que "atual" não pode usar a habilidade agora ("" = pode)   // <<< NOVO
+habilidade_impedida = function(_h) {
+    if (atual.vigor < _h.custo) return "Falta Vigor: precisa de " + string(_h.custo) + ".";
+    if (_h.alvo == "fora") {
+        for (var i = 0; i < array_length(grupo); i++) if (!grupo[i].vivo() || grupo[i].caido) return "";
+        return "Ninguém precisa de ajuda agora.";
+    }
+    return "";
+};
+
+// Faz o efeito de uma habilidade e devolve o texto da luta   // <<< NOVO
+usar_habilidade = function(_ator, _h, _alvo) {
+    var _msg = _ator.nome + " usa " + _h.nome + "!";
+    switch (_h.tipo) {
+        case "cura":
+            return _msg + " " + _alvo.nome + " recupera " + string(curar(_alvo, round(_ator.stat("magia") * _h.poder + 6))) + ".";
+
+        case "provocar":
+            _ator.provocando = 2;
+            return _msg + " Os inimigos só olham para " + _ator.nome + ".";
+
+        case "levantar":
+            _alvo.caido = false;
+            if (!_alvo.vivo()) curar(_alvo, max(1, round(_alvo.stat("vida_max") * _h.poder)));
+            return _msg + " " + _alvo.nome + " se levanta.";
+    }
+
+    // Golpes: "dano" usa Ataque; "magia" usa Magia e ignora metade da defesa
+    var _magico = (_h.tipo == "magia");
+    var _atk    = _ator.stat(_magico ? "magia" : "ataque") * _h.poder;
+    var _tipo   = habilidade_golpe(_ator, _h);
+    var _alvos  = (_h.alvo == "inimigos") ? vivos(inimigos) : [_alvo];
+    var _vezes  = _h[$ "vezes"] ?? 1;
+
+    for (var i = 0; i < array_length(_alvos); i++) {
+        var _a = _alvos[i];
+        for (var v = 0; v < _vezes; v++) {
+            if (!_a.vivo()) break;                       // caiu no primeiro golpe
+            _msg += " " + golpear(_ator, _a, _atk, defesa_de(_a) * (_magico ? 0.5 : 1), _tipo);
+        }
+        if (!_a.vivo()) continue;
+        if (_h[$ "veneno"] != undefined) { _a.veneno = _h.veneno; _msg += " Envenenado!"; }
+        if (_h[$ "quebra"] != undefined) { _a.quebra = _h.quebra; _msg += " Defesa quebrada!"; }
+    }
+    return _msg;
+};
+
+// "caído, veneno" para as dicas   // <<< NOVO
+situacao_texto = function(_c) {
+    var _t = [];
+    if (_c.caido)          array_push(_t, "caído");
+    if (_c.veneno > 0)     array_push(_t, "veneno");
+    if (_c.quebra > 0)     array_push(_t, "defesa quebrada");
+    if (_c.provocando > 0) array_push(_t, "provocando");
+    if (_c.defendendo)     array_push(_t, "defesa");
+    return (array_length(_t) == 0) ? "" : "  (" + string_join_ext(", ", _t) + ")";
 };
 
 executar = function(_ator, _acao, _alvo, _item = "") {
@@ -236,22 +320,14 @@ executar = function(_ator, _acao, _alvo, _item = "") {
     switch (_acao) {
         case "atacar":
             _msg = _ator.nome + " ataca! "
-                 + golpear(_ator, _alvo, _ator.stat("ataque"), _alvo.stat("defesa"), _ator.tipo_ataque());   // <<< NOVO
+                 + golpear(_ator, _alvo, _ator.stat("ataque"), defesa_de(_alvo), _ator.tipo_ataque());   // <<< NOVO
         break;
 
         case "habilidade":
-            var _h = _ator.habilidade;
-            _ator.recarga = _h.recarga + 1;
-            if (_h.tipo == "cura") {
-                var _q = curar(_alvo, round(_ator.stat("magia") * _h.poder + 6));
-                _msg = _ator.nome + " usa " + _h.nome + ": " + _alvo.nome + " recupera " + string(_q) + ".";
-            } else {
-                var _magico = (_h.tipo == "magia");
-                var _atk = (_magico ? _ator.stat("magia") : _ator.stat("ataque")) * _h.poder;
-                var _def = _magico ? _alvo.stat("defesa") * 0.5 : _alvo.stat("defesa");
-                _msg = _ator.nome + " usa " + _h.nome + "! "
-                     + golpear(_ator, _alvo, _atk, _def, tipo_habilidade(_ator));   // <<< NOVO
-            }
+            // _item traz o id da habilidade. _alvo é undefined quando ela pega todos.   // <<< NOVO
+            var _h = global.habilidades[$ _item];
+            _ator.vigor -= _h.custo;
+            _msg = usar_habilidade(_ator, _h, _alvo);
         break;
 
         case "item":
@@ -286,10 +362,10 @@ executar = function(_ator, _acao, _alvo, _item = "") {
             }
         break;
     }
-    if (_alvo != undefined && _alvo.vida <= 0 && _acao != "item") _msg += " " + _alvo.nome + " sai da luta!";   // <<< NOVO: "caiu" agora é a queda por fraqueza
     mensagem = _msg;
     estado   = "mensagem";
-    timer    = turno_extra ? 85 : 60;   // <<< NOVO: um pouco mais de tempo para ler
+    timer    = max(60, string_length(_msg));
+    if (turno_extra) timer += 25;   // <<< NOVO: um pouco mais de tempo para ler
 };
 
 turno_inimigo = function() {
@@ -299,6 +375,8 @@ turno_inimigo = function() {
     if (random(1) < 0.35) {
         for (var i = 0; i < array_length(_alvos); i++) if (_alvos[i].vida < _alvo.vida) _alvo = _alvos[i];
     }
+    // quem está provocando atrai os golpes   // <<< NOVO
+    for (var i = 0; i < array_length(_alvos); i++) if (_alvos[i].provocando > 0) _alvo = _alvos[i];
     executar(atual, "atacar", _alvo);
 };
 
@@ -314,7 +392,12 @@ vitoria = function() {
     var _msg = "Vitória! +" + string(_xp) + " XP e +" + string(_ouro) + " de ouro.";
     for (var i = 0; i < array_length(grupo); i++) {
         var _p = grupo[i];
-        if (_p.vivo() && _p.ganhar_xp(_xp)) _msg += "\n" + _p.nome + " subiu para o nível " + string(_p.nivel) + "!";
+        var _sabia = array_length(_p.habilidades());   // <<< NOVO
+        if (_p.vivo() && _p.ganhar_xp(_xp)) {
+            _msg += "\n" + _p.nome + " subiu para o nível " + string(_p.nivel) + "!";
+            var _sabe = _p.habilidades();              // <<< NOVO: avisa o que aprendeu
+            for (var k = _sabia; k < array_length(_sabe); k++) _msg += " Aprendeu " + global.habilidades[$ _sabe[k]].nome + "!";
+        }
         if (!_p.vivo()) _p.vida = 1;   // caídos levantam com 1 de vida
     }
     if (cfg.flag_vitoria != "") flag_set(cfg.flag_vitoria);

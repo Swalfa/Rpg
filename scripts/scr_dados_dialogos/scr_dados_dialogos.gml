@@ -299,7 +299,7 @@ function dados_dialogos() {
                 quem: "narrador",
                 fala: "O fogo estala baixinho. O grupo pode descansar aqui até o amanhecer.",
                 opcoes: [
-                    { texto: "Descansar (recupera toda a vida do grupo)", ir: "descansou", acao: function() { grupo_descansar(); } },
+                    { texto: "Descansar (recupera a vida e o Vigor do grupo)", ir: "descansou", acao: function() { grupo_descansar(); } },
                     { texto: "Ficar mais um pouco acordado.", ir: "fim" }
                 ]
             },

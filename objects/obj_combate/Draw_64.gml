@@ -20,6 +20,7 @@ draw_ellipse(_meio - 200, 196, _meio + 200, 262, false);
 // quem está sendo mirado (teclado) e quem está embaixo do mouse
 var _alvos = (estado == "alvo") ? alvos_validos() : [];
 var _alvo_atual = (array_length(_alvos) > 0) ? _alvos[ciclo(alvo_sel, array_length(_alvos))] : undefined;
+var _todos = (estado == "alvo" && alvo_lado == "inimigos");     // <<< NOVO: habilidade que pega todos
 var _pulso = 0.6 + 0.3 * sin(current_time / 150);
 
 // ---------- INIMIGOS ----------
@@ -29,7 +30,7 @@ for (var i = 0; i < array_length(inimigos); i++) {
     if (!_e.vivo() && _e.flash <= 0) continue;
 
     // anel no chão: alvo ou mouse em cima
-    if ((_e == hover_combatente || _e == _alvo_atual) && estado != "fim") {
+    if ((_e == hover_combatente || _e == _alvo_atual || (_todos && _e.vivo())) && estado != "fim") {
         draw_set_alpha(_pulso);
         draw_set_color(_dourado);
         draw_ellipse(_e.pos_x - _e.tam * 0.45, _e.pos_y - 9, _e.pos_x + _e.tam * 0.45, _e.pos_y + 5, true);
@@ -53,6 +54,9 @@ for (var i = 0; i < array_length(inimigos); i++) {
     if (_e.vivo()) {
         draw_healthbar(_e.pos_x - 34, _e.pos_y + 8, _e.pos_x + 34, _e.pos_y + 13,
             _e.vida / _e.stat("vida_max") * 100, c_black, c_red, c_lime, 0, true, true);
+        // <<< NOVO: bolinhas ao lado da vida: verde = veneno, laranja = defesa quebrada
+        if (_e.veneno > 0) { draw_set_color(make_color_rgb(130, 220, 80)); draw_circle(_e.pos_x - 41, _e.pos_y + 10, 3, false); }
+        if (_e.quebra > 0) { draw_set_color(make_color_rgb(250, 150, 60)); draw_circle(_e.pos_x + 41, _e.pos_y + 10, 3, false); }
         if (_e.caido) {
             draw_set_color(c_black);   draw_text(_e.pos_x + 1, _e.pos_y + 15, "CAÍDO");
             draw_set_color(_dourado);  draw_text(_e.pos_x, _e.pos_y + 14, "CAÍDO");
@@ -78,14 +82,18 @@ for (var i = 0; i < array_length(grupo); i++) {
     draw_set_halign(fa_right);
     draw_set_color(_cinza);
     draw_text(_a[2] - 8, _a[1] + 82, string(_p.vida));
-    draw_healthbar(_a[0] + 8, _a[1] + 99, _a[2] - 8, _a[1] + 105, _p.vida / _p.stat("vida_max") * 100,
+    draw_healthbar(_a[0] + 8, _a[1] + 98, _a[2] - 8, _a[1] + 102, _p.vida / _p.stat("vida_max") * 100,
         c_black, c_red, c_lime, 0, true, true);
+    // <<< NOVO: barra de Vigor (azul)
+    draw_healthbar(_a[0] + 8, _a[1] + 104, _a[2] - 8, _a[1] + 107, _p.vigor / _p.vigor_max() * 100,
+        c_black, make_color_rgb(70, 120, 230), make_color_rgb(90, 180, 255), 0, true, true);
 
     // etiqueta de situação
     var _sit = "";
     if (!_p.vivo())         _sit = "FORA";
     else if (_p.caido)      _sit = "CAÍDO";
     else if (_p.defendendo) _sit = "DEFESA";
+    else if (_p.provocando > 0) _sit = "PROVOCA";   // <<< NOVO
     if (_sit != "") {
         draw_set_halign(fa_center);
         draw_set_color(c_black);   draw_text(_p.pos_x + 1, _a[1] + 5, _sit);
@@ -104,15 +112,19 @@ for (var i = 0; i < array_length(grupo); i++) {
 
 // ---------- TEXTO DA LUTA (a caixa cresce conforme o texto) ----------
 draw_set_halign(fa_left);
-var _alt = max(28, string_height_ext(mensagem, 18, 352) + 12);
+var _texto = mensagem;
+if (estado == "habilidade") _texto = "Habilidades de " + atual.nome + "     Vigor " + string(atual.vigor) + "/" + string(atual.vigor_max());   // <<< NOVO
+var _alt = max(28, string_height_ext(_texto, 18, 352) + 12);
 desenhar_caixa(132, 8, 508, 8 + _alt);
-draw_text_ext(144, 14, mensagem, 18, 352);
+draw_text_ext(144, 14, _texto, 18, 352);
 
 // ---------- SETA E DICA DO ALVO ----------
 draw_set_halign(fa_center);
-if (_alvo_atual != undefined && _alvo_atual.lado == "inimigo") {
-    var _bx = _alvo_atual.pos_x;
-    var _by = _alvo_atual.pos_y - _alvo_atual.tam * (_alvo_atual.caido ? 0.9 : 1) - 14 + sin(current_time / 120) * 3;
+for (var i = 0; i < array_length(_alvos); i++) {                 // <<< NOVO: uma seta, ou uma em cada se pega todos
+    var _al = _alvos[i];
+    if (_al.lado != "inimigo" || (!_todos && _al != _alvo_atual)) continue;
+    var _bx = _al.pos_x;
+    var _by = _al.pos_y - _al.tam * (_al.caido ? 0.9 : 1) - 14 + sin(current_time / 120) * 3;
     draw_set_color(_dourado);
     draw_triangle(_bx - 8, _by, _bx + 8, _by, _bx, _by + 10, false);
 }
@@ -129,7 +141,7 @@ for (var i = 0; i < array_length(numeros); i++) {
 draw_set_alpha(1);
 
 // ---------- PAINEL DE BAIXO ----------
-if (estado == "menu" || estado == "item" || estado == "alvo" || estado == "fim") desenhar_caixa(132, 266, 508, 352);
+if (estado == "menu" || estado == "item" || estado == "habilidade" || estado == "alvo" || estado == "fim") desenhar_caixa(132, 266, 508, 352);
 draw_set_halign(fa_left);
 var _dica = "";
 
@@ -137,7 +149,6 @@ if (estado == "menu") {
     for (var i = 0; i < array_length(menu_opcoes); i++) {
         var _r = comando_rect(i), _sel = (i == menu_sel);
         var _txt = menu_opcoes[i];
-        if (i == 1 && atual.recarga > 0) _txt += " (" + string(atual.recarga) + ")";
         if (_sel) {
             draw_set_alpha(0.18); draw_set_color(_dourado);
             draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
@@ -147,14 +158,41 @@ if (estado == "menu") {
         draw_text(_r[0] + 20, _r[1] + 1, _txt);
         if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
     }
-    var _h = atual.habilidade;
     switch (menu_sel) {
         case 0: _dica = "Golpe de " + golpe_nome(atual.tipo_ataque()); break;
-        case 1: _dica = _h.nome + " - " + ((_h.tipo == "cura") ? "Cura" : golpe_nome(tipo_habilidade(atual))); break;
+        case 1: _dica = "Escolher uma habilidade   (Vigor " + string(atual.vigor) + "/" + string(atual.vigor_max()) + ")";   // <<< NOVO
+        break;
         case 2: _dica = "Usar algo da mochila"; break;
         case 3: _dica = "Metade do dano e não pode ser derrubado"; break;
         case 4: _dica = cfg.pode_fugir ? "Tentar escapar da luta" : "Não há como fugir desta luta"; break;
     }
+} else if (estado == "habilidade") {
+    // <<< NOVO: nome à esquerda, custo em Vigor à direita; apagada se não der para usar
+    var _azul = make_color_rgb(120, 190, 255);
+    var _pagh = (hab_sel div 6) * 6;
+    for (var i = _pagh; i < min(_pagh + 6, array_length(hab_lista)); i++) {
+        var _r = item_rect(i), _sel = (i == hab_sel);
+        var _hb = global.habilidades[$ hab_lista[i]];
+        var _pode = (habilidade_impedida(_hb) == "");
+        if (_sel) {
+            draw_set_alpha(0.18); draw_set_color(_dourado);
+            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
+            draw_set_alpha(1);
+        }
+        draw_set_alpha(_pode ? 1 : 0.45);
+        draw_set_color(_sel ? _dourado : _cinza);
+        if (_sel) draw_text(_r[0] + 5, _r[1] + 1, ">");
+        texto_ajustado(_r[0] + 17, _r[1] + 1, _hb.nome, 134);
+        draw_set_halign(fa_right);
+        draw_set_color(_azul);
+        draw_text(_r[2] - 5, _r[1] + 1, string(_hb.custo));
+        draw_set_halign(fa_left);
+        draw_set_alpha(1);
+    }
+    var _hs = global.habilidades[$ hab_lista[hab_sel]];
+    var _ht = habilidade_golpe(atual, _hs);
+    _dica = habilidade_impedida(_hs);
+    if (_dica == "") _dica = ((_ht == "") ? "" : golpe_nome(_ht) + ": ") + _hs.desc;
 } else if (estado == "item") {
     var _pag = (item_sel div 6) * 6;
     for (var i = _pag; i < min(_pag + 6, array_length(item_lista)); i++) {
@@ -164,10 +202,18 @@ if (estado == "menu") {
         if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
     }
     _dica = global.itens[$ item_lista[item_sel]].desc;
+} else if (_todos) {
+    // <<< NOVO: a habilidade pega todo mundo
+    var _tt = tipo_pendente();
+    draw_set_color(c_white);
+    draw_text(150, 273, global.habilidades[$ hab_escolhida].nome + ": todos os inimigos");
+    draw_set_color(global.tipos_golpe[$ _tt].cor);
+    draw_text(150, 292, "Golpe de " + golpe_nome(_tt));
+    _dica = "[" + tecla_da_acao("confirmar") + "] confirma    [Esc] volta";
 } else if (_alvo_atual != undefined) {
     // <<< NOVO: antes de confirmar, mostra o que já se sabe sobre o alvo
     draw_set_color(c_white);
-    draw_text(150, 273, _alvo_atual.nome + "   " + string(_alvo_atual.vida) + "/" + string(_alvo_atual.stat("vida_max")));
+    draw_text(150, 273, _alvo_atual.nome + "   " + string(_alvo_atual.vida) + "/" + string(_alvo_atual.stat("vida_max")) + situacao_texto(_alvo_atual));
     draw_set_color(_cinza);
     draw_text(150, 292, "Fraqueza: " + golpe_fraquezas_texto(_alvo_atual));
     var _tg = tipo_pendente();
@@ -200,7 +246,7 @@ if (estado == "mensagem" && turno_extra) {
 // dica ao passar o mouse sobre alguém
 if (hover_combatente != undefined && estado == "menu") {
     var _hc = hover_combatente;
-    var _l1 = _hc.nome + "   " + string(_hc.vida) + "/" + string(_hc.stat("vida_max"));
+    var _l1 = _hc.nome + "   " + string(_hc.vida) + "/" + string(_hc.stat("vida_max")) + situacao_texto(_hc);
     var _l2 = "Fraqueza: " + golpe_fraquezas_texto(_hc);
     var _l3 = (_hc.lado == "inimigo") ? "Clique para atacar" : "";
     var _tw = max(string_width(_l1), string_width(_l2), string_width(_l3)) + 20;

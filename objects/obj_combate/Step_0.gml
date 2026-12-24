@@ -16,7 +16,8 @@ var _clique = mouse_check_button_pressed(mb_left);
 var _voltar = TECLA_VOLTAR || mouse_check_button_pressed(mb_right);
 
 // quem está embaixo do mouse (inimigo ou aliado), usado para dicas e alvos
-hover_combatente = combatente_no_mouse(array_concat(vivos(inimigos), vivos(grupo)));
+hover_combatente = combatente_no_mouse(array_concat(vivos(inimigos),
+    (estado == "alvo" && alvo_lado == "fora") ? alvos_validos() : vivos(grupo)));   // <<< NOVO
 
 switch (estado) {
     case "inicio":
@@ -57,14 +58,10 @@ switch (estado) {
                     acao_pendente = "atacar";
                     abrir_alvos("inimigo");
                 break;
-                case 1: // Habilidade da raça
-                    var _h = atual.habilidade;
-                    if (atual.recarga > 0) {
-                        mensagem = _h.nome + " recarregando (" + string(atual.recarga) + " turno(s)).";
-                    } else {
-                        acao_pendente = "habilidade";
-                        abrir_alvos(_h.tipo == "cura" ? "grupo" : "inimigo");
-                    }
+                case 1: // Habilidade: abre a lista   // <<< NOVO
+                    hab_lista = atual.habilidades();
+                    hab_sel   = 0;
+                    estado    = "habilidade";
                 break;
                 case 2: // Item
                     item_lista = inv_consumiveis();
@@ -74,6 +71,29 @@ switch (estado) {
                 case 3: executar(atual, "defender", atual); break;
                 case 4: executar(atual, "fugir", undefined); break;
             }
+        }
+    break;
+
+    // ---------------------------------------------------------------
+    case "habilidade":   // <<< NOVO: escolher uma habilidade
+        var _pagh = (hab_sel div 6) * 6;
+        for (var i = _pagh; i < min(_pagh + 6, array_length(hab_lista)); i++) {
+            var _r = item_rect(i);
+            if (hover_em(_r[0], _r[1], _r[2], _r[3])) {
+                hab_sel = i;
+                if (_clique) _ok = true;
+            }
+        }
+        hab_sel = grade_mover(hab_sel, array_length(hab_lista), _mov, _mov_h);
+        if (_ok) {
+            var _hb = global.habilidades[$ hab_lista[hab_sel]];
+            if (habilidade_impedida(_hb) != "") break;   // a dica embaixo explica o motivo
+            hab_escolhida = hab_lista[hab_sel];
+            acao_pendente = "habilidade";
+            if (_hb.alvo == "proprio") { executar(atual, "habilidade", atual, hab_escolhida); break; }
+            abrir_alvos(_hb.alvo);
+        } else if (_voltar) {
+            estado = "menu";
         }
     break;
 
@@ -111,9 +131,11 @@ switch (estado) {
         }
         alvo_sel = ciclo(alvo_sel + _mov + _mov_h, array_length(_lista));
         if (_ok) {
-            executar(atual, acao_pendente, _lista[alvo_sel], item_escolhido);
+            // <<< NOVO: "inimigos" pega todos, então não tem um alvo só
+            executar(atual, acao_pendente, (alvo_lado == "inimigos") ? undefined : _lista[alvo_sel],
+                (acao_pendente == "habilidade") ? hab_escolhida : item_escolhido);
         } else if (_voltar) {
-            estado = (acao_pendente == "item") ? "item" : "menu";
+            estado = (acao_pendente == "atacar") ? "menu" : acao_pendente;   // <<< NOVO: volta para a lista
         }
     break;
 

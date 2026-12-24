@@ -11,6 +11,7 @@ dados_racas();
 dados_itens();
 dados_inimigos();
 dados_tipos_golpe();   // <<< NOVO
+dados_habilidades();   // <<< NOVO
 dados_dialogos();
 
 dados_classes();

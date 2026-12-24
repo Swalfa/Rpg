@@ -171,3 +171,9 @@ function desenhar_caixa(_x1, _y1, _x2, _y2) {
     draw_roundrect_ext(_x1, _y1, _x2, _y2, 12, 12, true);
     draw_set_color(c_white);
 }
+
+// Texto em uma linha que encolhe para caber na largura   // <<< NOVO
+function texto_ajustado(_x, _y, _txt, _larg) {
+    var _e = min(1, _larg / max(1, string_width(_txt)));
+    draw_text_transformed(_x, _y, _txt, _e, _e, 0);
+}

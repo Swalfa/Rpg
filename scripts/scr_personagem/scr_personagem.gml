@@ -15,7 +15,6 @@ function Personagem(_nome, _raca) constructor {
         magia:     _r.magia,
         agilidade: _r.agilidade
     };
-    habilidade = _r.habilidade;
     equipado   = array_create(SLOT.TOTAL, undefined);   // id do item em cada slot
     nivel = 1;
     xp    = 0;
@@ -28,9 +27,11 @@ function Personagem(_nome, _raca) constructor {
     tom_pele   = 0;      // -1 mais clara | 0 padrão | 1 mais escura
 
     // usados no combate
-    recarga    = 0;
     defendendo = false;
     caido      = false;          // <<< NOVO: derrubado por um golpe na fraqueza
+    provocando = 0;              // <<< NOVO: turnos chamando a atenção dos inimigos
+    veneno     = 0;              // <<< NOVO: turnos envenenado
+    quebra     = 0;              // <<< NOVO: turnos com a defesa pela metade
     area       = [0, 0, 0, 0];   // <<< NOVO: retângulo dele na tela de combate
     flash      = 0;
     pos_x = 0; pos_y = 0;
@@ -51,6 +52,7 @@ function Personagem(_nome, _raca) constructor {
         var _antigo = equipado[_it.slot];
         equipado[_it.slot] = _id;
         vida = min(vida, stat("vida_max"));
+        vigor = min(vigor, vigor_max());   // <<< NOVO
         return _antigo;
     };
 
@@ -58,10 +60,27 @@ function Personagem(_nome, _raca) constructor {
         var _antigo = equipado[_slot];
         equipado[_slot] = undefined;
         vida = min(vida, stat("vida_max"));
+        vigor = min(vigor, vigor_max());   // <<< NOVO
         return _antigo;
     };
 
     static vivo = function() { return vida > 0; };
+
+    // Vigor: gasto pelas habilidades. O máximo cresce com o nível e a Magia.   // <<< NOVO
+    static vigor_max = function() { return 14 + nivel * 2 + floor(stat("magia") / 2); };
+
+    // Ids das habilidades que ele já sabe: a da raça + as da classe ou do companheiro.   // <<< NOVO
+    // É calculado pelo nível, então não precisa ir no save.
+    static habilidades = function() {
+        var _ids  = [global.racas[$ raca].habilidade];
+        var _dono = (comp != "") ? global.companheiros[$ comp] : global.classes[$ classe];
+        if (_dono == undefined) return _ids;
+        for (var i = 0; i < array_length(_dono.habilidades); i++) {
+            var _h = _dono.habilidades[i];
+            if (nivel >= _h[1]) array_push(_ids, _h[0]);
+        }
+        return _ids;
+    };
 
     // Tipo do ataque comum = o da arma equipada (sem arma: soco)   // <<< NOVO
     static tipo_ataque = function() {
@@ -86,9 +105,11 @@ function Personagem(_nome, _raca) constructor {
             base.agilidade += 1;
             _subiu = true;
         }
-        if (_subiu) vida = stat("vida_max");
+        if (_subiu) { vida = stat("vida_max"); vigor = vigor_max(); }   // <<< NOVO
         return _subiu;
     };
+
+    vigor = vigor_max();   // <<< NOVO: começa cheio
 }
 
 function Inimigo(_tipo) constructor {
@@ -98,9 +119,11 @@ function Inimigo(_tipo) constructor {
     lado  = "inimigo";
     vida_max_real = max(1, round(dados.vida_max * dificuldade().vida_inimigo));   // dificuldade
     vida  = vida_max_real;
-    recarga    = 0;
     defendendo = false;
     caido      = false;          // <<< NOVO: derrubado por um golpe na fraqueza
+    provocando = 0;              // <<< NOVO: turnos chamando a atenção dos inimigos
+    veneno     = 0;              // <<< NOVO: turnos envenenado
+    quebra     = 0;              // <<< NOVO: turnos com a defesa pela metade
     area       = [0, 0, 0, 0];   // <<< NOVO: retângulo dele na tela de combate
     flash      = 0;
     pos_x = 0; pos_y = 0;

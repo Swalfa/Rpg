@@ -45,7 +45,7 @@ function salvar_jogo(_slot = global.slot_atual) {
         array_push(_grupo, {
             nome: _p.nome, raca: _p.raca, classe: _p.classe, comp: _p.comp,
             cor_cabelo: _p.cor_cabelo ?? -1, tom_pele: _p.tom_pele,
-            base: _p.base, nivel: _p.nivel, xp: _p.xp, vida: _p.vida,
+            base: _p.base, nivel: _p.nivel, xp: _p.xp, vida: _p.vida, vigor: _p.vigor,   // <<< NOVO
             equipado: _eq
         });
     }
@@ -189,6 +189,7 @@ function carregar_jogo(_slot) {
             _p.equipado[s] = (_g.equipado[s] == "") ? undefined : _g.equipado[s];
         }
         _p.vida = min(_g.vida, _p.stat("vida_max"));
+        _p.vigor = min(_g[$ "vigor"] ?? 9999, _p.vigor_max());   // <<< NOVO: saves antigos começam com Vigor cheio
         array_push(global.grupo, _p);
     }
 

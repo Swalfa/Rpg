@@ -22,7 +22,10 @@ if (instance_exists(obj_combate)) {
 if (!instance_exists(obj_player) || instance_exists(obj_transicao) || global.estado != ESTADO.EXPLORAR) exit;
 
 if (keyboard_check_pressed(vk_f2)) {
-    for (var i = 0; i < array_length(global.grupo); i++) global.grupo[i].vida = global.grupo[i].stat("vida_max");
+    for (var i = 0; i < array_length(global.grupo); i++) {
+        global.grupo[i].vida  = global.grupo[i].stat("vida_max");
+        global.grupo[i].vigor = global.grupo[i].vigor_max();   // <<< NOVO
+    }
     debug_aviso("Grupo curado");
 }
 if (keyboard_check_pressed(vk_f3)) { global.ouro += 50; debug_aviso("+50 de ouro"); }

@@ -7,15 +7,18 @@ function dados_classes() {
     global.classes = {
         guerreiro: {
             nome: "Guerreiro", desc: "Linha de frente. Aguenta pancada e bate forte.",
-            equip: ["cota_malha", "espada_ferro", "escudo_madeira"]
+            equip: ["cota_malha", "espada_ferro", "escudo_madeira"],
+            habilidades: [["corte_giratorio", 1], ["provocar", 3]]   // <<< NOVO: [id, nível em que aprende]
         },
         mago: {
             nome: "Mago", desc: "Frágil, mas suas magias ignoram armaduras.",
-            equip: ["manto_arcano", "cajado_carvalho", "amuleto_lua"]
+            equip: ["manto_arcano", "cajado_carvalho", "amuleto_lua"],
+            habilidades: [["bola_fogo", 1], ["lanca_gelo", 3]]   // <<< NOVO: [id, nível em que aprende]
         },
         ladino: {
             nome: "Ladino", desc: "Rápido e furtivo. Age antes de quase todos.",
-            equip: ["capuz_couro", "tunica_linho", "adaga"]
+            equip: ["capuz_couro", "tunica_linho", "adaga"],
+            habilidades: [["golpe_duplo", 1], ["lamina_envenenada", 3]]   // <<< NOVO: [id, nível em que aprende]
         }
     };
     global.lista_classes = ["guerreiro", "mago", "ladino"];
@@ -69,6 +72,7 @@ function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) 
     _heroi.tom_pele   = _tom_pele;
     var _kit = global.classes[$ _classe].equip;
     for (var i = 0; i < array_length(_kit); i++) _heroi.equipar(_kit[i]);
+    _heroi.vigor = _heroi.vigor_max();   // <<< NOVO
 
     global.grupo = [_heroi];
 

@@ -52,6 +52,7 @@
   },
   "name":"RPG_Medieval",
   "resources":[
+    {"id":{"name":"scr_habilidades","path":"scripts/scr_habilidades/scr_habilidades.yy",},},
     {"id":{"name":"scr_tipos_golpe","path":"scripts/scr_tipos_golpe/scr_tipos_golpe.yy",},},
     {"id":{"name":"obj_arvore","path":"objects/obj_arvore/obj_arvore.yy",},},
     {"id":{"name":"obj_barraca_feira","path":"objects/obj_barraca_feira/obj_barraca_feira.yy",},},

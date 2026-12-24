@@ -219,7 +219,7 @@ switch (tela) {
         draw_text_ext(258, _iy, _l1, 15, 328);
         _iy += string_height_ext(_l1, 15, 328) + 3;
         draw_set_color(_dourado);
-        draw_text(258, _iy, "Habilidade: " + _r.habilidade.nome);
+        texto_ajustado(258, _iy, "Habilidades: " + habilidades_texto(preview), 328);   // <<< NOVO
         _iy += 18;
         var _l2 = _cl.nome + " - " + _cl.desc;
         draw_set_color(c_white);
