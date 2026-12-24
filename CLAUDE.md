@@ -39,6 +39,7 @@
 - **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
 - **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila).
   - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
+  - `rm_acampamento_Edit`: versão antiga do acampamento, guardada para mudanças visuais. O jogo usa a `rm_acampamento`.
   - Salas que escurecem à noite: `global.salas_externas` (`scr_ciclo_dia`).
   - Nomes bonitos das salas: `global.nomes_salas` (`scr_capitulos`).
 
@@ -81,12 +82,12 @@
   - contorno colorido, sombras puxadas para azul e luzes para amarelo;
   - corpos e equipamentos com **16 frames** (4 por direção, na ordem baixo, esquerda, direita, cima);
   - `quadro_dir(spr, dir, anim)` calcula o frame e funciona com sprites de 8 ou 16 frames;
-  - `anim += 0.12` por frame andando.
+  - `anim += 0.25` por frame andando (2 desenhos por tile).
 - **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior` (todos importados).
 - **Tileset de interiores:** `ts_interior`. O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1-2 piso de madeira, 3-4 piso de pedra, 5-6 parede.
 
 ## Mudanças que o Pedro fez por conta própria
-- Movimento com **diagonal** (foi sugerido `#macro PERMITIR_DIAGONAL` e um código que não corta quina; **não foram aplicados**).
+- Movimento com **diagonal**, na mesma velocidade de andar reto (`vel_passo` no `obj_player`) (foi sugerido `#macro PERMITIR_DIAGONAL` e um código que não corta quina; **não foram aplicados**).
 - **Partículas de poeira** nos passos (`global.particulas`, `global.pt_poeira`).
 - Correção de aviso: `_sx` duplicado no Draw GUI da pausa (agulha da bússola renomeada para `_agx`/`_agy`).
 

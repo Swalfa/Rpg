@@ -8,11 +8,7 @@ if (!movendo) {
 	
 	
     var _v = input_check("baixo")   - input_check("cima");
-	
-	if (_h > 0) and (_v > 0) {diag = true}
-	
-	//particulas dos passos
-	part_particles_create(global.particulas, x + 8, y + 15, global.pt_poeira, 3);
+
    // if (_h != 0) _v = 0;   // sem diagonal, igual Pokémon/Zelda clássicos
 
     if (_h != 0 || _v != 0) {
@@ -39,6 +35,12 @@ if (!movendo) {
             alvo_x  = _nx;
             alvo_y  = _ny;
             movendo = true;
+            // Na diagonal o caminho é maior (TILE * raiz de 2), então o passo dura mais frames.   // <<< NOVO
+            // Assim a velocidade na tela fica igual à de andar reto.
+            vel_passo = VEL_MOVE;
+            if (_h != 0 && _v != 0) vel_passo = TILE / round(TILE * sqrt(2) / VEL_MOVE);
+            // partículas dos passos: uma vez por tile, só quando ele anda   // <<< NOVO
+            part_particles_create(global.particulas, x + 8, y + 15, global.pt_poeira, 3);
         }
     } else {
         anim = 0;
@@ -69,20 +71,14 @@ if (!movendo) {
 }
 
 if (movendo) {
-	if (diag == true) {
-	x = aproximar(x, alvo_x, 1);
-    y = aproximar(y, alvo_y, 1);
-	anim += 0.12;
-	diag = false
-	} else {
-	x = aproximar(x, alvo_x, VEL_MOVE);
-    y = aproximar(y, alvo_y, VEL_MOVE);
-    anim += 0.12;
-	}
-	
-    
+    x = aproximar(x, alvo_x, vel_passo);   // <<< NOVO
+    y = aproximar(y, alvo_y, vel_passo);   // <<< NOVO
+    anim += 0.25 * vel_passo / VEL_MOVE;   // <<< NOVO: 2 desenhos por tile, reto ou na diagonal
 
-    if (x == alvo_x && y == alvo_y) {
+    // Chegou? A diagonal usa números decimais, então aceita um restinho e encaixa no tile.   // <<< NOVO
+    if (abs(x - alvo_x) < 0.01 && abs(y - alvo_y) < 0.01) {
+        x = alvo_x;
+        y = alvo_y;
         movendo = false;
 
         // Porta / saída para outro mapa

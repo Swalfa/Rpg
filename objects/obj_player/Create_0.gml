@@ -4,7 +4,7 @@ y = floor(y / TILE) * TILE;
 dir     = DIR.BAIXO;
 movendo = false;
 anim    = 0;
-diag = true
+vel_passo = VEL_MOVE;   // <<< NOVO: velocidade do passo atual (menor na diagonal)
 
 
 // Voltando de um combate ou chegando por uma porta

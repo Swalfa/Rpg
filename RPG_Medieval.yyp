@@ -104,6 +104,7 @@
     {"id":{"name":"obj_tronco","path":"objects/obj_tronco/obj_tronco.yy",},},
     {"id":{"name":"Path1","path":"paths/Path1/Path1.yy",},},
     {"id":{"name":"Caverna","path":"rooms/Caverna/Caverna.yy",},},
+    {"id":{"name":"rm_acampamento_Edit","path":"rooms/rm_acampamento_Edit/rm_acampamento_Edit.yy",},},
     {"id":{"name":"rm_acampamento","path":"rooms/rm_acampamento/rm_acampamento.yy",},},
     {"id":{"name":"rm_boot","path":"rooms/rm_boot/rm_boot.yy",},},
     {"id":{"name":"rm_casa_vila","path":"rooms/rm_casa_vila/rm_casa_vila.yy",},},
@@ -224,6 +225,7 @@
     {"roomId":{"name":"Room9","path":"rooms/Room9/Room9.yy",},},
     {"roomId":{"name":"Room10","path":"rooms/Room10/Room10.yy",},},
     {"roomId":{"name":"rm_casa_vila","path":"rooms/rm_casa_vila/rm_casa_vila.yy",},},
+    {"roomId":{"name":"rm_acampamento_Edit","path":"rooms/rm_acampamento_Edit/rm_acampamento_Edit.yy",},},
   ],
   "templateType":null,
   "TextureGroups":[
