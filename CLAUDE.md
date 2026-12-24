@@ -67,7 +67,7 @@
 | Menus | `obj_menu_principal`, `obj_pausa` (abas Personagem/Mapa/História/Configurações/Sistema), `obj_menu` (equipamentos) |
 | Diálogo e combate | `obj_dialogo`, `obj_combate`, `scr_tipos_golpe` (fraquezas) |
 
-### Batalha (detalhes) — em construção na branch `batalha-nova`
+### Batalha (detalhes) — em construção, etapa 1 pronta
 - **Decisão do grupo:** tela no estilo **Omori** (inimigos no centro, um retrato em cada canto) e regras no estilo **Persona**. **Sem** sistema de emoções.
 - **Tipos de golpe** (`scr_tipos_golpe`): corte, perfuracao, impacto, fogo, gelo, luz. Cada raça e cada inimigo tem `fraquezas` e `resistencias`; a arma tem `tipo_golpe`; a habilidade tem `golpe` (`"arma"` = tipo da arma).
 - **Fraqueza:** 1.5x de dano, o alvo fica `caido` e quem bateu ganha `turno_extra`. Quem se defende não cai; quem já caiu não dá outro turno extra; o caído levanta na própria vez. Vale para os dois lados.
