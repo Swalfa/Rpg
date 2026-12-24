@@ -10,6 +10,7 @@ global.fonte_titulo = file_exists("DejaVuSerif-Bold.ttf") ? font_add("DejaVuSeri
 dados_racas();
 dados_itens();
 dados_inimigos();
+dados_tipos_golpe();   // <<< NOVO
 dados_dialogos();
 
 dados_classes();

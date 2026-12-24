@@ -1,6 +1,8 @@
 /// obj_combate — Create
 // Combate por turnos. A ordem é pela Agilidade. Nada de dados na tela:
 // o dano é calculado pelos status, com uma variação pequena e invisível.
+// Tela no estilo Omori (inimigos no centro, retratos nos cantos) e regras no estilo
+// Persona: acertar a FRAQUEZA derruba o alvo e dá um TURNO EXTRA a quem acertou.   // <<< NOVO
 global.estado = ESTADO.COMBATE;
 
 // Permite testar rodando direto na rm_combate
@@ -23,16 +25,26 @@ for (var i = 0; i < array_length(cfg.inimigos); i++) {
         _contagem[$ _t] = (_contagem[$ _t] ?? 0) + 1;
         _e.nome += " " + chr(64 + _contagem[$ _t]);
     }
-    _e.pos_x = 130 + (i mod 2) * 70;
-    _e.pos_y = 115 + i * 42;
+    // <<< NOVO: lado a lado no centro; quanto mais inimigos, menores eles ficam
+    var _n   = array_length(cfg.inimigos);
+    var _esp = [0, 150, 120, 90][min(_n, 4) - 1];       // distância entre eles
+    _e.tam   = [128, 112, 96, 80][min(_n, 4) - 1];      // altura na tela
+    _e.pos_x = GUI_W / 2 + (i - (_n - 1) / 2) * _esp;
+    _e.pos_y = 236;                                     // onde ficam os pés
+    _e.area  = [_e.pos_x - _e.tam / 2, _e.pos_y - _e.tam, _e.pos_x + _e.tam / 2, _e.pos_y + 24];
     array_push(inimigos, _e);
 }
 
-// posições do grupo (lado direito)
+// <<< NOVO: um quadro em cada canto. Ordem: herói embaixo à esquerda, depois
+// embaixo à direita, em cima à esquerda e em cima à direita.
+var _cantos = [[8, 240], [516, 240], [8, 8], [516, 8]];
 for (var i = 0; i < array_length(grupo); i++) {
     var _p = grupo[i];
-    _p.pos_x = 490 + (i mod 2) * 50;
-    _p.pos_y = 120 + i * 45;
+    var _c = _cantos[i];
+    _p.area  = [_c[0], _c[1], _c[0] + 116, _c[1] + 112];
+    _p.pos_x = _c[0] + 58;
+    _p.pos_y = _c[1] + 112;
+    _p.caido = false;
     _p.recarga = 0;
     _p.defendendo = false;
     _p.flash = 0;
@@ -57,11 +69,28 @@ item_sel       = 0;
 item_escolhido = "";
 numeros        = [];      // números de dano flutuando
 hover_combatente = undefined;   // quem está embaixo do mouse
+turno_extra    = false;   // <<< NOVO: quem agiu acertou uma fraqueza e joga de novo
 
 // ---------- áreas clicáveis (as mesmas posições usadas no Draw GUI) ----------
-comando_rect = function(_i) { return [12, 268 + _i * 16, 136, 284 + _i * 16]; };
-item_rect    = function(_i) { return [152, 268 + _i * 16, 376, 284 + _i * 16]; };
-status_rect  = function(_i) { return [392, 268 + _i * 20, 628, 286 + _i * 20]; };
+// <<< NOVO: comandos e itens em 2 colunas de 3 linhas, preenchidas de cima para baixo
+LINHAS = 3;
+comando_rect = function(_i) {
+    var _x = 144 + (_i div LINHAS) * 180, _y = 272 + (_i mod LINHAS) * 19;
+    return [_x, _y, _x + 172, _y + 18];
+};
+item_rect = function(_i) { return comando_rect(_i mod (LINHAS * 2)); };   // 6 itens por página
+
+// Anda na grade: cima/baixo na coluna, esquerda/direita troca de coluna
+grade_mover = function(_sel, _total, _dv, _dh) {
+    if (_dv != 0) return ciclo(_sel + _dv, _total);
+    if (_dh != 0) {
+        var _novo = _sel + _dh * LINHAS;
+        if (_novo < 0) return _sel;
+        if (_novo >= _total) return ((_sel div LINHAS) < ((_total - 1) div LINHAS)) ? _total - 1 : _sel;
+        return _novo;
+    }
+    return _sel;
+};
 
 // Devolve o combatente da lista que está embaixo do mouse (ou undefined)
 combatente_no_mouse = function(_lista) {
@@ -69,8 +98,9 @@ combatente_no_mouse = function(_lista) {
     var _melhor = undefined, _dist = 9999;
     for (var i = 0; i < array_length(_lista); i++) {
         var _c = _lista[i];
-        if (_mx >= _c.pos_x - 34 && _mx <= _c.pos_x + 32 && _my >= _c.pos_y - 66 && _my <= _c.pos_y + 6) {
-            var _d = point_distance(_mx, _my, _c.pos_x, _c.pos_y - 30);
+        var _a = _c.area;                                                          // <<< NOVO
+        if (_mx >= _a[0] && _mx <= _a[2] && _my >= _a[1] && _my <= _a[3]) {        // <<< NOVO
+            var _d = abs(_mx - _c.pos_x);
             if (_d < _dist) { _dist = _d; _melhor = _c; }
         }
     }
@@ -98,6 +128,14 @@ proximo_turno = function() {
     if (array_length(vivos(inimigos)) == 0) { vitoria(); return; }
     if (array_length(vivos(grupo)) == 0)    { derrota(); return; }
 
+    // <<< NOVO: acertou uma fraqueza? A mesma pessoa joga de novo.
+    if (turno_extra && atual != undefined && atual.vivo()) {
+        turno_extra = false;
+        iniciar_vez("Turno extra! ");
+        return;
+    }
+    turno_extra = false;
+
     while (true) {
         if (indice >= array_length(ordem)) comecar_rodada();
         atual = ordem[indice];
@@ -105,16 +143,21 @@ proximo_turno = function() {
         if (atual.vivo()) break;
     }
     atual.defendendo = false;
+    atual.caido = false;                    // <<< NOVO: levanta quando chega a vez dele
     if (atual.recarga > 0) atual.recarga--;
+    iniciar_vez();
+};
 
+// Abre o menu (grupo) ou prepara o ataque (inimigo)   // <<< NOVO
+iniciar_vez = function(_antes = "") {
     if (atual.lado == "grupo") {
         estado   = "menu";
         menu_sel = 0;
-        mensagem = "Vez de " + atual.nome + ".";
+        mensagem = _antes + "Vez de " + atual.nome + ".";
     } else {
         estado   = "pensando";
         timer    = 25;
-        mensagem = atual.nome + " se prepara...";
+        mensagem = _antes + atual.nome + " se prepara...";
     }
 };
 
@@ -128,34 +171,72 @@ alvos_validos = function() {
     return (alvo_lado == "inimigo") ? vivos(inimigos) : vivos(grupo);
 };
 
-calcular_dano = function(_atk, _def, _alvo) {
+calcular_dano = function(_atk, _def, _alvo, _tipo) {
     var _d = max(1, _atk - _def * 0.5) * random_range(0.9, 1.1);
+    var _rel = golpe_relacao(_alvo, _tipo);          // <<< NOVO
+    if (_rel == 1)  _d *= DANO_FRAQUEZA;             // <<< NOVO
+    if (_rel == -1) _d *= DANO_RESISTENCIA;          // <<< NOVO
     if (atual != undefined && atual.lado == "inimigo") _d *= dificuldade().dano_inimigo;
     if (_alvo.defendendo) _d *= 0.5;
     return max(1, round(_d));
 };
 
-aplicar_dano = function(_alvo, _dano) {
+// Dá o golpe e devolve o texto. É aqui que a fraqueza vira queda e turno extra.   // <<< NOVO
+golpear = function(_ator, _alvo, _atk, _def, _tipo) {
+    var _rel  = golpe_relacao(_alvo, _tipo);
+    var _dano = calcular_dano(_atk, _def, _alvo, _tipo);
+    var _cor  = (_rel == 1) ? make_color_rgb(255, 210, 90) : ((_rel == -1) ? make_color_rgb(160, 160, 175) : c_white);
+    aplicar_dano(_alvo, _dano, _cor);
+    golpe_descobrir(_alvo, _tipo);
+
+    var _txt = string(_dano) + " de dano em " + _alvo.nome + ".";
+    if (_rel == -1) _txt += " Resistiu!";
+    if (_rel == 1) {
+        _txt += " Fraqueza!";
+        // Quem se defende não cai. Quem já está caído não dá outro turno extra,
+        // senão daria para bater no mesmo alvo para sempre.
+        if (!_alvo.defendendo && !_alvo.caido) {
+            _alvo.caido = true;
+            turno_extra = true;
+            if (_alvo.vivo()) _txt += " " + _alvo.nome + " caiu!";
+        }
+    }
+    return _txt;
+};
+
+aplicar_dano = function(_alvo, _dano, _cor = c_white) {
     _alvo.vida  = max(0, _alvo.vida - _dano);
     _alvo.flash = 14;
-    if (global.config.numeros_dano) array_push(numeros, { x: _alvo.pos_x, y: _alvo.pos_y - 70, txt: string(_dano), cor: c_white, t: 45 });
+    if (global.config.numeros_dano) array_push(numeros, { x: _alvo.pos_x, y: _alvo.area[1] + 12, txt: string(_dano), cor: _cor, t: 45 });
 };
 
 curar = function(_alvo, _qtd) {
     var _antes = _alvo.vida;
     _alvo.vida = min(_alvo.stat("vida_max"), _alvo.vida + _qtd);
     var _real = _alvo.vida - _antes;
-    if (global.config.numeros_dano) array_push(numeros, { x: _alvo.pos_x, y: _alvo.pos_y - 70, txt: "+" + string(_real), cor: make_color_rgb(120, 230, 120), t: 45 });
+    if (global.config.numeros_dano) array_push(numeros, { x: _alvo.pos_x, y: _alvo.area[1] + 12, txt: "+" + string(_real), cor: make_color_rgb(120, 230, 120), t: 45 });
     return _real;
+};
+
+// Tipo da habilidade ("arma" = o mesmo da arma equipada)   // <<< NOVO
+tipo_habilidade = function(_p) {
+    var _t = _p.habilidade[$ "golpe"] ?? "arma";
+    return (_t == "arma") ? _p.tipo_ataque() : _t;
+};
+
+// Tipo do golpe que está sendo mirado agora ("" = cura ou item)   // <<< NOVO
+tipo_pendente = function() {
+    if (acao_pendente == "atacar") return atual.tipo_ataque();
+    if (acao_pendente == "habilidade" && atual.habilidade.tipo != "cura") return tipo_habilidade(atual);
+    return "";
 };
 
 executar = function(_ator, _acao, _alvo, _item = "") {
     var _msg = "";
     switch (_acao) {
         case "atacar":
-            var _d = calcular_dano(_ator.stat("ataque"), _alvo.stat("defesa"), _alvo);
-            aplicar_dano(_alvo, _d);
-            _msg = _ator.nome + " ataca " + _alvo.nome + ": " + string(_d) + " de dano.";
+            _msg = _ator.nome + " ataca! "
+                 + golpear(_ator, _alvo, _ator.stat("ataque"), _alvo.stat("defesa"), _ator.tipo_ataque());   // <<< NOVO
         break;
 
         case "habilidade":
@@ -168,9 +249,8 @@ executar = function(_ator, _acao, _alvo, _item = "") {
                 var _magico = (_h.tipo == "magia");
                 var _atk = (_magico ? _ator.stat("magia") : _ator.stat("ataque")) * _h.poder;
                 var _def = _magico ? _alvo.stat("defesa") * 0.5 : _alvo.stat("defesa");
-                var _d2  = calcular_dano(_atk, _def, _alvo);
-                aplicar_dano(_alvo, _d2);
-                _msg = _ator.nome + " usa " + _h.nome + "! " + string(_d2) + " de dano em " + _alvo.nome + ".";
+                _msg = _ator.nome + " usa " + _h.nome + "! "
+                     + golpear(_ator, _alvo, _atk, _def, tipo_habilidade(_ator));   // <<< NOVO
             }
         break;
 
@@ -206,10 +286,10 @@ executar = function(_ator, _acao, _alvo, _item = "") {
             }
         break;
     }
-    if (_alvo != undefined && _alvo.vida <= 0 && _acao != "item") _msg += " " + _alvo.nome + " caiu!";
+    if (_alvo != undefined && _alvo.vida <= 0 && _acao != "item") _msg += " " + _alvo.nome + " sai da luta!";   // <<< NOVO: "caiu" agora é a queda por fraqueza
     mensagem = _msg;
     estado   = "mensagem";
-    timer    = 55;
+    timer    = turno_extra ? 85 : 60;   // <<< NOVO: um pouco mais de tempo para ler
 };
 
 turno_inimigo = function() {

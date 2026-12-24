@@ -30,6 +30,8 @@ function Personagem(_nome, _raca) constructor {
     // usados no combate
     recarga    = 0;
     defendendo = false;
+    caido      = false;          // <<< NOVO: derrubado por um golpe na fraqueza
+    area       = [0, 0, 0, 0];   // <<< NOVO: retângulo dele na tela de combate
     flash      = 0;
     pos_x = 0; pos_y = 0;
 
@@ -61,6 +63,13 @@ function Personagem(_nome, _raca) constructor {
 
     static vivo = function() { return vida > 0; };
 
+    // Tipo do ataque comum = o da arma equipada (sem arma: soco)   // <<< NOVO
+    static tipo_ataque = function() {
+        var _arma = equipado[SLOT.ARMA];
+        if (_arma == undefined) return "impacto";
+        return global.itens[$ _arma][$ "tipo_golpe"] ?? "impacto";
+    };
+
     static xp_proximo = function() { return nivel * 20; };
 
     // Devolve true se subiu de nível
@@ -91,6 +100,8 @@ function Inimigo(_tipo) constructor {
     vida  = vida_max_real;
     recarga    = 0;
     defendendo = false;
+    caido      = false;          // <<< NOVO: derrubado por um golpe na fraqueza
+    area       = [0, 0, 0, 0];   // <<< NOVO: retângulo dele na tela de combate
     flash      = 0;
     pos_x = 0; pos_y = 0;
 
@@ -99,4 +110,5 @@ function Inimigo(_tipo) constructor {
         return dados[$ _s] ?? 0;
     };
     static vivo  = function()   { return vida > 0; };
+    static tipo_ataque = function() { return dados[$ "golpe"] ?? "impacto"; };   // <<< NOVO
 }

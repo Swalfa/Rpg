@@ -163,6 +163,7 @@ function aviso_mostrar(_texto, _cor = c_white) {
 
 function avisos_desenhar() {
     if (!variable_global_exists("avisos")) return;
+    if (global.estado == ESTADO.COMBATE) return;   // <<< NOVO: na luta eles esperam, para não cobrir os retratos
     usar_fonte();
     draw_set_halign(fa_left);
     draw_set_valign(fa_middle);

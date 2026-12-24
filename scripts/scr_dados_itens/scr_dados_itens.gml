@@ -45,25 +45,25 @@ function dados_itens() {
         adaga: {
             nome: "Adaga", tipo: "equip", slot: SLOT.ARMA,
             bonus: { ataque: 2, agilidade: 2 },
-            cor: make_color_rgb(200, 200, 210), sprite: "spr_eq_adaga",
+            cor: make_color_rgb(200, 200, 210), sprite: "spr_eq_adaga", tipo_golpe: "perfuracao",   // <<< NOVO
             desc: "Rápida e silenciosa."
         },
         espada_ferro: {
             nome: "Espada de Ferro", tipo: "equip", slot: SLOT.ARMA,
             bonus: { ataque: 5 },
-            cor: make_color_rgb(210, 215, 225), sprite: "spr_eq_espada_ferro",
+            cor: make_color_rgb(210, 215, 225), sprite: "spr_eq_espada_ferro", tipo_golpe: "corte",   // <<< NOVO
             desc: "Forjada por Borin."
         },
         cajado_carvalho: {
             nome: "Cajado de Carvalho", tipo: "equip", slot: SLOT.ARMA,
             bonus: { ataque: 1, magia: 5 },
-            cor: make_color_rgb(140, 100, 60), sprite: "spr_eq_cajado_carvalho",
+            cor: make_color_rgb(140, 100, 60), sprite: "spr_eq_cajado_carvalho", tipo_golpe: "impacto",   // <<< NOVO
             desc: "Canaliza magia da natureza."
         },
         machado_guerra: {
             nome: "Machado de Guerra", tipo: "equip", slot: SLOT.ARMA,
             bonus: { ataque: 8, agilidade: -2 },
-            cor: make_color_rgb(95, 95, 110), sprite: "spr_eq_machado_guerra",
+            cor: make_color_rgb(95, 95, 110), sprite: "spr_eq_machado_guerra", tipo_golpe: "corte",   // <<< NOVO
             desc: "Lento e devastador."
         },
         // ---------------- ESCUDO ----------------

@@ -10,6 +10,7 @@ var _todos = array_concat(grupo, inimigos);
 for (var i = 0; i < array_length(_todos); i++) if (_todos[i].flash > 0) _todos[i].flash--;
 
 var _mov    = TECLA_BAIXO - TECLA_CIMA;
+var _mov_h  = TECLA_DIR - TECLA_ESQ;     // <<< NOVO
 var _ok     = TECLA_OK;
 var _clique = mouse_check_button_pressed(mb_left);
 var _voltar = TECLA_VOLTAR || mouse_check_button_pressed(mb_right);
@@ -49,7 +50,7 @@ switch (estado) {
             break;
         }
 
-        menu_sel = ciclo(menu_sel + _mov, array_length(menu_opcoes));
+        menu_sel = grade_mover(menu_sel, array_length(menu_opcoes), _mov, _mov_h);   // <<< NOVO
         if (_ok) {
             switch (menu_sel) {
                 case 0: // Atacar
@@ -78,14 +79,15 @@ switch (estado) {
 
     // ---------------------------------------------------------------
     case "item":
-        for (var i = 0; i < array_length(item_lista); i++) {
+        var _pag = (item_sel div 6) * 6;                                             // <<< NOVO
+        for (var i = _pag; i < min(_pag + 6, array_length(item_lista)); i++) {       // <<< NOVO
             var _r = item_rect(i);
             if (hover_em(_r[0], _r[1], _r[2], _r[3])) {
                 item_sel = i;
                 if (_clique) _ok = true;
             }
         }
-        item_sel = ciclo(item_sel + _mov, array_length(item_lista));
+        item_sel = grade_mover(item_sel, array_length(item_lista), _mov, _mov_h);   // <<< NOVO
         if (_ok) {
             item_escolhido = item_lista[item_sel];
             acao_pendente  = "item";
@@ -98,21 +100,16 @@ switch (estado) {
     // ---------------------------------------------------------------
     case "alvo":
         var _lista = alvos_validos();
-        // mouse: em cima do boneco (ou da linha de status do aliado) seleciona, clique confirma
+        // mouse: em cima do boneco (ou do quadro do aliado) seleciona, clique confirma
         for (var i = 0; i < array_length(_lista); i++) {
             var _c = _lista[i];
             var _sobre = (_c == hover_combatente);
-            if (_c.lado == "grupo") {
-                var _gi = array_get_index(grupo, _c);
-                var _sr = status_rect(_gi);
-                if (mouse_sobre(_sr[0], _sr[1], _sr[2], _sr[3])) _sobre = true;
-            }
             if (_sobre && (global.mouse_moveu || _clique)) {
                 alvo_sel = i;
                 if (_clique) _ok = true;
             }
         }
-        alvo_sel = ciclo(alvo_sel + _mov + TECLA_DIR - TECLA_ESQ, array_length(_lista));
+        alvo_sel = ciclo(alvo_sel + _mov + _mov_h, array_length(_lista));
         if (_ok) {
             executar(atual, acao_pendente, _lista[alvo_sel], item_escolhido);
         } else if (_voltar) {

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_tipos_golpe",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_tipos_golpe",
+  "parent":{
+    "name":"Jogo",
+    "path":"folders/Scripts/Jogo.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

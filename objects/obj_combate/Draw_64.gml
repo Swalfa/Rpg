@@ -1,64 +1,120 @@
 /// obj_combate — Draw GUI
+// Inimigos no centro, um retrato em cada canto, texto em cima e comandos embaixo.
 usar_fonte();
 draw_set_valign(fa_top);
 
 var _dourado = make_color_rgb(255, 220, 140);
 var _cinza   = make_color_rgb(170, 170, 185);
+var _meio    = GUI_W / 2;
 
 // ---------- CENÁRIO ----------
 // o céu acompanha o ciclo de dia e noite
 var _ceu = ciclo_cores_ceu();
-draw_rectangle_color(0, 0, GUI_W, 200, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
-draw_rectangle_color(0, 200, GUI_W, GUI_H,
+draw_rectangle_color(0, 0, GUI_W, 190, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
+draw_rectangle_color(0, 190, GUI_W, GUI_H,
     make_color_rgb(70, 95, 60), make_color_rgb(70, 95, 60),
     make_color_rgb(50, 70, 45), make_color_rgb(50, 70, 45), false);
 draw_set_color(make_color_rgb(60, 80, 50));
-draw_ellipse(60, 150, 290, 280, false);
-draw_ellipse(420, 150, 630, 280, false);
+draw_ellipse(_meio - 200, 196, _meio + 200, 262, false);
 
-// anel dourado no chão embaixo de quem está com o mouse em cima
-if (hover_combatente != undefined && estado != "fim") {
-    var _hc = hover_combatente;
-    draw_set_alpha(0.6 + 0.3 * sin(current_time / 150));
-    draw_set_color(make_color_rgb(255, 210, 110));
-    draw_ellipse(_hc.pos_x - 28, _hc.pos_y - 6, _hc.pos_x + 28, _hc.pos_y + 8, true);
-    draw_ellipse(_hc.pos_x - 27, _hc.pos_y - 5, _hc.pos_x + 27, _hc.pos_y + 7, true);
-    draw_set_alpha(1);
-}
-
+// quem está sendo mirado (teclado) e quem está embaixo do mouse
 var _alvos = (estado == "alvo") ? alvos_validos() : [];
 var _alvo_atual = (array_length(_alvos) > 0) ? _alvos[ciclo(alvo_sel, array_length(_alvos))] : undefined;
+var _pulso = 0.6 + 0.3 * sin(current_time / 150);
 
 // ---------- INIMIGOS ----------
 draw_set_halign(fa_center);
 for (var i = 0; i < array_length(inimigos); i++) {
     var _e = inimigos[i];
     if (!_e.vivo() && _e.flash <= 0) continue;
-    if (_e.flash > 0 && (_e.flash div 2) mod 2 == 0) continue;   // pisca ao levar dano
-    desenhar_inimigo(_e.dados, _e.pos_x - 32, _e.pos_y - 64, 4);
+
+    // anel no chão: alvo ou mouse em cima
+    if ((_e == hover_combatente || _e == _alvo_atual) && estado != "fim") {
+        draw_set_alpha(_pulso);
+        draw_set_color(_dourado);
+        draw_ellipse(_e.pos_x - _e.tam * 0.45, _e.pos_y - 9, _e.pos_x + _e.tam * 0.45, _e.pos_y + 5, true);
+        draw_set_alpha(1);
+    }
+
+    if (!(_e.flash > 0 && (_e.flash div 2) mod 2 == 0)) {        // pisca ao levar dano
+        if (_e.caido) {
+            // caído: gira em volta do próprio centro e fica deitado no chão.
+            // "giro_queda" (scr_dados_inimigos): 90 deita de lado; 180 vira de barriga para cima (bichos de 4 patas)
+            var _giro = _e.dados[$ "giro_queda"] ?? 90;
+            matrix_set(matrix_world, matrix_build(_e.pos_x, _e.pos_y - _e.tam * 0.4, 0, 0, 0, _giro, 1, 1, 1));
+            desenhar_inimigo_grande(_e.dados, 0, _e.tam / 2, _e.tam);
+            matrix_set(matrix_world, matrix_build_identity());
+        } else {
+            var _frente = (_e == atual && (estado == "pensando" || estado == "mensagem")) ? 8 : 0;   // avança ao agir
+            desenhar_inimigo_grande(_e.dados, _e.pos_x, _e.pos_y + _frente, _e.tam);
+        }
+    }
+
     if (_e.vivo()) {
-        draw_healthbar(_e.pos_x - 24, _e.pos_y + 2, _e.pos_x + 24, _e.pos_y + 6,
+        draw_healthbar(_e.pos_x - 34, _e.pos_y + 8, _e.pos_x + 34, _e.pos_y + 13,
             _e.vida / _e.stat("vida_max") * 100, c_black, c_red, c_lime, 0, true, true);
+        if (_e.caido) {
+            draw_set_color(c_black);   draw_text(_e.pos_x + 1, _e.pos_y + 15, "CAÍDO");
+            draw_set_color(_dourado);  draw_text(_e.pos_x, _e.pos_y + 14, "CAÍDO");
+        }
     }
 }
 
-// ---------- GRUPO ----------
+// ---------- GRUPO (um quadro em cada canto) ----------
 for (var i = 0; i < array_length(grupo); i++) {
     var _p = grupo[i];
-    var _dx = (_p == atual && estado != "mensagem") ? -14 : 0;   // quem age dá um passo à frente
-    draw_set_alpha(_p.vivo() ? 1 : 0.35);
-    if (!(_p.flash > 0 && (_p.flash div 2) mod 2 == 0)) {
-        desenhar_personagem(_p, _p.pos_x - 32 + _dx, _p.pos_y - 64, DIR.ESQUERDA, current_time / 400, 4);
-    }
+    var _a = _p.area;
+    desenhar_caixa(_a[0], _a[1], _a[2], _a[3]);
+
+    // retrato: apagado se saiu da luta, piscando se levou dano
+    draw_set_alpha(_p.vivo() ? (_p.caido ? 0.55 : 1) : 0.25);
+    if (!(_p.flash > 0 && (_p.flash div 2) mod 2 == 0)) desenhar_retrato(_p, _a[0] + 18, _a[1] + 2, _a[2] - 18, _a[1] + 82);
     draw_set_alpha(1);
+
+    // nome e vida
+    draw_set_halign(fa_left);
+    draw_set_color(_p == atual ? _dourado : c_white);
+    draw_text(_a[0] + 8, _a[1] + 82, _p.nome);
+    draw_set_halign(fa_right);
+    draw_set_color(_cinza);
+    draw_text(_a[2] - 8, _a[1] + 82, string(_p.vida));
+    draw_healthbar(_a[0] + 8, _a[1] + 99, _a[2] - 8, _a[1] + 105, _p.vida / _p.stat("vida_max") * 100,
+        c_black, c_red, c_lime, 0, true, true);
+
+    // etiqueta de situação
+    var _sit = "";
+    if (!_p.vivo())         _sit = "FORA";
+    else if (_p.caido)      _sit = "CAÍDO";
+    else if (_p.defendendo) _sit = "DEFESA";
+    if (_sit != "") {
+        draw_set_halign(fa_center);
+        draw_set_color(c_black);   draw_text(_p.pos_x + 1, _a[1] + 5, _sit);
+        draw_set_color(_dourado);  draw_text(_p.pos_x, _a[1] + 4, _sit);
+    }
+
+    // moldura brilhando: é a vez dele, ou ele é o alvo
+    if ((_p == atual || _p == _alvo_atual) && estado != "fim") {
+        draw_set_alpha((_p == _alvo_atual) ? _pulso : 1);
+        draw_set_color(_dourado);
+        draw_roundrect_ext(_a[0] - 2, _a[1] - 2, _a[2] + 2, _a[3] + 2, 14, 14, true);
+        draw_roundrect_ext(_a[0] - 1, _a[1] - 1, _a[2] + 1, _a[3] + 1, 14, 14, true);
+        draw_set_alpha(1);
+    }
 }
 
-// cursor de alvo
-if (_alvo_atual != undefined) {
-    var _bx = _alvo_atual.pos_x, _by = _alvo_atual.pos_y - 76 + sin(current_time / 120) * 3;
+// ---------- TEXTO DA LUTA (a caixa cresce conforme o texto) ----------
+draw_set_halign(fa_left);
+var _alt = max(28, string_height_ext(mensagem, 18, 352) + 12);
+desenhar_caixa(132, 8, 508, 8 + _alt);
+draw_text_ext(144, 14, mensagem, 18, 352);
+
+// ---------- SETA E DICA DO ALVO ----------
+draw_set_halign(fa_center);
+if (_alvo_atual != undefined && _alvo_atual.lado == "inimigo") {
+    var _bx = _alvo_atual.pos_x;
+    var _by = _alvo_atual.pos_y - _alvo_atual.tam * (_alvo_atual.caido ? 0.9 : 1) - 14 + sin(current_time / 120) * 3;
     draw_set_color(_dourado);
     draw_triangle(_bx - 8, _by, _bx + 8, _by, _bx, _by + 10, false);
-    draw_text(_bx, _by - 20, _alvo_atual.nome);
 }
 
 // números de dano / cura
@@ -71,80 +127,96 @@ for (var i = 0; i < array_length(numeros); i++) {
     draw_text(_n.x, _n.y, _n.txt);
 }
 draw_set_alpha(1);
-draw_set_halign(fa_left);
 
 // ---------- PAINEL DE BAIXO ----------
-// Mensagem
-desenhar_caixa(148, 264, 380, 352);
-draw_set_color(c_white);
-draw_text_ext(160, 272, mensagem, 18, 210);
+if (estado == "menu" || estado == "item" || estado == "alvo" || estado == "fim") desenhar_caixa(132, 266, 508, 352);
+draw_set_halign(fa_left);
+var _dica = "";
 
-// Comandos
-desenhar_caixa(8, 264, 140, 352);
-if (estado == "menu" || estado == "alvo" || estado == "item") {
+if (estado == "menu") {
     for (var i = 0; i < array_length(menu_opcoes); i++) {
-        var _sel = (i == menu_sel);
+        var _r = comando_rect(i), _sel = (i == menu_sel);
         var _txt = menu_opcoes[i];
+        if (i == 1 && atual.recarga > 0) _txt += " (" + string(atual.recarga) + ")";
         if (_sel) {
-            var _cr = comando_rect(i);
             draw_set_alpha(0.18); draw_set_color(_dourado);
-            draw_rectangle(_cr[0], _cr[1], _cr[2], _cr[3], false);
+            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
             draw_set_alpha(1);
         }
-        if (i == 1 && atual.recarga > 0) _txt += " (" + string(atual.recarga) + ")";
         draw_set_color(_sel ? _dourado : _cinza);
-        draw_text(32, 270 + i * 16, _txt);
-        if (_sel) draw_text(16, 270 + i * 16, ">");
+        draw_text(_r[0] + 20, _r[1] + 1, _txt);
+        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
     }
-}
-
-// Lista de itens (substitui a mensagem)
-if (estado == "item") {
-    desenhar_caixa(148, 264, 380, 352);
-    for (var i = 0; i < array_length(item_lista); i++) {
-        var _sel = (i == item_sel);
-        var _id = item_lista[i];
+    var _h = atual.habilidade;
+    switch (menu_sel) {
+        case 0: _dica = "Golpe de " + golpe_nome(atual.tipo_ataque()); break;
+        case 1: _dica = _h.nome + " - " + ((_h.tipo == "cura") ? "Cura" : golpe_nome(tipo_habilidade(atual))); break;
+        case 2: _dica = "Usar algo da mochila"; break;
+        case 3: _dica = "Metade do dano e não pode ser derrubado"; break;
+        case 4: _dica = cfg.pode_fugir ? "Tentar escapar da luta" : "Não há como fugir desta luta"; break;
+    }
+} else if (estado == "item") {
+    var _pag = (item_sel div 6) * 6;
+    for (var i = _pag; i < min(_pag + 6, array_length(item_lista)); i++) {
+        var _r = item_rect(i), _sel = (i == item_sel), _id = item_lista[i];
         draw_set_color(_sel ? _dourado : _cinza);
-        draw_text(176, 270 + i * 16, global.itens[$ _id].nome + " x" + string(inv_contar(_id)));
-        if (_sel) draw_text(160, 270 + i * 16, ">");
+        draw_text(_r[0] + 20, _r[1] + 1, global.itens[$ _id].nome + " x" + string(inv_contar(_id)));
+        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
     }
-}
-
-// Status do grupo
-desenhar_caixa(388, 264, 632, 352);
-for (var i = 0; i < array_length(grupo); i++) {
-    var _p = grupo[i];
-    var _y = 270 + i * 20;
-    draw_set_color(_p == atual ? _dourado : c_white);
-    draw_text(400, _y, _p.nome);
-    draw_healthbar(480, _y + 4, 560, _y + 12, _p.vida / _p.stat("vida_max") * 100,
-        c_black, c_red, c_lime, 0, true, true);
+    _dica = global.itens[$ item_lista[item_sel]].desc;
+} else if (_alvo_atual != undefined) {
+    // <<< NOVO: antes de confirmar, mostra o que já se sabe sobre o alvo
+    draw_set_color(c_white);
+    draw_text(150, 273, _alvo_atual.nome + "   " + string(_alvo_atual.vida) + "/" + string(_alvo_atual.stat("vida_max")));
     draw_set_color(_cinza);
-    draw_text(568, _y, string(_p.vida) + "/" + string(_p.stat("vida_max")));
+    draw_text(150, 292, "Fraqueza: " + golpe_fraquezas_texto(_alvo_atual));
+    var _tg = tipo_pendente();
+    if (_tg != "") {
+        var _efeito = "efeito desconhecido";
+        if (golpe_conhecido(_alvo_atual, _tg)) {
+            var _rel = golpe_relacao(_alvo_atual, _tg);
+            _efeito = (_rel == 1) ? "FRAQUEZA!" : ((_rel == -1) ? "resiste" : "dano normal");
+        }
+        draw_set_color(global.tipos_golpe[$ _tg].cor);
+        draw_text(150, 311, golpe_nome(_tg) + ": " + _efeito);
+    }
+    _dica = "[" + tecla_da_acao("confirmar") + "] confirma    [Esc] volta";
+}
+draw_set_color(_cinza);
+draw_text(150, 332, _dica);
+
+// aviso grande de turno extra
+if (estado == "mensagem" && turno_extra) {
+    draw_set_halign(fa_center);
+    if (global.fonte_titulo != -1) draw_set_font(global.fonte_titulo);
+    var _yt = 284 + sin(current_time / 100) * 2;
+    draw_set_color(c_black);   draw_text(_meio + 2, _yt + 2, "TURNO EXTRA!");
+    draw_set_color((atual.lado == "grupo") ? _dourado : make_color_rgb(235, 90, 80));
+    draw_text(_meio, _yt, "TURNO EXTRA!");
+    usar_fonte();
+    draw_set_halign(fa_left);
 }
 
 // dica ao passar o mouse sobre alguém
-if (hover_combatente != undefined && estado != "fim") {
-    var _hc  = hover_combatente;
-    var _l1  = _hc.nome + "   " + string(_hc.vida) + "/" + string(_hc.stat("vida_max"));
-    var _l2  = "";
-    if (estado == "menu" && _hc.lado == "inimigo") _l2 = "Clique para atacar";
-    if (estado == "alvo") _l2 = "Clique para escolher";
-    var _tw  = max(string_width(_l1), string_width(_l2)) + 20;
-    var _th  = (_l2 == "") ? 24 : 42;
-    var _tx  = clamp(mouse_gui_x() + 14, 4, GUI_W - _tw - 4);
-    var _ty  = clamp(mouse_gui_y() - _th - 8, 4, GUI_H - _th - 4);
+if (hover_combatente != undefined && estado == "menu") {
+    var _hc = hover_combatente;
+    var _l1 = _hc.nome + "   " + string(_hc.vida) + "/" + string(_hc.stat("vida_max"));
+    var _l2 = "Fraqueza: " + golpe_fraquezas_texto(_hc);
+    var _l3 = (_hc.lado == "inimigo") ? "Clique para atacar" : "";
+    var _tw = max(string_width(_l1), string_width(_l2), string_width(_l3)) + 20;
+    var _th = (_l3 == "") ? 42 : 60;
+    var _tx = clamp(mouse_gui_x() + 14, 4, GUI_W - _tw - 4);
+    var _ty = clamp(mouse_gui_y() - _th - 8, 4, GUI_H - _th - 4);
     desenhar_caixa(_tx, _ty, _tx + _tw, _ty + _th);
-    draw_set_halign(fa_left);
-    draw_set_color(c_white);
-    draw_text(_tx + 10, _ty + 5, _l1);
-    if (_l2 != "") { draw_set_color(_dourado); draw_text(_tx + 10, _ty + 23, _l2); }
+    draw_set_color(c_white);   draw_text(_tx + 10, _ty + 5, _l1);
+    draw_set_color(_cinza);    draw_text(_tx + 10, _ty + 23, _l2);
+    draw_set_color(_dourado);  draw_text(_tx + 10, _ty + 41, _l3);
 }
 
 if (estado == "fim" && (current_time div 400) mod 2 == 0) {
     draw_set_color(_dourado);
-    draw_set_halign(fa_right);
-    draw_text(374, 334, "[" + tecla_da_acao("confirmar") + "]");
-    draw_set_halign(fa_left);
+    draw_set_halign(fa_center);
+    draw_text(_meio, 300, "[" + tecla_da_acao("confirmar") + "] continuar");
 }
+draw_set_halign(fa_left);
 draw_set_color(c_white);

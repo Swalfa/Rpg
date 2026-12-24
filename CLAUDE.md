@@ -65,7 +65,15 @@
 | Controlador | `obj_jogo` (persistente) |
 | Jogador | `obj_player` (toda a movimentação está no Step) |
 | Menus | `obj_menu_principal`, `obj_pausa` (abas Personagem/Mapa/História/Configurações/Sistema), `obj_menu` (equipamentos) |
-| Diálogo e combate | `obj_dialogo`, `obj_combate` |
+| Diálogo e combate | `obj_dialogo`, `obj_combate`, `scr_tipos_golpe` (fraquezas) |
+
+### Batalha (detalhes) — em construção na branch `batalha-nova`
+- **Decisão do grupo:** tela no estilo **Omori** (inimigos no centro, um retrato em cada canto) e regras no estilo **Persona**. **Sem** sistema de emoções.
+- **Tipos de golpe** (`scr_tipos_golpe`): corte, perfuracao, impacto, fogo, gelo, luz. Cada raça e cada inimigo tem `fraquezas` e `resistencias`; a arma tem `tipo_golpe`; a habilidade tem `golpe` (`"arma"` = tipo da arma).
+- **Fraqueza:** 1.5x de dano, o alvo fica `caido` e quem bateu ganha `turno_extra`. Quem se defende não cai; quem já caiu não dá outro turno extra; o caído levanta na própria vez. Vale para os dois lados.
+- **Fraquezas descobertas** ficam em flags `golpe_<inimigo>_<tipo>` (vão no save).
+- **Retratos:** `spr_retrato_<companheiro>` ou, no herói, `spr_retrato_<raça>`. Sem sprite, usa o boneco ampliado.
+- **Próximas etapas:** 2. Vigor e habilidades novas (hoje ainda é recarga); 3. Ataque em Conjunto quando todos caem; 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
 
 ### Portas (detalhes)
 - Cada instância é configurada no **Creation Code** com: `tipo`, `destino` (nome da sala), `destino_x`/`destino_y` (**em tiles**), `destino_dir`, `chave`, `gasta_chave`, `flag_req`, `msg_trancada`, `id_porta`.

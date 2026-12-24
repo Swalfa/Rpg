@@ -119,3 +119,30 @@ function desenhar_inimigo(_dados, _x, _y, _esc) {
     px_ret(_x, _y, 6, 12, 10, 13, c_black, _esc); // boca
     draw_set_color(c_white);
 }
+
+// Inimigo com "_tam" pixels de altura, centrado em _x e com os pés em _y.   // <<< NOVO
+// Funciona com sprite de qualquer tamanho (16x16, 64x64...) e qualquer origem.
+function desenhar_inimigo_grande(_dados, _x, _y, _tam) {
+    var _spr = asset_get_index(_dados.sprite);
+    if (_spr == -1) { desenhar_inimigo(_dados, _x - _tam / 2, _y - _tam, _tam / 16); return; }
+    var _esc = _tam / sprite_get_height(_spr);
+    desenhar_inimigo(_dados,
+        _x - (sprite_get_width(_spr) / 2 - sprite_get_xoffset(_spr)) * _esc,
+        _y - (sprite_get_height(_spr) - sprite_get_yoffset(_spr)) * _esc, _esc);
+}
+
+// Retrato dentro de um quadro. Usa "spr_retrato_<companheiro>" ou, no herói,   // <<< NOVO
+// "spr_retrato_<raça>". Se não existir, mostra o boneco ampliado.
+function desenhar_retrato(_p, _x1, _y1, _x2, _y2) {
+    var _spr = asset_get_index("spr_retrato_" + ((_p.comp != "") ? _p.comp : _p.raca));
+    var _w = _x2 - _x1, _h = _y2 - _y1;
+    if (_spr != -1) {
+        var _sw = sprite_get_width(_spr), _sh = sprite_get_height(_spr);
+        var _e = min(_w / _sw, _h / _sh);
+        draw_sprite_ext(_spr, 0, _x1 + (_w - _sw * _e) / 2 + sprite_get_xoffset(_spr) * _e,
+            _y1 + (_h - _sh * _e) / 2 + sprite_get_yoffset(_spr) * _e, _e, _e, 0, c_white, draw_get_alpha());
+        return;
+    }
+    var _esc = floor(min(_w, _h) / 16);
+    desenhar_personagem(_p, _x1 + (_w - 16 * _esc) / 2, _y1 + (_h - 16 * _esc) / 2, DIR.BAIXO, 0, _esc);
+}
