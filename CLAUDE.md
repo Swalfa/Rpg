@@ -1,15 +1,15 @@
 # RPG Medieval (GameMaker) — contexto para o Claude Code
 
 > Este arquivo resume tudo o que já foi feito neste projeto em conversas anteriores no Claude (chat).
-> **O código desta pasta é a fonte da verdade.** O Victor integra as mudanças à mão e às vezes muda coisas por conta própria. Se algo aqui discordar do código, confie no código e avise.
+> **O código desta pasta é a fonte da verdade.** O Pedro integra as mudanças à mão e às vezes muda coisas por conta própria. Se algo aqui discordar do código, confie no código e avise.
 
-## Sobre o projeto e o Victor
-- **Quem é:** Victor, estudante de Engenharia da Computação. Está aprendendo GameMaker com este jogo.
+## Sobre o projeto e o Pedro
+- **Quem é:** Pedro, estudante de Engenharia da Computação. Está aprendendo GameMaker com este jogo.
 - **Idioma:** responda **sempre em português (Brasil)**. Todo o código usa nomes em português (variáveis, funções, comentários).
 - **O jogo:** RPG medieval top-down. A exploração lembra Zelda/Pokémon antigos e a inspiração é Baldur's Gate 3, mas **sem rolagem de dados na tela**. Tem raças, combate por turnos, equipamentos que mudam visual e status, diálogos com retrato e opções, companheiros com aprovação, reputação, acampamento e ciclo de dia/noite.
-- **Versão:** GameMaker 2024.x, GML moderno (structs, métodos, `??`, `[$ ]`).
+- **Versão:** GameMaker LTS 2026 (2026.1), GML moderno (structs, métodos, `??`, `[$ ]`).
 
-### Como o Victor gosta de trabalhar
+### Como o Pedro gosta de trabalhar
 - Ele **quer entender** o código. Explique o que cada parte faz e por quê, passo a passo.
 - Quando ele pedir "substitua para mim" ou "me dê o código para copiar", entregue o **evento/script inteiro pronto para colar**, com as linhas novas ou alteradas marcadas com `// <<< NOVO`. Mantenha as mudanças que ele fez por conta própria.
 - Antes de reescrever um arquivo, **leia a versão atual dele**: ela pode ter mudanças dele.
@@ -37,7 +37,8 @@
   - controle Xbox/PS com `global.pad` e `global.pad_tipo`.
 - **Mouse na interface:** `hover_em`, `clique_em`, `mouse_sobre`, `mouse_gui_x()`. Interface desenhada com `desenhar_caixa(x1, y1, x2, y2)`.
 - **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
-- **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`.
+- **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila).
+  - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
   - Salas que escurecem à noite: `global.salas_externas` (`scr_ciclo_dia`).
   - Nomes bonitos das salas: `global.nomes_salas` (`scr_capitulos`).
 
@@ -59,9 +60,9 @@
 | Teclado virtual (nome no controle) | `scr_teclado_virtual` |
 | Ciclo de dia/noite | `scr_ciclo_dia` |
 | **Portas** (um objeto para todos os tipos) | `scr_portas` + `obj_porta` (pai) + filhos `obj_porta_madeira` etc. + `obj_transicao` (persistente, fade) |
-| **Modo debug** (F1…F11, Ctrl+clique teleporta) | `scr_debug` (`DEBUG_ATIVO`, `global.debug`) + `obj_debug` (persistente, criado no fim do Create do `obj_jogo`) |
+| **Modo debug** (F1 ou Ctrl+D abre; F2…F11; Ctrl+clique teleporta). Antes de publicar: `DEBUG_ATIVO` = `false` | `scr_debug` (`DEBUG_ATIVO`, `global.debug`) + `obj_debug` (persistente, criado no fim do Create do `obj_jogo`) |
 | Controlador | `obj_jogo` (persistente) |
-| Jogador | `obj_player` (Step: controles → parado → andando; funções `tentar_passo` e `chegou_no_tile` no Create) |
+| Jogador | `obj_player` (toda a movimentação está no Step) |
 | Menus | `obj_menu_principal`, `obj_pausa` (abas Personagem/Mapa/História/Configurações/Sistema), `obj_menu` (equipamentos) |
 | Diálogo e combate | `obj_dialogo`, `obj_combate` |
 
@@ -70,32 +71,41 @@
 - Tipos ficam em `global.tipos_porta`:
   - `madeira`, `ferro`, `grade`, `alcapao` — modo **"bater"**: a porta abre e o herói entra;
   - `caverna`, `escada_desce`, `escada_sobe`, `tapete`, `invisivel` — modo **"pisar"**: é só andar em cima.
-- **Desenho:** o desenho é alinhado pela origem do sprite (portas altas com origem 0,8; caverna 8,16), e os `ox`/`oy` da tabela ficam em 0.
+- **Desenho:** os sprites têm origem **Top Left**, e quem alinha é o `ox`/`oy` da tabela (portas altas `oy: -8`; caverna `-8, -16`).
+- **Exemplo pronto:** a porta da casa vermelha (`rm_vila`, tile 21,5) leva a `rm_casa_vila`, e o tapete de lá volta para a vila.
+- **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). Ainda não há porta trancada nem chave no mapa (só pelo F11 do debug).
 - **Trancas:** o herói chega um tile para dentro, nunca em cima da saída. Uma porta destrancada vira a flag `"porta_" + id_porta`.
 
 ## Arte (pixel art)
-- O Victor importou o **pacote v2 "estilo moderno"**:
+- O Pedro importou o **pacote v2 "estilo moderno"**:
   - contorno colorido, sombras puxadas para azul e luzes para amarelo;
   - corpos e equipamentos com **16 frames** (4 por direção, na ordem baixo, esquerda, direita, cima);
   - `quadro_dir(spr, dir, anim)` calcula o frame e funciona com sprites de 8 ou 16 frames;
-  - `anim += 0.25` por frame andando.
-- **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior`.
+  - `anim += 0.12` por frame andando.
+- **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior` (todos importados).
+- **Tileset de interiores:** `ts_interior`. O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1-2 piso de madeira, 3-4 piso de pedra, 5-6 parede.
 
-## Mudanças que o Victor fez por conta própria
-- Movimento com **diagonal** (no lugar foi sugerido `#macro PERMITIR_DIAGONAL` e o código que não corta quina).
+## Mudanças que o Pedro fez por conta própria
+- Movimento com **diagonal** (foi sugerido `#macro PERMITIR_DIAGONAL` e um código que não corta quina; **não foram aplicados**).
 - **Partículas de poeira** nos passos (`global.particulas`, `global.pt_poeira`).
 - Correção de aviso: `_sx` duplicado no Draw GUI da pausa (agulha da bússola renomeada para `_agx`/`_agy`).
 
 ## Pendências e ideias combinadas
-- **Confirmar se o modo debug abre com F1.** Pode ser a tecla Fn do notebook, ou o `obj_debug` não estar sendo criado. Foi sugerido também abrir com **Ctrl+D**.
+- **Cor do cabelo e tom de pele** não aparecem no personagem: só valem para o boneco provisório, e agora todas as raças têm sprite.
 - **Próximos passos sugeridos, nesta ordem:**
   1. baús e itens no chão (com memória, como as portas);
-  2. **loja** (o ouro ainda não tem onde ser gasto);
+  2. **loja** (hoje o ouro só é gasto em diálogos);
   3. diário de missões (aba na pausa, usando flags);
-  4. interiores (casa do Borin, forja, porão);
+  4. interiores (casa do Borin, forja, porão); `rm_casa_vila` serve de modelo;
   5. rotina dos NPCs pelo dia/noite;
-  6. texto de diálogo letra por letra com som;
-  7. impacto no combate (piscar, tremer a tela, números de dano);
+  6. som no texto do diálogo (o letra por letra já existe);
+  7. tremer a tela no combate (piscar e números de dano já existem);
   8. sons e música (as portas já procuram `snd_porta`, `snd_grade`, `snd_porta_trancada`, `snd_destrancar`).
-- **Ação "correr" no input remapeável:** hoje o correr usa Shift fixo.
+- **Ação "correr" no input remapeável:** ainda não existe correr no jogo.
 - **Ao adicionar um valor novo em `SLOT`:** saves antigos têm arrays `equipado` menores, então é preciso checar o tamanho ao carregar.
+
+## Git (projeto em grupo: Pedro, Savio e Arthur)
+- **`master`** é a branch padrão e a de trabalho. `reserva` é backup: não trabalhar nela. `main` é antiga e não tem o jogo completo.
+- **Pull antes de abrir o GameMaker** e antes do push. Feche o GameMaker para trocar de branch ou dar pull.
+- Conflitos costumam aparecer no `RPG_Medieval.yyp` e no `RPG_Medieval.resource_order`: mantenha os recursos dos dois lados.
+- **Nunca faça commit com `<<<<<<<` nos arquivos**: o projeto não abre.
