@@ -321,6 +321,14 @@ executar = function(_ator, _acao, _alvo, _item = "") {
         case "atacar":
             _msg = _ator.nome + " ataca! "
                  + golpear(_ator, _alvo, _ator.stat("ataque"), defesa_de(_alvo), _ator.tipo_ataque());   // <<< NOVO
+            // <<< NOVO: inimigo venenoso (campo "veneno" em scr_dados_inimigos). Quem se defende não é envenenado.
+            if (_ator.lado == "inimigo" && _alvo.vivo() && !_alvo.defendendo) {
+                var _ven = _ator.dados[$ "veneno"];
+                if (_ven != undefined && random(1) < _ven.chance) {
+                    _alvo.veneno = _ven.turnos;
+                    _msg += " O veneno pegou em " + _alvo.nome + "!";
+                }
+            }
         break;
 
         case "habilidade":

@@ -38,17 +38,16 @@ for (var i = 0; i < array_length(inimigos); i++) {
     }
 
     if (!(_e.flash > 0 && (_e.flash div 2) mod 2 == 0)) {        // pisca ao levar dano
-        if (_e.caido) {
-            // caído: gira em volta do próprio centro e fica deitado no chão.
-            // "giro_queda" (scr_dados_inimigos): 90 deita de lado; 180 vira de barriga para cima (bichos de 4 patas)
-            var _giro = _e.dados[$ "giro_queda"] ?? 90;
-            matrix_set(matrix_world, matrix_build(_e.pos_x, _e.pos_y - _e.tam * 0.4, 0, 0, 0, _giro, 1, 1, 1));
-            desenhar_inimigo_grande(_e.dados, 0, _e.tam / 2, _e.tam);
-            matrix_set(matrix_world, matrix_build_identity());
-        } else {
-            var _frente = (_e == atual && (estado == "pensando" || estado == "mensagem")) ? 8 : 0;   // avança ao agir
-            desenhar_inimigo_grande(_e.dados, _e.pos_x, _e.pos_y + _frente, _e.tam);
+        // Caído usa a mesma imagem: quem avisa é o texto "CAÍDO" embaixo da vida.   // <<< NOVO
+        var _frente = (_e == atual && (estado == "pensando" || estado == "mensagem")) ? 8 : 0;   // avança ao agir
+        // <<< NOVO: a teia continua do alto do sprite até o topo da tela
+        if (_e.dados[$ "fio"] ?? false) {
+            var _topo = _e.pos_y + _frente - _e.tam, _px = _e.tam / 64;   // _px = 1 pixel do desenho
+            draw_set_color(c_white);
+            draw_line_width(_e.pos_x - 6.5 * _px, _topo, _e.pos_x - 14 * _px, 0, _px * 2);
+            draw_line_width(_e.pos_x + 3 * _px,   _topo, _e.pos_x + 11 * _px, 0, _px * 2);
         }
+        desenhar_inimigo_grande(_e.dados, _e.pos_x, _e.pos_y + _frente, _e.tam);
     }
 
     if (_e.vivo()) {
@@ -87,6 +86,9 @@ for (var i = 0; i < array_length(grupo); i++) {
     // <<< NOVO: barra de Vigor (azul)
     draw_healthbar(_a[0] + 8, _a[1] + 104, _a[2] - 8, _a[1] + 107, _p.vigor / _p.vigor_max() * 100,
         c_black, make_color_rgb(70, 120, 230), make_color_rgb(90, 180, 255), 0, true, true);
+
+    // <<< NOVO: bolinha verde no canto do quadro = envenenado (o mesmo sinal dos inimigos)
+    if (_p.veneno > 0 && _p.vivo()) { draw_set_color(make_color_rgb(130, 220, 80)); draw_circle(_a[2] - 10, _a[1] + 10, 4, false); }
 
     // etiqueta de situação
     var _sit = "";

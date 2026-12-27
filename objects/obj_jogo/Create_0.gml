@@ -29,7 +29,7 @@ aviso       = "";     // texto do banner "Novo capítulo"
 aviso_t     = 0;
 
 // Grupos de inimigos sorteados ao andar no mato
-global.encontros_padrao = [ ["lobo"], ["goblin", "goblin"], ["lobo", "goblin"], ["esqueleto"] ];
+global.encontros_padrao = [ ["lobo"], ["goblin", "goblin"], ["lobo", "goblin"], ["esqueleto"], ["aranha"] ];   // <<< NOVO: aranha
 
 // Um jogo padrão já preparado (o menu "Jogar" cria o de verdade).
 // Assim dá para testar a rm_vila direto, sem passar pelo menu.

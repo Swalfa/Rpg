@@ -72,7 +72,9 @@
 - **Tipos de golpe** (`scr_tipos_golpe`): corte, perfuracao, impacto, fogo, gelo, luz. Cada raça e cada inimigo tem `fraquezas` e `resistencias`; a arma tem `tipo_golpe`; a habilidade tem `golpe` (`"arma"` = tipo da arma).
 - **Habilidades** (`scr_habilidades`): todas em `global.habilidades`. Raça, classe e companheiro guardam só os ids; classe e companheiro usam `[id, nível]`. `_p.habilidades()` calcula pelo nível, então a lista não vai no save.
 - **Vigor:** `_p.vigor` (vai no save) e `_p.vigor_max()`. Volta `VIGOR_POR_TURNO` por turno e tudo ao descansar ou subir de nível. Não existe mais recarga.
-- **Efeitos:** `veneno`, `quebra` (defesa pela metade) e `provocando`, contados em turnos; zeram no começo da luta.
+- **Efeitos:** `veneno`, `quebra` (defesa pela metade) e `provocando`, contados em turnos; zeram no começo da luta. Bolinha verde = envenenado.
+- **Inimigo venenoso:** campo opcional `veneno: { chance, turnos }` em `scr_dados_inimigos` (a aranha usa). Quem se defende não é envenenado. `fio: true` desenha a teia até o topo da tela.
+- **Inimigo caído:** mantém a imagem normal e mostra só o aviso "CAÍDO" (o Pedro não quer a imagem virada).
 - **Fraqueza:** 1.5x de dano, o alvo fica `caido` e quem bateu ganha `turno_extra`. Quem se defende não cai; quem já caiu não dá outro turno extra; o caído levanta na própria vez. Vale para os dois lados.
 - **Fraquezas descobertas** ficam em flags `golpe_<inimigo>_<tipo>` (vão no save).
 - **Retratos:** `spr_retrato_<companheiro>` ou, no herói, `spr_retrato_<raça>`. Sem sprite, usa o boneco ampliado.
