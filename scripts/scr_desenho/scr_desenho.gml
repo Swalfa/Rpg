@@ -26,7 +26,10 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
     var _passo = floor(_anim) mod 2;      // usado só pelo boneco provisório
 
     // ---------- CORPO (raça) ----------
-    var _spr = asset_get_index("spr_corpo_" + _p.raca);
+    // <<< NOVO: companheiro com corpo próprio (ex.: spr_corpo_kimi); sem ele, usa o da raça
+    var _comp = _p[$ "comp"] ?? "";
+    var _spr  = (_comp != "") ? asset_get_index("spr_corpo_" + _comp) : -1;
+    if (_spr == -1) _spr = asset_get_index("spr_corpo_" + _p.raca);
     if (_spr != -1) {
         draw_sprite_ext(_spr, quadro_dir(_spr, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);   // <<< NOVO
     } else {

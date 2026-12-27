@@ -48,6 +48,12 @@ function dados_itens() {
             cor: make_color_rgb(200, 200, 210), sprite: "spr_eq_adaga", tipo_golpe: "perfuracao",   // <<< NOVO
             desc: "Rápida e silenciosa."
         },
+        presa_violeta: {   // <<< NOVO: adaga da Kimi. "veneno" funciona em qualquer arma.
+            nome: "Presa Violeta", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 3, agilidade: 3 }, veneno: { chance: 0.25, turnos: 3 },
+            cor: make_color_rgb(150, 84, 200), sprite: "spr_eq_presa_violeta", tipo_golpe: "perfuracao",
+            desc: "Lâmina roxa que às vezes envenena."
+        },
         espada_ferro: {
             nome: "Espada de Ferro", tipo: "equip", slot: SLOT.ARMA,
             bonus: { ataque: 5 },

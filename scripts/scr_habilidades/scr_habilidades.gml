@@ -12,10 +12,12 @@
 //          "cura"     recupera vida (usa Magia)
 //          "provocar" os inimigos passam a mirar em quem usou
 //          "levantar" traz de volta quem está FORA ou CAÍDO
+//          "analisar" revela uma fraqueza do alvo   // <<< NOVO
 //  alvo:   "inimigo" | "inimigos" (todos) | "aliado" | "fora" | "proprio"
 //  golpe:  tipo do golpe (scr_tipos_golpe). "arma" = o da arma equipada
 //  poder:  multiplica o status        custo: quanto Vigor gasta
-//  Extras: vezes (quantos golpes), veneno e quebra (duração em turnos)
+//  Extras: vezes (quantos golpes), veneno e quebra (duração em turnos),
+//          furtivo (multiplica o dano se o alvo já está caído)   // <<< NOVO
 // =====================================================================
 
 #macro VIGOR_POR_TURNO 2      // quanto volta no começo de cada turno
@@ -47,7 +49,11 @@ function dados_habilidades() {
         quebra_escudo:     { nome: "Quebra-Escudo",     tipo: "dano",  alvo: "inimigo", golpe: "arma",    poder: 1.1, custo: 5, quebra: 3, desc: "Corta a defesa por 3 turnos." },
         // ---------------- MIRA ----------------
         chuva_adagas:      { nome: "Chuva de Adagas",   tipo: "dano",  alvo: "inimigos", golpe: "perfuracao", poder: 0.8, custo: 6, desc: "Atinge todos os inimigos." },
-        assobio:           { nome: "Assobio",           tipo: "levantar", alvo: "fora",                   poder: 0.3, custo: 4, desc: "Traz de volta um aliado." }
+        assobio:           { nome: "Assobio",           tipo: "levantar", alvo: "fora",                   poder: 0.3, custo: 4, desc: "Traz de volta um aliado." },
+        // ---------------- KIMI ----------------   // <<< NOVO
+        ataque_furtivo:    { nome: "Ataque Furtivo",    tipo: "dano",  alvo: "inimigo", golpe: "arma",    poder: 1.3, custo: 5, furtivo: 2, desc: "O dobro de dano em quem está caído." },
+        veneno_violeta:    { nome: "Veneno Violeta",    tipo: "dano",  alvo: "inimigo", golpe: "arma",    poder: 1.0, custo: 6, veneno: 4, desc: "Fere e envenena por 4 turnos." },
+        ler_adversario:    { nome: "Ler o Adversário",  tipo: "analisar", alvo: "inimigo",                poder: 0,   custo: 2, desc: "Descobre uma fraqueza." }
     };
 }
 

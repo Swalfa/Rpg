@@ -39,9 +39,9 @@ draw_set_color(_cinza);
 draw_text(106, 250, "Vigor " + string(_p.vigor) + " / " + string(_p.vigor_max()));   // <<< NOVO
 var _habs = _p.habilidades();                                                        // <<< NOVO
 draw_set_color(_dourado);
-for (var i = 0; i < array_length(_habs); i++) draw_text(106, 270 + i * 15, global.habilidades[$ _habs[i]].nome);
+for (var i = 0; i < array_length(_habs); i++) draw_text(106, 267 + i * 14, global.habilidades[$ _habs[i]].nome);
 draw_set_color(_cinza);
-if (array_length(global.grupo) > 1) draw_text(106, 318, "<   trocar   >");
+if (array_length(global.grupo) > 1) draw_text(106, 328, "<   trocar   >");
 draw_set_halign(fa_left);
 
 // ---------- PAINEL 2: slots ou lista de itens ----------

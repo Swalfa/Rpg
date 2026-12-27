@@ -278,6 +278,15 @@ usar_habilidade = function(_ator, _h, _alvo) {
             _ator.provocando = 2;
             return _msg + " Os inimigos só olham para " + _ator.nome + ".";
 
+        case "analisar":   // <<< NOVO: revela a primeira fraqueza ainda desconhecida
+            for (var i = 0; i < array_length(global.lista_tipos_golpe); i++) {
+                var _tg = global.lista_tipos_golpe[i];
+                if (golpe_relacao(_alvo, _tg) != 1 || golpe_conhecido(_alvo, _tg)) continue;
+                golpe_descobrir(_alvo, _tg);
+                return _msg + " Fraqueza de " + _alvo.nome + ": " + golpe_nome(_tg) + "!";
+            }
+            return _msg + " Não há mais nenhuma fraqueza para descobrir.";
+
         case "levantar":
             _alvo.caido = false;
             if (!_alvo.vivo()) curar(_alvo, max(1, round(_alvo.stat("vida_max") * _h.poder)));
@@ -293,9 +302,12 @@ usar_habilidade = function(_ator, _h, _alvo) {
 
     for (var i = 0; i < array_length(_alvos); i++) {
         var _a = _alvos[i];
+        // <<< NOVO: Ataque Furtivo. Confere antes do golpe, porque o próprio golpe pode derrubar.
+        var _surpresa = _a.caido ? (_h[$ "furtivo"] ?? 1) : 1;
+        if (_surpresa > 1) _msg += " Pego de surpresa!";
         for (var v = 0; v < _vezes; v++) {
             if (!_a.vivo()) break;                       // caiu no primeiro golpe
-            _msg += " " + golpear(_ator, _a, _atk, defesa_de(_a) * (_magico ? 0.5 : 1), _tipo);
+            _msg += " " + golpear(_ator, _a, _atk * _surpresa, defesa_de(_a) * (_magico ? 0.5 : 1), _tipo);
         }
         if (!_a.vivo()) continue;
         if (_h[$ "veneno"] != undefined) { _a.veneno = _h.veneno; _msg += " Envenenado!"; }
@@ -322,8 +334,9 @@ executar = function(_ator, _acao, _alvo, _item = "") {
             _msg = _ator.nome + " ataca! "
                  + golpear(_ator, _alvo, _ator.stat("ataque"), defesa_de(_alvo), _ator.tipo_ataque());   // <<< NOVO
             // <<< NOVO: inimigo venenoso (campo "veneno" em scr_dados_inimigos). Quem se defende não é envenenado.
-            if (_ator.lado == "inimigo" && _alvo.vivo() && !_alvo.defendendo) {
-                var _ven = _ator.dados[$ "veneno"];
+            // Vale também para o grupo, quando a arma tem "veneno" (Presa Violeta).   // <<< NOVO
+            if (_alvo.vivo() && !_alvo.defendendo) {
+                var _ven = (_ator.lado == "inimigo") ? _ator.dados[$ "veneno"] : _ator.veneno_arma();
                 if (_ven != undefined && random(1) < _ven.chance) {
                     _alvo.veneno = _ven.turnos;
                     _msg += " O veneno pegou em " + _alvo.nome + "!";
@@ -408,6 +421,8 @@ vitoria = function() {
         }
         if (!_p.vivo()) _p.vida = 1;   // caídos levantam com 1 de vida
     }
+    // <<< NOVO: quem ficou no acampamento também aprende, para não ficar para trás
+    for (var i = 0; i < array_length(global.reserva); i++) global.reserva[i].ganhar_xp(_xp);
     if (cfg.flag_vitoria != "") flag_set(cfg.flag_vitoria);
     mensagem  = _msg;
     estado    = "fim";

@@ -231,7 +231,7 @@ if (estado == "menu") {
     _dica = "[" + tecla_da_acao("confirmar") + "] confirma    [Esc] volta";
 }
 draw_set_color(_cinza);
-draw_text(150, 332, _dica);
+texto_ajustado(150, 332, _dica, 346);   // <<< NOVO: encolhe se não couber
 
 // aviso grande de turno extra
 if (estado == "mensagem" && turno_extra) {

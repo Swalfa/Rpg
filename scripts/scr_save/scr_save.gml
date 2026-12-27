@@ -33,22 +33,48 @@ function nome_local(_sala_nome) {
     return string_replace(_sala_nome, "rm_", "");
 }
 
+// Um personagem -> dados simples para o arquivo   // <<< NOVO (antes ficava dentro do salvar_jogo)
+function personagem_para_save(_p) {
+    var _eq = [];
+    for (var s = 0; s < SLOT.TOTAL; s++) array_push(_eq, _p.equipado[s] ?? "");
+    return {
+        nome: _p.nome, raca: _p.raca, classe: _p.classe, comp: _p.comp,
+        cor_cabelo: _p.cor_cabelo ?? -1, tom_pele: _p.tom_pele,
+        base: _p.base, nivel: _p.nivel, xp: _p.xp, vida: _p.vida, vigor: _p.vigor,
+        equipado: _eq
+    };
+}
+
+// Dados do arquivo -> um personagem de verdade   // <<< NOVO (antes ficava dentro do carregar_jogo)
+function personagem_do_save(_g, _heroi) {
+    var _p = new Personagem(_g.nome, _g.raca);
+    _p.classe     = _g.classe;
+    _p.comp       = _g[$ "comp"] ?? "";
+    // saves antigos (antes dos companheiros): descobre pelo nome
+    if (_p.comp == "" && !_heroi) {
+        var _id = string_lower(_g.nome);
+        if (variable_struct_exists(global.companheiros, _id)) { _p.comp = _id; flag_set("recrutado_" + _id); }
+    }
+    _p.cor_cabelo = (_g.cor_cabelo == -1) ? undefined : _g.cor_cabelo;
+    _p.tom_pele   = _g.tom_pele;
+    _p.base       = _g.base;
+    _p.nivel      = _g.nivel;
+    _p.xp         = _g.xp;
+    for (var s = 0; s < SLOT.TOTAL; s++) {
+        _p.equipado[s] = (_g.equipado[s] == "") ? undefined : _g.equipado[s];
+    }
+    _p.vida = min(_g.vida, _p.stat("vida_max"));
+    _p.vigor = min(_g[$ "vigor"] ?? 9999, _p.vigor_max());   // <<< NOVO: saves antigos começam com Vigor cheio
+    return _p;
+}
+
 function salvar_jogo(_slot = global.slot_atual) {
     if (_slot < 0) _slot = 0;
     if (!instance_exists(obj_player)) return false;
 
-    var _grupo = [];
-    for (var i = 0; i < array_length(global.grupo); i++) {
-        var _p = global.grupo[i];
-        var _eq = [];
-        for (var s = 0; s < SLOT.TOTAL; s++) array_push(_eq, _p.equipado[s] ?? "");
-        array_push(_grupo, {
-            nome: _p.nome, raca: _p.raca, classe: _p.classe, comp: _p.comp,
-            cor_cabelo: _p.cor_cabelo ?? -1, tom_pele: _p.tom_pele,
-            base: _p.base, nivel: _p.nivel, xp: _p.xp, vida: _p.vida, vigor: _p.vigor,   // <<< NOVO
-            equipado: _eq
-        });
-    }
+    var _grupo = [], _reserva = [];                                                                               // <<< NOVO
+    for (var i = 0; i < array_length(global.grupo); i++)   array_push(_grupo,   personagem_para_save(global.grupo[i]));     // <<< NOVO
+    for (var i = 0; i < array_length(global.reserva); i++) array_push(_reserva, personagem_para_save(global.reserva[i]));   // <<< NOVO
 
     var _dados = {
         versao:      1,
@@ -71,7 +97,8 @@ function salvar_jogo(_slot = global.slot_atual) {
         camp_retorno: (global.camp_retorno == undefined) ? undefined
                       : { sala: room_get_name(global.camp_retorno.sala), x: global.camp_retorno.x,
                           y: global.camp_retorno.y, dir: global.camp_retorno.dir },
-        grupo:       _grupo
+        grupo:       _grupo,
+        reserva:     _reserva   // <<< NOVO
     };
 
     var _f = file_text_open_write(save_arquivo(_slot));
@@ -169,29 +196,11 @@ function carregar_jogo(_slot) {
     global.estado         = ESTADO.EXPLORAR;
     global.bloqueio_input = 5;
 
-    global.grupo = [];
-    for (var i = 0; i < array_length(_d.grupo); i++) {
-        var _g = _d.grupo[i];
-        var _p = new Personagem(_g.nome, _g.raca);
-        _p.classe     = _g.classe;
-        _p.comp       = _g[$ "comp"] ?? "";
-        // saves antigos (antes dos companheiros): descobre pelo nome
-        if (_p.comp == "" && i > 0) {
-            var _id = string_lower(_g.nome);
-            if (variable_struct_exists(global.companheiros, _id)) { _p.comp = _id; flag_set("recrutado_" + _id); }
-        }
-        _p.cor_cabelo = (_g.cor_cabelo == -1) ? undefined : _g.cor_cabelo;
-        _p.tom_pele   = _g.tom_pele;
-        _p.base       = _g.base;
-        _p.nivel      = _g.nivel;
-        _p.xp         = _g.xp;
-        for (var s = 0; s < SLOT.TOTAL; s++) {
-            _p.equipado[s] = (_g.equipado[s] == "") ? undefined : _g.equipado[s];
-        }
-        _p.vida = min(_g.vida, _p.stat("vida_max"));
-        _p.vigor = min(_g[$ "vigor"] ?? 9999, _p.vigor_max());   // <<< NOVO: saves antigos começam com Vigor cheio
-        array_push(global.grupo, _p);
-    }
+    global.grupo   = [];
+    global.reserva = [];                          // <<< NOVO
+    for (var i = 0; i < array_length(_d.grupo); i++) array_push(global.grupo, personagem_do_save(_d.grupo[i], i == 0));   // <<< NOVO
+    var _res = _d[$ "reserva"] ?? [];             // <<< NOVO: saves antigos não têm reserva
+    for (var i = 0; i < array_length(_res); i++)  array_push(global.reserva, personagem_do_save(_res[i], false));
 
     var _sala = asset_get_index(_d.sala);
     if (_sala == -1) _sala = asset_get_index("rm_vila");

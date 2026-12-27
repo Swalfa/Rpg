@@ -50,6 +50,11 @@ if (keyboard_check_pressed(vk_f11)) {
     debug_aviso("+3 poções e 1 chave de ferro");
 }
 
+// Ctrl + K: recruta a Kimi (até a segunda vila existir)   // <<< NOVO
+if (keyboard_check(vk_control) && keyboard_check_pressed(ord("K"))) {
+    if (!companheiro_recrutar("kimi")) debug_aviso("A Kimi já está com você");
+}
+
 // Ctrl + clique: teleporta para o tile do mouse
 if (keyboard_check(vk_control) && mouse_check_button_pressed(mb_left)) {
     var _cam = view_camera[0];

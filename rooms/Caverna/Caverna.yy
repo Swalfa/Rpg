@@ -13,8 +13,8 @@
   ],
   "name":"Caverna",
   "parent":{
-    "name":"RPG_Medieval",
-    "path":"RPG_Medieval.yyp",
+    "name":"Sprites",
+    "path":"folders/Sprites.yy",
   },
   "parentRoom":null,
   "physicsSettings":{

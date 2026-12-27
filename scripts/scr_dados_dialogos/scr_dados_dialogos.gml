@@ -4,7 +4,7 @@
 //  Cada árvore começa no nó "inicio". Um nó pode ter:
 //    fala         : texto (ou function que devolve texto, para falas dinâmicas)
 //    quem         : quem fala neste nó: "narrador", "heroi", "grupo1" (1º companheiro)
-//                   ou o id de um companheiro ("lyra", "bram", "mira")
+//                   ou o id de um companheiro ("lyra", "bram", "mira", "kimi")
 //    opcoes       : lista de escolhas, cada uma com:
 //                     texto       (string ou function)
 //                     ir          (próximo nó; "fim" fecha)
@@ -224,9 +224,7 @@ function dados_dialogos() {
                 fala: "Viajar? Com comida garantida e briga de vez em quando? ...Por que não. Mas fico com metade do que eu achar!",
                 opcoes: [
                     { texto: "Combinado. Bem-vinda ao grupo, Mira.", ir: "fim",
-                      se: function() { return array_length(global.grupo) < GRUPO_MAX; },
                       acao: function() { companheiro_recrutar("mira"); } },
-                    { texto: "(O grupo está cheio.)", ir: "fim", se: function() { return array_length(global.grupo) >= GRUPO_MAX; } },
                     { texto: "Metade? Esquece.", ir: "fim" }
                 ]
             }
@@ -237,7 +235,6 @@ function dados_dialogos() {
                 fala: "Saudações. Sou Lyra, estudiosa da Torre de Cristal. Procuro ruínas antigas a leste... mas a estrada não é segura para quem viaja só.",
                 opcoes: [
                     { texto: "Viaje conosco. Também vamos para o leste.", ir: "fim",
-                      se: function() { return array_length(global.grupo) < GRUPO_MAX; },
                       acao: function() { companheiro_recrutar("lyra"); } },
                     { texto: "Boa sorte com isso.", ir: "fim" }
                 ]
@@ -249,7 +246,6 @@ function dados_dialogos() {
                 fala: "Bram, filho de Brok. Fui expulso da guarda da montanha por dizer a verdade ao capitão errado. Procuro uma causa digna do meu machado.",
                 opcoes: [
                     { texto: "Junte-se a nós. Precisamos de alguém como você.", ir: "fim",
-                      se: function() { return array_length(global.grupo) < GRUPO_MAX; },
                       acao: function() { companheiro_recrutar("bram"); } },
                     { texto: "Talvez outra hora.", ir: "fim" }
                 ]
@@ -300,6 +296,7 @@ function dados_dialogos() {
                 fala: "O fogo estala baixinho. O grupo pode descansar aqui até o amanhecer.",
                 opcoes: [
                     { texto: "Descansar (recupera a vida e o Vigor do grupo)", ir: "descansou", acao: function() { grupo_descansar(); } },
+                    { texto: "Trocar quem vai comigo.", ir: "grupo", se: function() { return array_length(grupo_todos()) > 1; } },   // <<< NOVO (nó criado em troca_montar)
                     { texto: "Ficar mais um pouco acordado.", ir: "fim" }
                 ]
             },
@@ -518,6 +515,69 @@ function dados_dialogos() {
             hist3_fim: {
                 fala: "Pronto, tá decidido. Agora me passa essa batata antes que eu fique sentimental de novo.",
                 acao: function() { flag_set("mira_hist3"); laco_recompensa("mira", "agilidade", 2); },
+                ir: "inicio"
+            }
+        },
+
+        // =============================================================
+        //  KIMI — humana assassina (gosta de companheirismo e piadas)   // <<< NOVO
+        // =============================================================
+        camp_kimi: {
+            inicio: {
+                fala: function() { return fala_por_laco("kimi",
+                    "Ah. Você. Nem piada eu tenho para isso.",
+                    "Opa! Senta aí. O tronco é duro, mas a companhia compensa.",
+                    "Finalmente! Eu já estava contando piada para a fogueira. Ela não ri.",
+                    "Minha pessoa favorita! Não conta para os outros. Mentira, conta sim."); },
+                opcoes: [
+                    { texto: "Como você está?", ir: "papo", se: function() { return !flag("papo_kimi"); } },
+                    { texto: "Como era a vida no coliseu?", ir: "hist1", se: function() { return !flag("kimi_hist1"); } },
+                    { texto: "[Laço] Por que você foi embora de lá?", ir: "hist2",
+                      se: function() { return flag("kimi_hist1") && !flag("kimi_hist2") && aprovacao("kimi") >= 20; } },
+                    { texto: "[Laço profundo] Você faz piada quando está triste, não é?", ir: "hist3",
+                      se: function() { return flag("kimi_hist2") && !flag("kimi_hist3") && aprovacao("kimi") >= 45; } },
+                    { texto: "Boa noite, Kimi.", ir: "fim" }
+                ]
+            },
+            papo: {
+                fala: "Bem! Fiz um plano para amanhã. Tem três etapas: acordar, vencer e comer. A terceira é a mais importante.",
+                acao: function() { flag_set("papo_kimi"); },
+                opcoes: [
+                    { texto: "Melhor plano que já ouvi.", ir: "inicio", aprovacao: { kimi: 2 } },
+                    { texto: "Isso não é um plano.", ir: "inicio" }
+                ]
+            },
+            hist1: {
+                fala: "Dez anos de arena e nunca perdi! Bom... perdi a paciência, duas botas e um dente. Mas luta, nenhuma.",
+                opcoes: [
+                    { texto: "E o dente, já achou?", ir: "hist1_fim", aprovacao: { kimi: 5 } },
+                    { texto: "Lutar por aplauso é coisa de tolo.", ir: "hist1_fim", aprovacao: { kimi: -4 } }
+                ]
+            },
+            hist1_fim: { fala: "Hah! O segredo nunca foi a força. É olhar o adversário e saber onde ele vai pisar antes dele.", acao: function() { flag_set("kimi_hist1"); }, ir: "inicio" },
+            hist2: {
+                fala: "Lá, todo amigo podia ser a próxima luta. Um dia sortearam a Yara, que dividia o pão comigo. Eu larguei a adaga e saí andando. Ninguém veio atrás.",
+                opcoes: [
+                    { texto: "Aqui ninguém vai sortear você contra nós.", ir: "hist2_bom", aprovacao: { kimi: 8 } },
+                    { texto: "Você abandonou a luta, então.", ir: "hist2_ruim", aprovacao: { kimi: -6 } }
+                ]
+            },
+            hist2_bom: {
+                fala: "...Olha só, fiquei sem piada. Aproveita, isso é raro.",
+                acao: function() { flag_set("kimi_hist2"); laco_recompensa("kimi", "agilidade", 1); },
+                ir: "inicio"
+            },
+            hist2_ruim: { fala: "A luta, sim. A Yara, nunca.", acao: function() { flag_set("kimi_hist2"); }, ir: "inicio" },
+            hist3: {
+                fala: "Pegou no pulo. É que o silêncio me lembra a cela da arena. Se alguém ri, eu sei que não estou sozinha.",
+                opcoes: [
+                    { texto: "Pode ficar em silêncio. Eu continuo aqui.", ir: "hist3_fim", aprovacao: { kimi: 10 } },
+                    { texto: "Então conta mais uma.", ir: "hist3_fim", aprovacao: { kimi: 6 } }
+                ]
+            },
+            hist3_fim: {
+                fala: "Tá bom. Só hoje. Amanhã eu volto com as piadas, e elas vão ser piores.",
+                acao: function() { flag_set("kimi_hist3"); laco_recompensa("kimi", "ataque", 2); },
                 ir: "inicio"
             }
         }

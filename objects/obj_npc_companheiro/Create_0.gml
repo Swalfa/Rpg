@@ -7,5 +7,5 @@ dialogo_id = _d.dialogo_camp;
 retrato = "spr_retrato_" + comp;
 event_inherited();
 // usa o próprio membro do grupo, assim aparece com os equipamentos atuais
-var _membro = companheiro_no_grupo(comp);
+var _membro = companheiro_buscar(comp);
 if (_membro != undefined) pers = _membro;

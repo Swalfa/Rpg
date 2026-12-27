@@ -66,6 +66,12 @@ function Personagem(_nome, _raca) constructor {
 
     static vivo = function() { return vida > 0; };
 
+    // Veneno da arma equipada: { chance, turnos } ou undefined   // <<< NOVO
+    static veneno_arma = function() {
+        var _arma = equipado[SLOT.ARMA];
+        return (_arma == undefined) ? undefined : global.itens[$ _arma][$ "veneno"];
+    };
+
     // Vigor: gasto pelas habilidades. O máximo cresce com o nível e a Magia.   // <<< NOVO
     static vigor_max = function() { return 14 + nivel * 2 + floor(stat("magia") / 2); };
 

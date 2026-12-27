@@ -75,6 +75,7 @@ function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) 
     _heroi.vigor = _heroi.vigor_max();   // <<< NOVO
 
     global.grupo = [_heroi];
+    global.reserva = [];   // <<< NOVO: companheiros que esperam no acampamento
 
     // ---------- companheiro inicial (complementa a classe do herói) ----------
     // O outro (Lyra ou Bram) e a Mira podem ser recrutados na vila.

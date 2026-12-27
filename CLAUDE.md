@@ -81,6 +81,12 @@
 - **Balanceamento:** fica para quando o jogo estiver mais pronto (decisão do Pedro).
 - **Próximas etapas:** 3. Ataque em Conjunto quando todos caem; 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
 
+### Companheiros e troca de grupo
+- `global.grupo` = quem viaja (herói primeiro, máximo `GRUPO_MAX` = 4); `global.reserva` = recrutados que esperam no acampamento (vai no save). `companheiro_buscar(id)` olha os dois; `companheiro_no_grupo(id)`, só quem viaja.
+- **Troca:** fogueira do acampamento, "Trocar quem vai comigo". `troca_montar()` cria as opções a partir de `global.lista_companheiros`. Recrutar com o grupo cheio manda para a reserva. A reserva ganha XP e descansa junto.
+- **Kimi:** humana, assassina, ex-lutadora de coliseu; engraçada, estrategista, odeia ficar sozinha. Adaga `presa_violeta` (envenena). Só pelo debug (**Ctrl+K**) até a **segunda vila**, onde ela mora, existir. Ainda sem retrato.
+- **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`.
+
 ### Portas (detalhes)
 - Cada instância é configurada no **Creation Code** com: `tipo`, `destino` (nome da sala), `destino_x`/`destino_y` (**em tiles**), `destino_dir`, `chave`, `gasta_chave`, `flag_req`, `msg_trancada`, `id_porta`.
 - Tipos ficam em `global.tipos_porta`:

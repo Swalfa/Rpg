@@ -17,7 +17,7 @@ resolver_orador = function(_quem) {
            if (array_length(global.grupo) > 1) return { nome: global.grupo[1].nome, pers: global.grupo[1], retrato: "spr_retrato_" + global.grupo[1].comp };
             return orador_padrao;
     }
-    var _c = companheiro_no_grupo(_quem);
+    var _c = companheiro_buscar(_quem);
     if (_c != undefined) return { nome: _c.nome, pers: _c, retrato: "spr_retrato_" + _c.comp };
     return orador_padrao;
 };

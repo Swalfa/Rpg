@@ -20,7 +20,8 @@ array_push(_l,
     "F8 sem lutas no mato: " + _sim(global.debug_paz),
     "F9 luta (no combate: vence)",
     "F10 muda de sala   F11 itens",
-    "Ctrl+clique teleporta"
+    "Ctrl+clique teleporta",
+    "Ctrl+K recruta a Kimi"
 );
 
 usar_fonte();
