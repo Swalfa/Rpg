@@ -82,6 +82,11 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
     var _ordem = [SLOT.CORPO, SLOT.CABECA, SLOT.ESCUDO, SLOT.ARMA, SLOT.ACESSORIO];
     for (var i = 0; i < array_length(_ordem); i++) {
         var _slot = _ordem[i];
+        // <<< NOVO: camada por cima da armadura e embaixo do elmo (ex.: a barba, spr_frente_anao)
+        if (_slot == SLOT.CABECA && _spr != -1) {
+            var _frente = asset_get_index(string_replace(sprite_get_name(_spr), "spr_corpo_", "spr_frente_"));
+            if (_frente != -1) draw_sprite_ext(_frente, quadro_dir(_frente, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);
+        }
         var _id = _p.equipado[_slot];
         if (_id == undefined) continue;
         var _it = global.itens[$ _id];

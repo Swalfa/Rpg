@@ -52,6 +52,11 @@
   },
   "name":"RPG_Medieval",
   "resources":[
+    {"id":{"name":"spr_frente_bram","path":"sprites/spr_frente_bram/spr_frente_bram.yy",},},
+    {"id":{"name":"spr_frente_anao","path":"sprites/spr_frente_anao/spr_frente_anao.yy",},},
+    {"id":{"name":"spr_corpo_mira","path":"sprites/spr_corpo_mira/spr_corpo_mira.yy",},},
+    {"id":{"name":"spr_corpo_bram","path":"sprites/spr_corpo_bram/spr_corpo_bram.yy",},},
+    {"id":{"name":"spr_corpo_lyra","path":"sprites/spr_corpo_lyra/spr_corpo_lyra.yy",},},
     {"id":{"name":"obj_arvore","path":"objects/obj_arvore/obj_arvore.yy",},},
     {"id":{"name":"obj_barraca_feira","path":"objects/obj_barraca_feira/obj_barraca_feira.yy",},},
     {"id":{"name":"obj_barril","path":"objects/obj_barril/obj_barril.yy",},},
