@@ -1,1 +1,1 @@
-draw_sprite(spr_barraca_feira, 0, x, y - 16);
+desenhar_canto(spr_barraca_feira, 0, x, y - 16);

@@ -6,6 +6,8 @@ view_wport[0]   = CAM_W;
 view_hport[0]   = CAM_H;
 surface_resize(application_surface, CAM_W, CAM_H);
 
+if (instance_exists(obj_player) && !instance_exists(obj_sombras)) instance_create_depth(0, 0, 45, obj_sombras);   // <<< NOVO
+
 if (instance_exists(obj_player)) {
     camera_set_view_target(camera, noone);   // nós mesmos vamos mover a câmera
 if (instance_exists(obj_player)) {

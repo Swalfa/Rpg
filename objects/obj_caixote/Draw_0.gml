@@ -1,1 +1,1 @@
-draw_sprite(spr_caixote, 0, x, y);
+desenhar_canto(spr_caixote, 0, x, y);

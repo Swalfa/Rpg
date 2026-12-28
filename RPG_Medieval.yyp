@@ -52,6 +52,8 @@
   },
   "name":"RPG_Medieval",
   "resources":[
+    {"id":{"name":"obj_sombras","path":"objects/obj_sombras/obj_sombras.yy",},},
+    {"id":{"name":"scr_sombras","path":"scripts/scr_sombras/scr_sombras.yy",},},
     {"id":{"name":"spr_frente_bram","path":"sprites/spr_frente_bram/spr_frente_bram.yy",},},
     {"id":{"name":"spr_frente_anao","path":"sprites/spr_frente_anao/spr_frente_anao.yy",},},
     {"id":{"name":"spr_corpo_mira","path":"sprites/spr_corpo_mira/spr_corpo_mira.yy",},},

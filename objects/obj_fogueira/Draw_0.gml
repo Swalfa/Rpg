@@ -1,1 +1,1 @@
-draw_sprite(spr_fogueira, (current_time div 120) mod 4, x, y);
+desenhar_canto(spr_fogueira, (current_time div 120) mod 4, x, y);

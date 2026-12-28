@@ -1,1 +1,1 @@
-draw_sprite(spr_poco, 0, x, y - 8);
+desenhar_canto(spr_poco, 0, x, y - 8);

@@ -32,99 +32,124 @@ function ciclo_hora_texto() {
     return string_replace_all(string_format(_h, 2, 0), " ", "0") + ":" + string_replace_all(string_format(_m, 2, 0), " ", "0");
 }
 
-// Cor e força da "camada de luz" por cima do mapa, interpolando entre horários-chave
-function ciclo_luz() {
-    // [hora, R, G, B, opacidade]
-    var _k = [
-        [ 0,   15,  20,  60, 0.55],
-        [ 4.5, 15,  20,  60, 0.55],
-        [ 6,  255, 150, 110, 0.22],   // amanhecer rosado
-        [ 7.5,255, 200, 150, 0.00],   // dia
-        [16.5,255, 190, 120, 0.00],
-        [18,  255, 120,  50, 0.28],   // entardecer alaranjado
-        [19.5, 40,  30,  90, 0.45],
-        [21,   15,  20,  60, 0.55],   // noite
-        [24,   15,  20,  60, 0.55]
-    ];
+// Procura a hora atual numa tabela [hora, valor, valor, ...] e mistura as duas linhas vizinhas.   // <<< NOVO
+function ciclo_interpolar(_k) {
     var _h = global.hora;
     for (var i = 0; i < array_length(_k) - 1; i++) {
         var _a = _k[i], _b = _k[i + 1];
-        if (_h >= _a[0] && _h <= _b[0]) {
-            var _t = (_h - _a[0]) / max(0.001, _b[0] - _a[0]);
-            return {
-                cor:   make_color_rgb(lerp(_a[1], _b[1], _t), lerp(_a[2], _b[2], _t), lerp(_a[3], _b[3], _t)),
-                alpha: lerp(_a[4], _b[4], _t)
-            };
-        }
+        if (_h < _a[0] || _h > _b[0]) continue;
+        var _t = (_h - _a[0]) / max(0.001, _b[0] - _a[0]);
+        _t = _t * _t * (3 - 2 * _t);             // começa e termina devagar
+        var _r = [];
+        for (var c = 1; c < array_length(_a); c++) array_push(_r, lerp(_a[c], _b[c], _t));
+        return _r;
     }
-    return { cor: c_black, alpha: 0 };
+    return array_filter(_k[0], function(_v, _i) { return _i > 0; });
 }
 
-// Desenhado no Draw GUI Begin do obj_jogo: fica por cima do mapa e embaixo das interfaces
-function ciclo_desenhar() {
-    if (!sala_ao_ar_livre() || !instance_exists(obj_player)) return;
-    var _luz = ciclo_luz();
-    if (_luz.alpha <= 0.01) return;
+// Luz do ambiente: a cor MULTIPLICA o mapa (branco = não muda nada).   // <<< NOVO
+// escuro: 0 = dia, 1 = noite fechada. É o que acende os postes e as janelas aos poucos.
+function ciclo_luz() {
+    if (instance_exists(obj_camp)) return { cor: make_color_rgb(92, 98, 150), escuro: 1 };   // acampamento: sempre noite
+    if (!sala_ao_ar_livre())       return { cor: c_white, escuro: 0 };
+    return ciclo_luz_hora();
+}
 
-    draw_set_alpha(_luz.alpha);
-    draw_set_color(_luz.cor);
-    draw_rectangle(0, 0, GUI_W, GUI_H, false);
+// A mesma luz, olhando só para a hora (a batalha acontece em outra sala)
+function ciclo_luz_hora() {
+    var _v = ciclo_interpolar([
+        // hora   R    G    B   escuro
+        [ 0,     74,  86, 146, 1   ],
+        [ 4.5,   78,  90, 150, 1   ],
+        [ 5.5,  150, 128, 168, 0.6 ],
+        [ 6.5,  255, 212, 198, 0.1 ],   // amanhecer rosado
+        [ 8,    255, 246, 232, 0   ],
+        [10,    255, 255, 255, 0   ],   // dia
+        [15.5,  255, 255, 250, 0   ],
+        [17,    255, 236, 206, 0   ],   // tarde dourada
+        [18.2,  255, 194, 158, 0.35],   // pôr do sol
+        [19.2,  160, 124, 166, 0.8 ],
+        [20.5,   84,  92, 150, 1   ],   // noite azulada
+        [24,     74,  86, 146, 1   ]
+    ]);
+    return { cor: make_color_rgb(_v[0], _v[1], _v[2]), escuro: _v[3] };
+}
 
-    // lanterna do herói quando escurece
-    var _forca = clamp((_luz.alpha - 0.25) / 0.3, 0, 1);
-    if (_forca > 0) {
-        var _cam = view_camera[0];
-        var _esc = GUI_W / CAM_W;
-        var _sx  = (obj_player.x + TILE / 2 - camera_get_view_x(_cam)) * _esc;
-        var _sy  = (obj_player.y + TILE / 2 - camera_get_view_y(_cam)) * _esc;
-        var _pul = sin(current_time / 160) * 3;
-        gpu_set_blendmode(bm_add);
-        draw_set_alpha(0.55 * _forca);
-        draw_circle_color(_sx, _sy, 78 + _pul, make_color_rgb(130, 90, 40), c_black, false);
-        draw_set_alpha(0.4 * _forca);
-        draw_circle_color(_sx, _sy, 36 + _pul, make_color_rgb(150, 110, 60), c_black, false);
-        gpu_set_blendmode(bm_normal);
-		// luz dos postes
-        gpu_set_blendmode(bm_add);
-        with (obj_poste) {
-            var _lx = (x + 11 - camera_get_view_x(_cam)) * _esc;
-            var _ly = (y - 6  - camera_get_view_y(_cam)) * _esc;
-            draw_set_alpha(0.5 * _forca);
-            draw_circle_color(_lx, _ly, 50, make_color_rgb(140, 100, 40), c_black, false);
+// Todas as luzes acesas agora, em posições do mapa.   // <<< NOVO
+//   x, y = de onde sai o brilho | chao_x, chao_y = o pé da luz (usado pelas sombras)
+//   halo = força do brilho em volta da lâmpada | sombra = faz as coisas terem sombra?
+function luzes_lista() {
+    var _r = [];
+    var _escuro = ciclo_luz().escuro;
+    if (_escuro <= 0.01) return _r;
+
+    with (obj_poste) array_push(_r, { x: x + 11, y: y - 6, chao_x: x + 8, chao_y: y + 15,
+        raio: 58, cor: make_color_rgb(255, 205, 130), forca: _escuro, halo: 0.35, sombra: true });
+
+    with (obj_fogueira) array_push(_r, { x: x + 8, y: y + 6, chao_x: x + 8, chao_y: y + 12,
+        raio: 92 + sin(current_time / 140) * 2 + sin(current_time / 53), cor: make_color_rgb(255, 176, 96), forca: _escuro, halo: 0.3, sombra: true });
+
+    with (obj_telhado) {
+        // só o canto superior esquerdo representa a casa inteira
+        if (instancia_no_tile(obj_telhado, x - TILE, y) != noone || instancia_no_tile(obj_telhado, x, y - TILE) != noone) continue;
+        var _janela = make_color_rgb(255, 200, 110);
+        array_push(_r, { x: x + 67, y: y + 41, chao_x: x + 67, chao_y: y + 64, raio: 30, cor: _janela, forca: _escuro, halo: 0.25, sombra: false });
+        if (variable_instance_exists(id, "casa_tipo") && casa_tipo == "forja") {
+            array_push(_r, { x: x + 16, y: y + 54, chao_x: x + 16, chao_y: y + 60, raio: 52 + sin(current_time / 120) * 2,
+                cor: make_color_rgb(255, 150, 70), forca: _escuro, halo: 0.35, sombra: true });
+        } else {
+            array_push(_r, { x: x + 13, y: y + 41, chao_x: x + 13, chao_y: y + 64, raio: 30, cor: _janela, forca: _escuro, halo: 0.25, sombra: false });
         }
-        gpu_set_blendmode(bm_normal);
-		 // ---- janelas acesas das casas e fornalha da forja ----
-        gpu_set_blendmode(bm_add);
-        with (obj_telhado) {
-            // só o canto superior esquerdo representa a casa inteira
-            var _canto = instancia_no_tile(obj_telhado, x - TILE, y) == noone
-                      && instancia_no_tile(obj_telhado, x, y - TILE) == noone;
-            if (_canto) {
-                var _forja = variable_instance_exists(id, "casa_tipo") && casa_tipo == "forja";
-                // posição de cada luz dentro do sprite da casa (80x64): [x, y, raio]
-                var _luzes = _forja
-                    ? [[67, 41, 30], [16, 54, 50]]     // janela + fornalha
-                    : [[13, 41, 30], [67, 41, 30]];    // duas janelas
-                for (var i = 0; i < array_length(_luzes); i++) {
-                    var _l  = _luzes[i];
-                    var _lx = (x + _l[0] - camera_get_view_x(_cam)) * _esc;
-                    var _ly = (y + _l[1] - camera_get_view_y(_cam)) * _esc;
-                    // brilho espalhado em volta
-                    draw_set_alpha(0.5 * _forca);
-                    draw_circle_color(_lx, _ly, _l[2], make_color_rgb(150, 100, 40), c_black, false);
-                    // o vidro da janela bem aceso
-                    if (_l[2] == 30) {
-                        draw_set_alpha(0.8 * _forca);
-                        draw_set_color(make_color_rgb(140, 110, 40));
-                        draw_rectangle(_lx - 9, _ly - 8, _lx + 8, _ly + 7, false);
-                    }
-                }
-            }
-        }
-        gpu_set_blendmode(bm_normal);
-        draw_set_alpha(1);
-        draw_set_color(c_white);
     }
+
+    // lanterna do herói: clareia, mas não faz sombra
+    if (sala_ao_ar_livre()) with (obj_player) array_push(_r, { x: x + 8, y: y + 8, chao_x: x + 8, chao_y: y + 15,
+        raio: 46 + sin(current_time / 160), cor: make_color_rgb(200, 165, 120), forca: _escuro * 0.75, halo: 0, sombra: false });
+    return _r;
+}
+
+global.sup_luz = -1;
+
+// Desenhado no Draw GUI Begin do obj_jogo: fica por cima do mapa e embaixo das interfaces   // <<< NOVO
+function ciclo_desenhar() {
+    if (!instance_exists(obj_player)) return;
+    var _luz = ciclo_luz();
+    if (_luz.cor == c_white) return;             // meio-dia: nada para mudar
+
+    var _cam = view_camera[0];
+    var _vx = camera_get_view_x(_cam), _vy = camera_get_view_y(_cam);
+    var _luzes = luzes_lista();
+    if (!surface_exists(global.sup_luz)) global.sup_luz = surface_create(CAM_W, CAM_H);
+
+    // 1) "mapa de luz": começa todo na cor do ambiente e cada lâmpada soma a sua luz
+    surface_set_target(global.sup_luz);
+    draw_clear(_luz.cor);
+    gpu_set_blendmode(bm_add);
+    for (var i = 0; i < array_length(_luzes); i++) {
+        var _l = _luzes[i];
+        draw_set_alpha(_l.forca * 0.55);         // dois círculos: a borda fica macia e o centro, forte
+        draw_circle_color(_l.x - _vx, _l.y - _vy, _l.raio, _l.cor, c_black, false);
+        draw_circle_color(_l.x - _vx, _l.y - _vy, _l.raio * 0.6, _l.cor, c_black, false);
+    }
+    surface_reset_target();
+
+    // 2) multiplica o mapa por ele: onde há luz as cores voltam ao normal
+    draw_set_alpha(1);
+    gpu_set_blendmode_ext(bm_dest_colour, bm_zero);
+    gpu_set_texfilter(true);
+    draw_surface_stretched(global.sup_luz, 0, 0, GUI_W, GUI_H);
+    gpu_set_texfilter(false);
+
+    // 3) um brilho leve em volta de cada lâmpada
+    gpu_set_blendmode(bm_add);
+    var _esc = GUI_W / CAM_W;
+    for (var i = 0; i < array_length(_luzes); i++) {
+        var _l = _luzes[i];
+        if (_l.halo <= 0) continue;
+        draw_set_alpha(_l.forca * _l.halo);
+        draw_circle_color((_l.x - _vx) * _esc, (_l.y - _vy) * _esc, _l.raio * 0.45 * _esc, _l.cor, c_black, false);
+    }
+    gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
     draw_set_color(c_white);
 }
@@ -133,7 +158,7 @@ function ciclo_desenhar() {
 function ciclo_hud() {
     if (!sala_ao_ar_livre() || !instance_exists(obj_player) || global.estado != ESTADO.EXPLORAR) return;
     usar_fonte();
-    var _x2 = GUI_W - 8, _x1 = _x2 - 132, _y1 = 8, _y2 = 30;
+    var _x2 = GUI_W - 8, _x1 = _x2 - 160, _y1 = 8, _y2 = 30;
     draw_set_alpha(0.8);
     draw_set_color(make_color_rgb(24, 20, 32));
     draw_roundrect_ext(_x1, _y1, _x2, _y2, 8, 8, false);
@@ -171,12 +196,23 @@ function ciclo_hud() {
     draw_set_valign(fa_top);
 }
 
-// Céu do combate combinando com a hora: [cor de cima, cor de baixo]
+// Céu do combate combinando com a hora: [cor de cima, cor de baixo]. Muda aos poucos.   // <<< NOVO
 function ciclo_cores_ceu() {
-    switch (ciclo_periodo()) {
-        case "Amanhecer":  return [make_color_rgb(120, 110, 170), make_color_rgb(240, 170, 130)];
-        case "Dia":        return [make_color_rgb(95, 150, 215),  make_color_rgb(170, 200, 150)];
-        case "Entardecer": return [make_color_rgb(90, 60, 110),   make_color_rgb(235, 130, 80)];
-    }
-    return [make_color_rgb(20, 18, 48), make_color_rgb(40, 55, 50)];
+    var _v = ciclo_interpolar([
+        [ 0,    20,  18,  48,   40,  55,  50],
+        [ 4.5,  20,  18,  48,   40,  55,  50],
+        [ 6,   120, 110, 170,  240, 170, 130],
+        [ 8,    95, 150, 215,  170, 200, 150],
+        [16.5,  95, 150, 215,  170, 200, 150],
+        [18.2,  90,  60, 110,  235, 130,  80],
+        [20,    20,  18,  48,   40,  55,  50],
+        [24,    20,  18,  48,   40,  55,  50]
+    ]);
+    return [make_color_rgb(_v[0], _v[1], _v[2]), make_color_rgb(_v[3], _v[4], _v[5])];
+}
+
+// Uma cor vista na luz de agora (o chão da batalha usa).   // <<< NOVO
+function ciclo_tingir(_cor) {
+    var _l = merge_color(ciclo_luz_hora().cor, c_white, 0.35);   // um pouco mais clara, para a luta ficar legível
+    return make_color_rgb(color_get_red(_cor) * color_get_red(_l) / 255, color_get_green(_cor) * color_get_green(_l) / 255, color_get_blue(_cor) * color_get_blue(_l) / 255);
 }

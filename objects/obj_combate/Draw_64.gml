@@ -11,10 +11,11 @@ var _meio    = GUI_W / 2;
 // o céu acompanha o ciclo de dia e noite
 var _ceu = ciclo_cores_ceu();
 draw_rectangle_color(0, 0, GUI_W, 190, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
+// <<< NOVO: o chão também escurece à noite
+var _grama1 = ciclo_tingir(make_color_rgb(70, 95, 60)), _grama2 = ciclo_tingir(make_color_rgb(50, 70, 45));
 draw_rectangle_color(0, 190, GUI_W, GUI_H,
-    make_color_rgb(70, 95, 60), make_color_rgb(70, 95, 60),
-    make_color_rgb(50, 70, 45), make_color_rgb(50, 70, 45), false);
-draw_set_color(make_color_rgb(60, 80, 50));
+    _grama1, _grama1, _grama2, _grama2, false);
+draw_set_color(ciclo_tingir(make_color_rgb(60, 80, 50)));
 draw_ellipse(_meio - 200, 196, _meio + 200, 262, false);
 
 // quem está sendo mirado (teclado) e quem está embaixo do mouse
@@ -28,6 +29,12 @@ draw_set_halign(fa_center);
 for (var i = 0; i < array_length(inimigos); i++) {
     var _e = inimigos[i];
     if (!_e.vivo() && _e.flash <= 0) continue;
+
+    // <<< NOVO: sombra no chão
+    draw_set_alpha(0.3);
+    draw_set_color(SOMBRA_COR);
+    draw_ellipse(_e.pos_x - _e.tam * 0.38, _e.pos_y - 7, _e.pos_x + _e.tam * 0.38, _e.pos_y + 4, false);
+    draw_set_alpha(1);
 
     // anel no chão: alvo ou mouse em cima
     if ((_e == hover_combatente || _e == _alvo_atual || (_todos && _e.vivo())) && estado != "fim") {

@@ -1,1 +1,1 @@
-draw_sprite(spr_flores, (x div 16) mod 3, x, y);
+desenhar_canto(spr_flores, (x div 16) mod 3, x, y);

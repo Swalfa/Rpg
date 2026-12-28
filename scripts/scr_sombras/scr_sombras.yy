@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_sombras",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_sombras",
+  "parent":{
+    "name":"Jogo",
+    "path":"folders/Scripts/Jogo.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

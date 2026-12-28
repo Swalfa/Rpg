@@ -1,2 +1,2 @@
 /// obj_tronco — Draw
-draw_sprite(spr_tronco, 0, x, y);
+desenhar_canto(spr_tronco, 0, x, y);

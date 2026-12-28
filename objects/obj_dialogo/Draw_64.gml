@@ -14,10 +14,9 @@ if (_spr_ret != -1) {
     // Retrato desenhado: encaixa no quadro (frame 1 = boca aberta, se existir)
     var _img = (_digitando && sprite_get_number(_spr_ret) > 1) ? floor(current_time / 120) mod 2 : 0;
     var _esc = min(112 / sprite_get_width(_spr_ret), 124 / sprite_get_height(_spr_ret));
-    draw_sprite_ext(_spr_ret, _img,
-        (_rx1 + _rx2) / 2 - sprite_get_width(_spr_ret) * _esc / 2 + sprite_get_xoffset(_spr_ret) * _esc,
-        (_ry1 + _ry2) / 2 - sprite_get_height(_spr_ret) * _esc / 2 + sprite_get_yoffset(_spr_ret) * _esc,
-        _esc, _esc, 0, c_white, 1);
+    desenhar_canto(_spr_ret, _img,   // <<< NOVO
+        (_rx1 + _rx2) / 2 - sprite_get_width(_spr_ret) * _esc / 2,
+        (_ry1 + _ry2) / 2 - sprite_get_height(_spr_ret) * _esc / 2, _esc);
 } else if (orador.pers != undefined) {
     // Sem retrato: usa o próprio boneco ampliado (com os equipamentos dele)
     var _passo = _digitando ? floor(current_time / 150) : 0;

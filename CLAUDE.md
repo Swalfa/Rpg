@@ -36,6 +36,7 @@
   - **Esc é sempre "voltar"**;
   - controle Xbox/PS com `global.pad` e `global.pad_tipo`.
 - **Mouse na interface:** `hover_em`, `clique_em`, `mouse_sobre`, `mouse_gui_x()`. Interface desenhada com `desenhar_caixa(x1, y1, x2, y2)`.
+- **Origem dos sprites: sempre Middle Centre** (pedido do Pedro). O `x, y` dos objetos continua sendo o **canto superior esquerdo do tile** (colisão, portas e saves dependem disso). Para desenhar, use `desenhar_canto(spr, frame, x, y, escala)` (`scr_desenho`), que compensa a origem; `draw_sprite` direto sai deslocado meio sprite.
 - **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
 - **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila).
   - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
@@ -59,7 +60,8 @@
 | Reputação e emotes | `scr_reputacao` |
 | Companheiros, aprovação, acampamento | `scr_companheiros`, `obj_camp` |
 | Teclado virtual (nome no controle) | `scr_teclado_virtual` |
-| Ciclo de dia/noite | `scr_ciclo_dia` |
+| Ciclo de dia/noite e luzes | `scr_ciclo_dia` |
+| Sombras | `scr_sombras` + `obj_sombras` (criado pelo `obj_jogo` nas salas com herói) |
 | **Portas** (um objeto para todos os tipos) | `scr_portas` + `obj_porta` (pai) + filhos `obj_porta_madeira` etc. + `obj_transicao` (persistente, fade) |
 | **Modo debug** (F1 ou Ctrl+D abre; F2…F11; Ctrl+clique teleporta). Antes de publicar: `DEBUG_ATIVO` = `false` | `scr_debug` (`DEBUG_ATIVO`, `global.debug`) + `obj_debug` (persistente, criado no fim do Create do `obj_jogo`) |
 | Controlador | `obj_jogo` (persistente) |
@@ -88,12 +90,17 @@
 - **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Bram, Mira e Kimi; o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
 - **Camada da frente:** `spr_frente_<corpo>` (opcional) é desenhada por cima da armadura; hoje só a barba (`anao`, `bram`).
 
+### Luz e sombras (detalhes)
+- **Luz:** `ciclo_luz()` dá a cor do ambiente (tabela por hora) e `escuro` (0 a 1). `ciclo_desenhar()` multiplica o mapa por um "mapa de luz" (`global.sup_luz`). O acampamento usa o mesmo sistema, sempre de noite.
+- **Lâmpada nova:** acrescentar em `luzes_lista()` (posição, raio, cor; `sombra: true` faz as coisas terem sombra).
+- **Sombras:** `obj_sombras` (depth 45) chama o Draw de cada objeto de `global.sombra_objetos` e filhos, deitado por uma matriz. **Não desenhe sombra no Draw do objeto.** Objeto com mais de 1 tile de altura precisa do tamanho em `sombras_desenhar()`.
+
 ### Portas (detalhes)
 - Cada instância é configurada no **Creation Code** com: `tipo`, `destino` (nome da sala), `destino_x`/`destino_y` (**em tiles**), `destino_dir`, `chave`, `gasta_chave`, `flag_req`, `msg_trancada`, `id_porta`.
 - Tipos ficam em `global.tipos_porta`:
   - `madeira`, `ferro`, `grade`, `alcapao` — modo **"bater"**: a porta abre e o herói entra;
   - `caverna`, `escada_desce`, `escada_sobe`, `tapete`, `invisivel` — modo **"pisar"**: é só andar em cima.
-- **Desenho:** os sprites têm origem **Top Left**, e quem alinha é o `ox`/`oy` da tabela (portas altas `oy: -8`; caverna `-8, -16`).
+- **Desenho:** quem alinha é o `ox`/`oy` da tabela (contado do canto do tile) (portas altas `oy: -8`; caverna `-8, -16`).
 - **Exemplo pronto:** a porta da casa vermelha (`rm_vila`, tile 21,5) leva a `rm_casa_vila`, e o tapete de lá volta para a vila.
 - **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). Ainda não há porta trancada nem chave no mapa (só pelo F11 do debug).
 - **Trancas:** o herói chega um tile para dentro, nunca em cima da saída. Uma porta destrancada vira a flag `"porta_" + id_porta`.

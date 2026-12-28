@@ -1,13 +1,23 @@
 // =====================================================================
 //  scr_desenho  —  desenha personagens em camadas (corpo + equipamentos)
 //
-//  Layout dos sprites (16x16, origem no canto superior esquerdo, 8 frames):
-//     frames 0-1 = baixo | 2-3 = esquerda | 4-5 = direita | 6-7 = cima
+//  Layout dos sprites (16x16, origem no CENTRO, 16 frames):   // <<< NOVO
+//     frames 0-3 = baixo | 4-7 = esquerda | 8-11 = direita | 12-15 = cima
 //  Nomes:  spr_corpo_<raca>   ex: spr_corpo_elfo
 //          sprite definido no item  ex: spr_eq_espada_ferro
 //  Se o sprite não existir, é desenhado um boneco provisório colorido,
 //  então o jogo já roda sem nenhuma arte.
 // =====================================================================
+
+// Desenha um sprite com o canto superior esquerdo em (_x, _y).   // <<< NOVO
+// Os sprites têm a origem no centro, mas a grade do jogo usa o canto do tile.
+// Aqui somamos a distância do canto até a origem, então qualquer origem funciona.
+function desenhar_canto(_spr, _img, _x, _y, _esc = 1) {
+    draw_sprite_ext(_spr, _img,
+        _x + sprite_get_xoffset(_spr) * _esc,
+        _y + sprite_get_yoffset(_spr) * _esc,
+        _esc, _esc, 0, c_white, draw_get_alpha());
+}
 
 // Retângulo na "grade de pixels" 16x16 do boneco (x2/y2 exclusivos)
 function px_ret(_x, _y, _x1, _y1, _x2, _y2, _cor, _esc) {
@@ -31,7 +41,7 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
     var _spr  = (_comp != "") ? asset_get_index("spr_corpo_" + _comp) : -1;
     if (_spr == -1) _spr = asset_get_index("spr_corpo_" + _p.raca);
     if (_spr != -1) {
-        draw_sprite_ext(_spr, quadro_dir(_spr, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);   // <<< NOVO
+        desenhar_canto(_spr, quadro_dir(_spr, _dir, _anim), _x, _y, _esc);   // <<< NOVO
     } else {
         var _r    = global.racas[$ _p.raca];
         var _pele = _r.cor_pele;
@@ -85,7 +95,7 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
         // <<< NOVO: camada por cima da armadura e embaixo do elmo (ex.: a barba, spr_frente_anao)
         if (_slot == SLOT.CABECA && _spr != -1) {
             var _frente = asset_get_index(string_replace(sprite_get_name(_spr), "spr_corpo_", "spr_frente_"));
-            if (_frente != -1) draw_sprite_ext(_frente, quadro_dir(_frente, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);
+            if (_frente != -1) desenhar_canto(_frente, quadro_dir(_frente, _dir, _anim), _x, _y, _esc);
         }
         var _id = _p.equipado[_slot];
         if (_id == undefined) continue;
@@ -93,7 +103,7 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
 
         var _spr_eq = asset_get_index(_it.sprite);
         if (_spr_eq != -1) {
-            draw_sprite_ext(_spr_eq, quadro_dir(_spr_eq, _dir, _anim), _x, _y, _esc, _esc, 0, c_white, _alpha);   // <<< NOVO
+            desenhar_canto(_spr_eq, quadro_dir(_spr_eq, _dir, _anim), _x, _y, _esc);   // <<< NOVO
             continue;
         }
         // provisório: blocos coloridos
@@ -115,7 +125,7 @@ function desenhar_inimigo(_dados, _x, _y, _esc) {
     var _spr = asset_get_index(_dados.sprite);
     if (_spr != -1) {
         var _img = floor(current_time / 250) mod max(1, sprite_get_number(_spr));
-        draw_sprite_ext(_spr, _img, _x, _y, _esc, _esc, 0, c_white, draw_get_alpha());
+        desenhar_canto(_spr, _img, _x, _y, _esc);
         return;
     }
     var _c = _dados.cor;
@@ -134,9 +144,7 @@ function desenhar_inimigo_grande(_dados, _x, _y, _tam) {
     var _spr = asset_get_index(_dados.sprite);
     if (_spr == -1) { desenhar_inimigo(_dados, _x - _tam / 2, _y - _tam, _tam / 16); return; }
     var _esc = _tam / sprite_get_height(_spr);
-    desenhar_inimigo(_dados,
-        _x - (sprite_get_width(_spr) / 2 - sprite_get_xoffset(_spr)) * _esc,
-        _y - (sprite_get_height(_spr) - sprite_get_yoffset(_spr)) * _esc, _esc);
+    desenhar_inimigo(_dados, _x - sprite_get_width(_spr) / 2 * _esc, _y - sprite_get_height(_spr) * _esc, _esc);   // <<< NOVO
 }
 
 // Retrato dentro de um quadro. Usa "spr_retrato_<companheiro>" ou, no herói,   // <<< NOVO
@@ -147,8 +155,7 @@ function desenhar_retrato(_p, _x1, _y1, _x2, _y2) {
     if (_spr != -1) {
         var _sw = sprite_get_width(_spr), _sh = sprite_get_height(_spr);
         var _e = min(_w / _sw, _h / _sh);
-        draw_sprite_ext(_spr, 0, _x1 + (_w - _sw * _e) / 2 + sprite_get_xoffset(_spr) * _e,
-            _y1 + (_h - _sh * _e) / 2 + sprite_get_yoffset(_spr) * _e, _e, _e, 0, c_white, draw_get_alpha());
+        desenhar_canto(_spr, 0, _x1 + (_w - _sw * _e) / 2, _y1 + (_h - _sh * _e) / 2, _e);   // <<< NOVO
         return;
     }
     var _esc = floor(min(_w, _h) / 16);
