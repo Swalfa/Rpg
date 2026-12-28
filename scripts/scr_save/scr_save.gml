@@ -139,23 +139,26 @@ function save_info(_slot) {
     var _cap = global.capitulos[clamp(_d.capitulo, 0, array_length(global.capitulos) - 1)];
     var _h   = _d.grupo[0];
 
-    // bonequinho do herói, com o equipamento que estava usando
-    var _p = new Personagem(_h.nome, _h.raca);
-    _p.classe     = _h.classe;
-    _p.cor_cabelo = (_h.cor_cabelo == -1) ? undefined : _h.cor_cabelo;
-    _p.tom_pele   = _h.tom_pele;
-    for (var s = 0; s < SLOT.TOTAL; s++) _p.equipado[s] = (_h.equipado[s] == "") ? undefined : _h.equipado[s];
+    // o grupo inteiro, para aparecer na faixa do slot   // <<< NOVO
+    var _grupo = [];
+    for (var i = 0; i < array_length(_d.grupo); i++) {
+        var _p = new Personagem(_d.grupo[i].nome, _d.grupo[i].raca);
+        _p.comp = _d.grupo[i][$ "comp"] ?? "";
+        array_push(_grupo, _p);
+    }
 
     return {
-        heroi:      _p,
+        sala:       _d.sala,                                  // <<< NOVO
+        hora:       _d[$ "hora"] ?? 8,                        // <<< NOVO
+        progresso:  historia_progresso(_d.flags),             // <<< NOVO
         nome:       _h.nome,
         descricao:  global.racas[$ _h.raca].nome + " " + global.classes[$ _h.classe].nome + "  -  Nv. " + string(_h.nivel),
         capitulo:   "Cap. " + string(_d.capitulo + 1) + ": " + _cap.titulo,
-        local:      nome_local(_d.sala),
+        local:      global.nomes_salas[$ _d.sala] ?? nome_local(_d.sala),
         tempo:      tempo_texto(_d.tempo_jogo),
         data:       data_curta(_d),
         dificuldade: global.dificuldades[clamp(_d.dificuldade, 0, array_length(global.dificuldades) - 1)].nome,
-        grupo:      array_length(_d.grupo)
+        grupo:      _grupo   // <<< NOVO
     };
 }
 

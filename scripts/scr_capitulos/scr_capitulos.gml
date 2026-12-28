@@ -43,6 +43,16 @@ function capitulo_atualizar() {
     return global.capitulo != _antes;
 }
 
+// Quanto da história já foi feito, de 0 a 100: capítulos concluídos / total.   // <<< NOVO
+// Criou capítulos novos em global.capitulos? A conta se ajusta sozinha.
+function historia_progresso(_flags = global.flags) {
+    var _guardadas = global.flags, _feitos = 0, _total = array_length(global.capitulos);
+    global.flags = _flags;                       // "concluido" olha as flags globais: usa as do save por um instante
+    for (var i = 0; i < _total; i++) if (global.capitulos[i].concluido()) _feitos++;
+    global.flags = _guardadas;
+    return round(_feitos / _total * 100);
+}
+
 function capitulo_atual() {
     return global.capitulos[global.capitulo];
 }

@@ -6,6 +6,6 @@ raca       = _d.raca;
 dialogo_id = _d.dialogo_camp;
 retrato = "spr_retrato_" + comp;
 event_inherited();
-// usa o próprio membro do grupo, assim aparece com os equipamentos atuais
+// usa o próprio membro do grupo
 var _membro = companheiro_buscar(comp);
 if (_membro != undefined) pers = _membro;

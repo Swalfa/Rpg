@@ -19,6 +19,7 @@ if (flag_alguma(sumir_se_flag)) {   // aceita várias: "flag_a|flag_b"
 
 pers = new Personagem(nome, raca);
 if (variable_instance_exists(id, "comp")) pers.comp = comp;   // <<< NOVO: usa o corpo próprio do companheiro
+pers.figurino = (pers.comp == "");   // <<< NOVO: NPC comum aparece vestido; companheiro usa o corpo próprio
 if (equipamentos != "") {
     var _lista = string_split(equipamentos, ",");
     for (var i = 0; i < array_length(_lista); i++) {

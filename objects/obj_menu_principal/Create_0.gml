@@ -8,6 +8,7 @@ sel     = 0;
 // "Continuar" (save mais recente) e "Carregar jogo" só aparecem se existir algum save   <<< NOVO
 resumo_save  = "";
 slot_recente = -1;
+slot_novo    = -1;              // slot vazio escolhido para a jornada nova (-1 = decide ao salvar)   <<< NOVO
 slots_ui     = undefined;       // tela de slots (criada ao abrir "Carregar jogo")
 montar_opcoes = function() {
     opcoes = ["Novo jogo", "Configurações", "Créditos", "Sair"];
@@ -62,6 +63,7 @@ atualizar_preview = function() {
 comecar_aventura = function() {
     novo_jogo(criar.nome, lista_racas[criar.raca], global.lista_classes[criar.classe],
               cores_cabelo[criar.cabelo], criar.pele - 1, dif_sel);
+    global.slot_atual = slot_novo;   // <<< NOVO: o jogo já nasce ligado ao slot escolhido
     saindo  = true;
     destino = asset_get_index("rm_vila");
 };

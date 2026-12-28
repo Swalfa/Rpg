@@ -2,7 +2,7 @@
 //  scr_novo_jogo  —  classes, dificuldades e início de uma nova aventura
 // =====================================================================
 
-// Classe = kit inicial de equipamentos (muda visual e status)
+// Classe = kit inicial de equipamentos (muda só os status)
 function dados_classes() {
     global.classes = {
         guerreiro: {

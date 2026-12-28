@@ -89,6 +89,10 @@ function desenhar_personagem(_p, _x, _y, _dir, _anim, _esc) {
     }
 
     // ---------- EQUIPAMENTOS (ordem das camadas) ----------
+    // <<< NOVO: equipar só muda os status. Herói e companheiros aparecem sempre com a própria roupa.
+    // Só os NPCs comuns (guarda, ferreiro...) usam as peças, como figurino: veja obj_npc.
+    if (!(_p[$ "figurino"] ?? false)) { draw_set_color(c_white); return; }
+
     var _ordem = [SLOT.CORPO, SLOT.CABECA, SLOT.ESCUDO, SLOT.ARMA, SLOT.ACESSORIO];
     for (var i = 0; i < array_length(_ordem); i++) {
         var _slot = _ordem[i];

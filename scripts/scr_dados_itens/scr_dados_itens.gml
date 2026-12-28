@@ -1,6 +1,6 @@
 // =====================================================================
 //  scr_dados_itens  —  banco de itens
-//  tipo "equip": vai num SLOT e dá "bonus" de status. Muda o visual:
+//  tipo "equip": vai num SLOT e dá "bonus" de status. O sprite só aparece em NPCs comuns:
 //     - se existir o sprite com o nome em "sprite", ele é desenhado por cima do corpo
 //     - se não existir, o boneco provisório usa a "cor"
 //  tipo "consumivel": usado no combate (cura).

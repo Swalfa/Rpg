@@ -48,10 +48,11 @@ switch (tela) {
                     }
                 break;
                 case "Carregar jogo":                               // <<< NOVO: abre a lista de slots
-                    slots_ui = new SlotsUI("carregar");
+                    slots_ui = new SlotsUI("carregar", true);
                     tela = "slots";
                 break;
                 case "Novo jogo":
+                    slot_novo = -1;                                 // <<< NOVO
                     tela = "criar";
                     linha_criar = 0;
                     atualizar_preview();
@@ -80,6 +81,13 @@ switch (tela) {
                 saindo  = true;
                 destino = global.retorno.sala;
             } else slots_ui.avisar("Não foi possível carregar este save.");
+        } else if (_r == "novo") {                                  // <<< NOVO: slot vazio = jornada nova
+            slot_novo   = slots_ui.escolhido;
+            tela        = "criar";
+            linha_criar = 0;
+            espera      = 2;
+            montar_opcoes();
+            atualizar_preview();
         } else if (_r == "voltar") {
             tela = "principal";
             montar_opcoes();        // atualiza a lista (pode ter apagado saves)

@@ -6,7 +6,7 @@
 ## Sobre o projeto e o Pedro
 - **Quem é:** Pedro, estudante de Engenharia da Computação. Está aprendendo GameMaker com este jogo.
 - **Idioma:** responda **sempre em português (Brasil)**. Todo o código usa nomes em português (variáveis, funções, comentários).
-- **O jogo:** RPG medieval top-down. A exploração lembra Zelda/Pokémon antigos e a inspiração é Baldur's Gate 3, mas **sem rolagem de dados na tela**. Tem raças, combate por turnos, equipamentos que mudam visual e status, diálogos com retrato e opções, companheiros com aprovação, reputação, acampamento e ciclo de dia/noite.
+- **O jogo:** RPG medieval top-down. A exploração lembra Zelda/Pokémon antigos e a inspiração é Baldur's Gate 3, mas **sem rolagem de dados na tela**. Tem raças, combate por turnos, equipamentos que mudam só os status, diálogos com retrato e opções, companheiros com aprovação, reputação, acampamento e ciclo de dia/noite.
 - **Versão:** GameMaker LTS 2026 (2026.1), GML moderno (structs, métodos, `??`, `[$ ]`).
 
 ### Como o Pedro gosta de trabalhar
@@ -88,7 +88,14 @@
 - **Troca:** fogueira do acampamento, "Trocar quem vai comigo". `troca_montar()` cria as opções a partir de `global.lista_companheiros`. Recrutar com o grupo cheio manda para a reserva. A reserva ganha XP e descansa junto.
 - **Kimi:** humana, assassina, ex-lutadora de coliseu; engraçada, estrategista, odeia ficar sozinha. Adaga `presa_violeta` (envenena). Só pelo debug (**Ctrl+K**) até a **segunda vila**, onde ela mora, existir. Ainda sem retrato.
 - **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Bram, Mira e Kimi; o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
+- **Equipar não muda a aparência** (pedido do Pedro): `desenhar_personagem` só desenha as peças de quem tem `figurino = true`, que são os NPCs comuns (guarda, Borin, bandido).
 - **Camada da frente:** `spr_frente_<corpo>` (opcional) é desenhada por cima da armadura; hoje só a barba (`anao`, `bram`).
+
+### Tela de saves (detalhes)
+- **Estilo Hollow Knight** (pedido do Pedro): 4 faixas com o cenário do lugar salvo, "Apagar" ao lado e confirmação dentro da faixa. Mostra **% da história**; **sem** dinheiro e **sem** vida.
+- `historia_progresso()` (`scr_capitulos`) = capítulos concluídos / total.
+- **Sala nova:** acrescentar em `global.nomes_salas` e, se quiser um cenário próprio, em `cenario()` (`scr_slots_ui`). Sem isso, aparece um bosque.
+- No menu principal, um slot vazio começa uma jornada nova já ligada a ele (`slot_novo`).
 
 ### Luz e sombras (detalhes)
 - **Luz:** `ciclo_luz()` dá a cor do ambiente (tabela por hora) e `escuro` (0 a 1). `ciclo_desenhar()` multiplica o mapa por um "mapa de luz" (`global.sup_luz`). O acampamento usa o mesmo sistema, sempre de noite.
