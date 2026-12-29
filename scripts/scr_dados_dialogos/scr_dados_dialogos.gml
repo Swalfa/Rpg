@@ -139,7 +139,9 @@ function dados_dialogos() {
                     { texto: "Quero melhorar uma arma.", ir: "fim",
                       acao: function() { instance_create_depth(0, 0, -1000, obj_melhoria); } },
                     { texto: "Trouxemos o minério!", ir: "entrega",
-                      se: function() { return flag("minerio_encontrado") && !flag("missao_mina_concluida"); } },
+                      se: function() { return flag("minerio_encontrado") && !flag("missao_mina_concluida") && dagna_presente(); } },
+                    { texto: "Trouxemos o minério!", ir: "entrega_antes",   // <<< NOVO: chegou antes dela
+                      se: function() { return flag("minerio_encontrado") && !flag("missao_mina_concluida") && !dagna_presente(); } },
                     { texto: "Dá para melhorar ainda mais?", ir: "falta", se: function() { return !flag("missao_mina"); } },
                     { texto: "Como funciona?", ir: "como" },
                     { texto: "Quem é você?", ir: "quem" },
@@ -155,8 +157,12 @@ function dados_dialogos() {
                 fala: "Amor, olha o tamanho desse veio! E o golem? Virou cascalho.",
                 ir: "entrega2"
             },
+            entrega_antes: {
+                fala: "E a Dagna? Vindo a pé, sozinha? Hah! Aposto que parou para olhar pedra no caminho.",
+                ir: "entrega2"
+            },
             entrega2: {
-                fala: "Hah! Pelas barbas de Brok, é minério azul mesmo. Obrigado por trazer minha esposa inteira. O minério é de vocês, e agora eu mexo em armaduras também.",
+                fala: "Hah! Pelas barbas de Brok, é minério azul mesmo. Obrigado por cuidar da minha esposa. O minério é de vocês, e agora eu mexo em armaduras também.",
                 acao: function() { missao_mina_concluir(); },
                 ir: "inicio"
             },
@@ -182,6 +188,7 @@ function dados_dialogos() {
             inicio: {
                 fala: function() {
                     if (flag("missao_mina_concluida")) return "Meus braços ainda doem, mas valeu cada pancada! O veio cresce de novo de um dia para o outro, sabia?";
+                    if (flag("minerio_encontrado")) return "Cheguei! Já contei tudo para o Bram. Entreguem o minério azul para ele!";   // <<< NOVO
                     return "Oi! Sou a Dagna. O Bram martela, e eu acho o que martelar.";
                 },
                 opcoes: [
@@ -229,6 +236,28 @@ function dados_dialogos() {
         },
         mina_entrada: {
             inicio: { quem: "dagna", fala: "Chegamos. Fiquem perto da luz. O portão do fundo está trancado, mas a chave deve estar num baú, no canto noroeste.", ir: "fim" }
+        },
+        dagna_despedida: {   // <<< NOVO: ao sair da mina com o minério (obj_gatilho em rm_vila2)
+            inicio: {
+                quem: "dagna",
+                fala: "Ahh, ar puro! Conseguimos! Fazia anos que eu não via um veio tão bonito.",
+                opcoes: [
+                    { texto: "Não teríamos conseguido sem você.", ir: "elogio" },
+                    { texto: "E agora, Dagna?", ir: "volto" }
+                ]
+            },
+            elogio: { quem: "dagna", fala: "Hah! Nem eu sem vocês. Aquele golem ia me fazer de tapete.", ir: "volto" },
+            volto: {
+                quem: "dagna",
+                fala: "Bom, eu me despeço aqui. Vou voltar para a ferraria, contar tudo para o Bram e acender a fornalha.",
+                ir: "tchau"
+            },
+            tchau: {
+                quem: "dagna",
+                fala: "O minério fica com vocês: levem para ele quando puderem. Não se preocupem comigo, eu conheço o caminho. Até logo!",
+                acao: function() { dagna_despedir(); },
+                ir: "fim"
+            }
         },
         mina_golem: {
             inicio: { quem: "dagna", fala: "Ali! A coisa de pedra. Espada não faz nem cócegas nela. Tem que ser na pancada, ou no gelo!", ir: "fim" }

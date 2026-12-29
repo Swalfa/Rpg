@@ -14,7 +14,7 @@
 global.sup_sombra = -1;
 
 // Quem faz sombra. Os filhos entram junto (árvore, casa e poste são filhos de obj_parede).
-global.sombra_objetos = [obj_parede, obj_npc, obj_inimigo_mapa, obj_player];
+global.sombra_objetos = [obj_parede, obj_npc, obj_inimigo_mapa, obj_player, obj_seguidor];
 
 // Para onde vai a sombra do sol ou da lua agora.
 // sx, sy = quanto a sombra anda no chão para cada pixel de altura do objeto.
@@ -65,9 +65,17 @@ function sombras_desenhar() {
         if (object_index == obj_fogueira || object_index == obj_bloqueio || object_index == obj_casa) continue;
         if (x < _vx - 112 || x > _vx + CAM_W + 80 || y < _vy - 80 || y > _vy + CAM_H + 64) continue;   // fora da tela
 
+        // <<< NOVO: móvel encostado na parede: só uma faixa escura nos pés
+        if (object_is_ancestor(object_index, obj_movel) && !sala_ao_ar_livre()) {
+            draw_set_alpha(0.3);
+            draw_rectangle(x + 1 - _vx, y + TILE - 2 - _vy, x + larg * TILE - 2 - _vx, y + TILE + 1 - _vy, false);
+            continue;
+        }
+
         // tamanho no chão: a maioria ocupa 1 tile
         var _alt = TILE, _larg = TILE, _enc = 1;
         if (object_index == obj_telhado)   { _alt = 64; _larg = 80; _enc = 0.6; }   // casa: sombra mais curta
+        else if (object_is_ancestor(object_index, obj_movel)) _larg = larg * TILE;   // <<< NOVO: banco, carroça...
         else if (object_index == obj_tenda) { _alt = 32; _larg = 48; _enc = 0.7; }
         var _base = y + _alt - 1;
 

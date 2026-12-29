@@ -44,8 +44,8 @@
   },
   "origin":4,
   "parent":{
-    "name":"RPG_Medieval",
-    "path":"RPG_Medieval.yyp",
+    "name":"Imagens",
+    "path":"folders/Tilesets/Imagens.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

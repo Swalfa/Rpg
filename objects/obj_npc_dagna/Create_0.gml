@@ -8,3 +8,4 @@ direcao       = DIR.BAIXO;
 sumir_se_flag = "dagna_no_grupo";
 retrato = "spr_retrato_dagna";
 event_inherited();
+if (global.viagem != undefined) instance_destroy();   // <<< NOVO: ainda está voltando da mina a pé

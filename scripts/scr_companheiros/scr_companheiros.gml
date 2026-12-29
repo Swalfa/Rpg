@@ -34,6 +34,7 @@ function dados_companheiros() {
         },
         dagna: {   // <<< NOVO: convidada. Só vem na missão da mina, por isso não está na lista_companheiros.
             nome: "Dagna", raca: "anao",
+            segue: true,          // <<< NOVO: anda atrás do herói (scr_seguidores)
             equip: ["cota_malha", "picareta"],
             dialogo_camp: "camp_dagna",
             habilidades: [["quebra_escudo", 1]],

@@ -185,6 +185,7 @@ function carregar_jogo(_slot) {
 
     global.dificuldade    = _d.dificuldade;
     global.flags          = _d.flags;
+    global.viagem         = undefined;   // <<< NOVO: quem estava viajando já chegou
     global.ouro           = _d.ouro;
     global.inventario     = _d.inventario;
     global.capitulo       = _d.capitulo;

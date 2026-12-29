@@ -9,6 +9,7 @@ switch (estado) {
         if (quadro >= dados.quadros - 1) {
             quadro = dados.quadros - 1;
             estado = "entrando";
+            if (instance_exists(obj_player)) seguidores_andar(obj_player.x, obj_player.y, TILE / VEL_MOVE);   // <<< NOVO: vêm atrás
         }
     break;
 

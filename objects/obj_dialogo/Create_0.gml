@@ -19,6 +19,10 @@ resolver_orador = function(_quem) {
     }
     var _c = companheiro_buscar(_quem);
     if (_c != undefined) return { nome: _c.nome, pers: _c, retrato: "spr_retrato_" + _c.comp };
+    // <<< NOVO: não está no grupo, mas está na sala como NPC (ex.: a Dagna na forja)
+    var _n = noone;
+    with (obj_npc) if (pers.comp == _quem) _n = id;
+    if (_n != noone) return { nome: _n.nome, pers: _n.pers, retrato: _n.retrato };
     return orador_padrao;
 };
 
@@ -44,6 +48,7 @@ combate_pendente = undefined;
 encerrar = function() {
     instance_destroy();
     // NPC que deve sumir depois da conversa (ex.: bandido subornado)
+    seguidores_atualizar();   // <<< NOVO: alguém entrou no grupo nesta conversa? Já sai andando atrás do herói
     if (falante != noone && instance_exists(falante) && variable_instance_exists(falante, "sumir_se_flag") && flag_alguma(falante.sumir_se_flag)) {
         instance_destroy(falante);
     }

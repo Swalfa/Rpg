@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_viagem",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_viagem",
+  "parent":{
+    "name":"Jogo",
+    "path":"folders/Scripts/Jogo.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

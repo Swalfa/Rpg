@@ -197,12 +197,13 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
 
         if (_inf.sala == "rm_casa_vila") {
             for (var _x = 0; _x < larg; _x += 16) {
-                for (var _y = _chao - 16; _y > -16; _y -= 16) desenhar_canto(spr_parede_interior, 0, _x, _y);
-                desenhar_canto(spr_piso_madeira, (_x div 16) mod 2, _x, _chao);
+                draw_sprite_part(spr_tiles_interior, 0, 80, 0, 16, 16, _x, _chao - 16);   // <<< NOVO: parede de baixo e de cima
+                for (var _y = _chao - 32; _y > -16; _y -= 16) draw_sprite_part(spr_tiles_interior, 0, 96, 0, 16, 16, _x, _y);
+                draw_sprite_part(spr_tiles_interior, 0, 16 + ((_x div 16) mod 2) * 16, 0, 16, 16, _x, _chao);
             }
-            desenhar_canto(spr_barril, 0, 330, _chao - 12);
-            desenhar_canto(spr_caixote, 0, 312, _chao - 12);
-            desenhar_canto(spr_barril, 0, 150, _chao - 12);
+            desenhar_canto(spr_movel_lareira, (tempo div 8) mod 3, 306, _chao - 42);   // <<< NOVO
+            desenhar_canto(spr_movel_vaso, 0, 344, _chao - 24);
+            desenhar_canto(spr_movel_estante, 0, 142, _chao - 38);
             return;
         }
 
@@ -218,11 +219,12 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
         }
         if (_inf.sala == "rm_forja") {   // <<< NOVO
             for (var _x = 0; _x < larg; _x += 16) {
-                for (var _y = _chao - 16; _y > -16; _y -= 16) desenhar_canto(spr_parede_interior, 0, _x, _y);
-                desenhar_canto(spr_piso_pedra, (_x div 16) mod 2, _x, _chao);
+                draw_sprite_part(spr_tiles_interior, 0, 48, 80, 16, 16, _x, _chao - 16);   // <<< NOVO: parede de baixo e de cima
+                for (var _y = _chao - 32; _y > -16; _y -= 16) draw_sprite_part(spr_tiles_interior, 0, 32, 80, 16, 16, _x, _y);
+                draw_sprite_part(spr_tiles_interior, 0, 48 + ((_x div 16) mod 2) * 16, 0, 16, 16, _x, _chao);
             }
-            desenhar_canto(spr_suporte_armas, 0, 150, _chao - 12);
-            desenhar_canto(spr_fornalha, (tempo div 8) mod 3, 306, _chao - 28);
+            desenhar_canto(spr_suporte_armas, 0, 150, _chao - 26);
+            desenhar_canto(spr_fornalha, (tempo div 8) mod 3, 292, _chao - 52);
             desenhar_canto(spr_bigorna, 0, 344, _chao - 12);
             return;
         }
@@ -242,23 +244,23 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
         for (var _x = 0; _x < larg; _x += 16) desenhar_canto(spr_grama, 0, _x, _chao - 2);
 
         if (_inf.sala == "rm_acampamento") {
-            for (var i = 0; i < 14; i++) desenhar_canto(spr_arvore, i mod 2, 8 + i * 31, _chao - 21);
+            for (var i = 0; i < 14; i++) desenhar_canto(spr_arvore, i mod 2, 8 + i * 31 - 8, _chao - 35);
             desenhar_canto(spr_tenda, 0, 128, _chao - 28);
             desenhar_canto(spr_tenda, 0, 318, _chao - 28);
         } else if (_inf.sala == "rm_vila2") {   // <<< NOVO
             desenhar_canto(spr_casa_verde, _noite, 126, _chao - 60);
-            desenhar_canto(spr_poco, 0, 214, _chao - 22);
-            desenhar_canto(spr_barraca_feira, 0, 282, _chao - 30);
-            desenhar_canto(spr_casa_verde, _noite, 322, _chao - 60);
-            desenhar_canto(spr_arvore, 0, 404, _chao - 21);
+            desenhar_canto(spr_poco, 0, 206, _chao - 36);
+            desenhar_canto(spr_barraca, 0, 282, _chao - 32);
+            desenhar_canto(spr_casa_azul, _noite, 322, _chao - 60);
+            desenhar_canto(spr_arvore, 0, 404 - 8, _chao - 35);
         } else if (_inf.sala == "rm_vila") {
-            desenhar_canto(spr_arvore, 0, 118, _chao - 21);
+            desenhar_canto(spr_arvore, 0, 118 - 8, _chao - 35);
             desenhar_canto(spr_forja, _noite, 134, _chao - 60);
             desenhar_canto(spr_casa,  _noite, 300, _chao - 60);
-            desenhar_canto(spr_arvore, 1, 382, _chao - 21);
-            desenhar_canto(spr_arvore, 0, 400, _chao - 21);
+            desenhar_canto(spr_arvore, 1, 382 - 8, _chao - 35);
+            desenhar_canto(spr_arvore, 0, 400 - 8, _chao - 35);
         } else {
-            for (var i = 0; i < 8; i++) desenhar_canto(spr_arvore, i mod 2, 20 + i * 55, _chao - 21);
+            for (var i = 0; i < 8; i++) desenhar_canto(spr_arvore, i mod 2, 20 + i * 55 - 8, _chao - 35);
         }
 
         // luz da hora: multiplica o desenho, igual ao mapa

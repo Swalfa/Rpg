@@ -79,6 +79,22 @@ function posicao_bloqueada(_x, _y) {
     return false;
 }
 
+// O mapa mudou e o herói do save ficou em cima de algo? Vai para o tile livre mais perto.   // <<< NOVO
+function jogador_desprender() {
+    if (!instance_exists(obj_player) || instance_exists(obj_camp)) return;
+    var _p = obj_player;
+    if (!posicao_bloqueada(_p.x, _p.y)) return;
+    for (var _r = 1; _r <= 6; _r++) {                       // anéis cada vez maiores em volta dele
+        for (var _dx = -_r; _dx <= _r; _dx++) for (var _dy = -_r; _dy <= _r; _dy++) {
+            var _x = _p.x + _dx * TILE, _y = _p.y + _dy * TILE;
+            if (max(abs(_dx), abs(_dy)) != _r || posicao_bloqueada(_x, _y) || instancia_no_tile(obj_porta, _x, _y) != noone) continue;
+            _p.x = _x;       _p.y = _y;
+            _p.alvo_x = _x;  _p.alvo_y = _y;
+            return;
+        }
+    }
+}
+
 // ---------- Inventário (array de ids de itens, repetidos = quantidade) ----------
 function inv_adicionar(_id, _qtd = 1) {
     repeat (_qtd) array_push(global.inventario, _id);

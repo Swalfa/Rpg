@@ -29,5 +29,7 @@ function debug_teleportar(_tx, _ty) {
         alvo_x = _x;  alvo_y = _y;    // sem isto ele voltaria andando para o alvo antigo
         movendo = false;
     }
+    with (obj_seguidor) if (!viajando) instance_destroy();   // <<< NOVO: a fila recomeça ao lado dele
+    seguidores_atualizar();
     return true;
 }

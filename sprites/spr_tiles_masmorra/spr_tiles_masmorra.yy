@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Construções",
-    "path":"folders/Sprites/Construções.yy",
+    "name":"Imagens",
+    "path":"folders/Tilesets/Imagens.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

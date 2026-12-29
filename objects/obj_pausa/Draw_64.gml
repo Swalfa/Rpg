@@ -237,6 +237,16 @@ switch (aba) {
                 if (tilemap_get(_tm, _tx, _ty) > 0) draw_rectangle(_ox + _tx * _t, _oy + _ty * _t, _ox + (_tx + 1) * _t, _oy + (_ty + 1) * _t, false);
             }
         }
+        // <<< NOVO: ruas, praças e lagos vêm das camadas de tiles (ts_vila)
+        var _camadas = [["Estrada", make_color_rgb(178, 140, 92)], ["Calcada", make_color_rgb(150, 146, 152)], ["Colisao", make_color_rgb(70, 146, 190)]];
+        for (var c = 0; c < 3; c++) {
+            draw_set_color(_camadas[c][1]);
+            for (var _tx = 0; _tx < room_width; _tx += TILE) for (var _ty = 0; _ty < room_height; _ty += TILE) {
+                var _tl = tile_em(_camadas[c][0], _tx + TILE / 2, _ty + TILE / 2);
+                if (_tl <= 0 || (c == 2 && (!sala_ao_ar_livre() || _tl < 80 || _tl > 95))) continue;   // na Colisao, só os tiles de água
+                draw_rectangle(_ox + _tx * _esc, _oy + _ty * _esc, _ox + _tx * _esc + _t, _oy + _ty * _esc + _t, false);
+            }
+        }
         with (obj_caminho) { draw_set_color(make_color_rgb(178, 140, 92)); draw_rectangle(_ox + x * _esc, _oy + y * _esc, _ox + x * _esc + _t, _oy + y * _esc + _t, false); }
         with (obj_mato)    { draw_set_color(make_color_rgb(150, 165, 105)); draw_rectangle(_ox + x * _esc, _oy + y * _esc, _ox + x * _esc + _t, _oy + y * _esc + _t, false); }
         with (obj_parede) {

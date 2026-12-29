@@ -50,6 +50,7 @@ function dificuldade() {
 function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) {
     global.dificuldade    = _dificuldade;
     global.flags          = {};
+    global.viagem         = undefined;   // <<< NOVO
     global.ouro           = 15;
     global.inventario     = [];
     global.retorno        = undefined;

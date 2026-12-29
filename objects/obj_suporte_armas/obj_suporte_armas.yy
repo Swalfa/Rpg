@@ -1,9 +1,7 @@
 {
   "$GMObject":"",
   "%Name":"obj_suporte_armas",
-  "eventList":[
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":8,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-  ],
+  "eventList":[],
   "managed":true,
   "name":"obj_suporte_armas",
   "overriddenProperties":[],
@@ -12,8 +10,8 @@
     "path":"folders/Objetos/Estruturas/Construções.yy",
   },
   "parentObjectId":{
-    "name":"obj_parede",
-    "path":"objects/obj_parede/obj_parede.yy",
+    "name":"obj_movel",
+    "path":"objects/obj_movel/obj_movel.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,
@@ -32,7 +30,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":null,
+  "spriteId":{
+    "name":"spr_suporte_armas",
+    "path":"sprites/spr_suporte_armas/spr_suporte_armas.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }

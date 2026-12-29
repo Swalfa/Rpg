@@ -1,1 +1,1 @@
-casa_tipo = "verde";
+casa_tipo = "azul";

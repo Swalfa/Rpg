@@ -13,6 +13,10 @@ global.salas_externas = ["rm_vila", "rm_vila2"];   // <<< NOVO
 global.salas_escuras = ["rm_masmorra", "rm_masmorra2"];
 function sala_escura(_sala = room) { return array_get_index(global.salas_escuras, room_get_name(_sala)) != -1; }
 
+// Dentro de casa: luz quente, que acompanha a hora de leve. Fogo, velas e janelas iluminam.   // <<< NOVO
+global.salas_casa = ["rm_casa_vila", "rm_forja"];
+function sala_casa() { return array_get_index(global.salas_casa, room_get_name(room)) != -1; }
+
 function sala_ao_ar_livre() {
     return array_get_index(global.salas_externas, room_get_name(room)) != -1;
 }
@@ -56,6 +60,11 @@ function ciclo_interpolar(_k) {
 function ciclo_luz() {
     if (instance_exists(obj_camp)) return { cor: make_color_rgb(92, 98, 150), escuro: 1 };   // acampamento: sempre noite
     if (sala_escura())             return { cor: make_color_rgb(88, 84, 128), escuro: 1 };   // <<< NOVO: masmorra
+    if (sala_casa()) {   // <<< NOVO
+        var _fora = ciclo_luz_hora();
+        var _cor  = merge_color(_fora.cor, make_color_rgb(255, 220, 186), 0.5);
+        return { cor: merge_color(_cor, c_black, lerp(0.10, 0.16, _fora.escuro)), escuro: lerp(0.5, 1, _fora.escuro) };
+    }
     if (!sala_ao_ar_livre())       return { cor: c_white, escuro: 0 };
     return ciclo_luz_hora();
 }
@@ -88,7 +97,7 @@ function luzes_lista() {
     var _escuro = ciclo_luz().escuro;
     if (_escuro <= 0.01) return _r;
 
-    with (obj_poste) array_push(_r, { x: x + 11, y: y - 6, chao_x: x + 8, chao_y: y + 15,
+    with (obj_poste) array_push(_r, { x: x + 8, y: y - 14, chao_x: x + 8, chao_y: y + 15,
         raio: 58, cor: make_color_rgb(255, 205, 130), forca: _escuro, halo: 0.35, sombra: true });
 
     with (obj_fogueira) array_push(_r, { x: x + 8, y: y + 6, chao_x: x + 8, chao_y: y + 12,
@@ -111,6 +120,20 @@ function luzes_lista() {
     // <<< NOVO: tochas e o brilho azul do minério
     with (obj_tocha) array_push(_r, { x: x + 8, y: y + 6, chao_x: x + 8, chao_y: y + 18,
         raio: 66 + sin(current_time / 130 + fase) * 2, cor: make_color_rgb(255, 170, 90), forca: _escuro, halo: 0.3, sombra: true });
+    // <<< NOVO: dentro de casa
+    var _treme = sin(current_time / 130) * 2 + sin(current_time / 57);
+    with (obj_lareira)  array_push(_r, { x: x + 16, y: y + 8, chao_x: x + 16, chao_y: y + 14,
+        raio: 84 + _treme, cor: make_color_rgb(255, 170, 90), forca: _escuro, halo: 0.3, sombra: true });
+    with (obj_fornalha) array_push(_r, { x: x + 24, y: y + 4, chao_x: x + 24, chao_y: y + 14,
+        raio: 104 + _treme, cor: make_color_rgb(255, 150, 70), forca: _escuro, halo: 0.35, sombra: true });
+    with (obj_mesa)   array_push(_r, { x: x + 16, y: y - 8, chao_x: x + 16, chao_y: y + 12,
+        raio: 46 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro * 0.8, halo: 0.3, sombra: false });
+    with (obj_comoda) array_push(_r, { x: x + 11, y: y - 9, chao_x: x + 11, chao_y: y + 14,
+        raio: 38 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro * 0.8, halo: 0.25, sombra: false });
+    var _dia = 1 - ciclo_luz_hora().escuro;
+    if (_dia > 0.02) with (obj_janela) array_push(_r, { x: x + 14, y: y + 22, chao_x: x + 14, chao_y: y + 30,
+        raio: 62, cor: make_color_rgb(230, 226, 200), forca: _dia * 0.7, halo: 0, sombra: false });
+
     // <<< NOVO: lampiões da entrada da mina e cristal do portão da masmorra
     with (obj_porta) {
         if (tipo == "mina") {

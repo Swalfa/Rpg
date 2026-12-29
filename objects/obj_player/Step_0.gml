@@ -39,6 +39,7 @@ if (!movendo) {
             // Assim a velocidade na tela fica igual à de andar reto.
             vel_passo = VEL_MOVE;
             if (_h != 0 && _v != 0) vel_passo = TILE / round(TILE * sqrt(2) / VEL_MOVE);
+            seguidores_andar(x, y, TILE / vel_passo);   // <<< NOVO: quem segue o herói vem para o tile que ele deixou
             // partículas dos passos: uma vez por tile, só quando ele anda   // <<< NOVO
             part_particles_create(global.particulas, x + 8, y + 15, global.pt_poeira, 3);
         }

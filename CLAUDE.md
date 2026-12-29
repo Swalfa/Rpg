@@ -95,6 +95,7 @@
 ### Companheiros e troca de grupo
 - `global.grupo` = quem viaja (herói primeiro, máximo `GRUPO_MAX` = 4); `global.reserva` = recrutados que esperam no acampamento (vai no save). `companheiro_buscar(id)` olha os dois; `companheiro_no_grupo(id)`, só quem viaja.
 - **Troca:** fogueira do acampamento, "Trocar quem vai comigo". `troca_montar()` cria as opções a partir de `global.lista_companheiros`. Recrutar com o grupo cheio manda para a reserva. A reserva ganha XP e descansa junto.
+- **Seguir o herói (estilo Omori):** quem está no grupo e tem `segue: true` em `global.companheiros` anda em fila atrás dele (`scr_seguidores`, `obj_seguidor`). Hoje só a Dagna. O herói chama `seguidores_andar()` a cada passo; `seguidores_atualizar()` refaz a fila (início da sala, fim de conversa). Não bloqueiam a passagem.
 - **Bram não é mais companheiro** (pedido do Pedro): virou o ferreiro da `rm_forja`. O mago agora começa com a Mira. `companheiros_conferir()` tira do grupo, ao carregar um save, quem não está em `global.companheiros` e devolve o equipamento à mochila.
 - **Kimi:** humana, assassina, ex-lutadora de coliseu; engraçada, estrategista, odeia ficar sozinha. Adaga `presa_violeta` (envenena). Só pelo debug (**Ctrl+K**) até a **segunda vila**, onde ela mora, existir. Ainda sem retrato.
 - **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Mira, Kimi, Dagna e Bram (que é só NPC); o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
@@ -130,6 +131,20 @@
 - **Onde estão:** baús em `rm_casa_vila` (10,3), `rm_vila` (5,1) e (37,13), `rm_vila2` (16,1) e (33,17, trancado).
 - **Sprites:** `spr_bau` (3 frames) e `spr_itens_chao` (ouro, poção, erva, embrulho). Sons opcionais: `snd_bau`, `snd_item`.
 
+### Vilas (detalhes)
+- **Chão** (`ts_vila`), uma camada por cima da outra: `Map` (grama e manchas de tom), `Estrada` (terra e horta), `Calcada` (pedra) e `Detalhes` (flores, cogumelos...). Lagos e muros ficam na `Colisao`, porque bloqueiam.
+- **Bordas:** cada terreno tem 15 tiles de borda, um para cada combinação de cantos. A ordem está em `spr_tiles_vila`.
+- **Casas:** `casa_tipo` = `verde`, `azul`, `palha` ou `forja` no Creation Code do telhado do canto; sem nada, vermelha. A janela e a porta ficam sempre no mesmo lugar do sprite 80x64 (a luz depende disso).
+- **Coisas da rua** (filhas de `obj_movel`): `obj_banco_praca`, `obj_canteiro`, `obj_arbusto`, `obj_arbusto_flor`, `obj_rocha`, `obj_feno`, `obj_lenha`, `obj_carroca`, `obj_espantalho`.
+- **Árvores** 32x40: o tipo depende da posição; ficam transparentes com o herói atrás. `obj_cerca` se vira sozinha conforme as vizinhas.
+- `jogador_desprender()` tira o herói de um save antigo de cima de algo que passou a bloquear.
+
+### Interiores (detalhes)
+- **Parede de frente:** 2 tiles (cima e baixo). Dos lados e embaixo aparece só o topo dela; em volta fica o jardim escurecido, em vez de preto (pedido do Pedro).
+- **Móvel novo:** objeto filho de `obj_movel` + sprite, sem código. Coloque no tile de baixo, à esquerda; ele bloqueia sozinho a largura do sprite (`fundo = 2` para ocupar 2 tiles para cima, como a cama).
+- **Enfeite novo** (não bloqueia): filho de `obj_enfeite`, no tile da parede de baixo. Tapete: igual ao `obj_tapete_grande`.
+- **Sala nova dentro de casa:** acrescentar em `global.salas_casa` (`scr_ciclo_dia`) para ter a luz quente. Lareira, fornalha, velas (mesa, cômoda) e `obj_janela` já iluminam.
+
 ### Forja (detalhes)
 - **Entrada:** porta da forja na `rm_vila` (5,5) -> `rm_forja`. O **Bram** é o ferreiro e abre a tela pela conversa. O Borin fica do lado de fora, em (4,6).
 - **Versões:** `melhorias_criar()` (fim do `dados_itens`) cria `<item>_mais1` a `_mais3` em `global.itens` para armas, elmos, armaduras e escudos. Melhorar troca um id pelo outro, então nada muda no save. Item novo ganha as versões sozinho.
@@ -139,7 +154,9 @@
 - Som opcional: `snd_martelo`.
 
 ### Missão da mina e masmorra (detalhes)
-- **Dagna:** esposa do Bram, convidada: está em `global.companheiros`, mas **não** em `lista_companheiros` (não aparece na troca do acampamento). Entra com `missao_mina_comecar()` e sai com `missao_mina_concluir()`. Com o grupo cheio, o último espera no acampamento e volta depois.
+- **Dagna:** esposa do Bram, convidada: está em `global.companheiros`, mas **não** em `lista_companheiros` (não aparece na troca do acampamento). Entra com `missao_mina_comecar()` e sai com `dagna_despedir()`. Com o grupo cheio, o último espera no acampamento e volta depois.
+- **Despedida:** ao sair da mina com o minério, o gatilho em `rm_vila2` (22,2) abre `dagna_despedida`; `dagna_despedir()` tira ela do grupo e ela vai a pé até a forja. O minério é entregue ao Bram com ou sem ela por perto.
+- **Viagem a pé** (`scr_viagem`): serve para qualquer personagem. Uma "perna" por sala; aparece andando na sala do herói e só conta os passos nas outras. Não vai no save.
 - **Caminho:** `rm_vila2` (22,1) -> `rm_masmorra` -> portão (19,9, `chave_masmorra` no baú noroeste) -> `rm_masmorra2` (golem na passagem 10,9; veio grande em 10,3).
 - **`obj_veio`:** dá `quantidade` de `minerio` e enche de novo no dia seguinte (a flag guarda o dia).
 - **`obj_gatilho`:** conversa automática, uma vez só (`dialogo_id`, `com_quem`, `raio`).
@@ -154,7 +171,8 @@
   - `anim += 0.25` por frame andando (2 desenhos por tile).
 - **Padrão da Kimi (pedido do Pedro):** todos os corpos e inimigos 16x16 seguem o estilo dela: contorno escuro contínuo, cabeça arredondada, cabelo com brilho, roupa com gola e cinto. Ao andar, os quadros 1 e 3 sobem 1 px **sem cortar o topo da cabeça**.
 - **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior` (todos importados).
-- **Tileset de interiores:** `ts_interior`. O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1-2 piso de madeira, 3-4 piso de pedra, 5-6 parede.
+- **Pasta `Tilesets`** (Asset Browser): os tilesets (`Acampamento`, `ts_interior`, `ts_masmorra`, `ts_vila`); as imagens deles ficam em `Tilesets/Imagens`. Tileset novo vai para lá.
+- **Tileset de interiores:** `ts_interior` (8 por linha). O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1, 2, 7 piso de madeira; 3, 4, 8 piso de pedra; 9-12 piso com a sombra da parede; 13-16 jardim; 17-18 moita; 19-20 caminho; depois as paredes da casa e as da forja (cima, baixo, cantos, topo e vão da porta).
 
 ## Mudanças que o Pedro fez por conta própria
 - Movimento com **diagonal**, na mesma velocidade de andar reto (`vel_passo` no `obj_player`) (foi sugerido `#macro PERMITIR_DIAGONAL` e um código que não corta quina; **não foram aplicados**).
