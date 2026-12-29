@@ -29,7 +29,7 @@ preparar = function() {
 };
 
 esta_trancada = function() {
-    if (flag_req != "" && !flag(flag_req)) return true;
+    if (flag_req != "" && !flag_alguma(flag_req)) return true;   // <<< NOVO: aceita várias flags, "a|b|c" (basta uma)
     if (chave != "" && !destrancada && inv_contar(chave) <= 0) return true;
     return false;
 };
@@ -39,7 +39,7 @@ aviso_trancada = function() {
     aviso_cd = 45;
     var _m = msg_trancada;
     if (_m == "") {
-        if (flag_req != "" && !flag(flag_req)) _m = "Está trancada.";
+        if (flag_req != "" && !flag_alguma(flag_req)) _m = "Está trancada.";
         else _m = "Trancada. Precisa de: " + (variable_struct_exists(global.itens, chave) ? global.itens[$ chave].nome : chave);
     }
     aviso_mostrar(_m, make_color_rgb(255, 190, 120));

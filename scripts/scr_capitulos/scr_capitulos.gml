@@ -21,7 +21,7 @@ function dados_capitulos() {
         {
             titulo:   "Além de Pedra-Funda",
             desc:     "O caminho para o leste está livre. A verdadeira jornada começa agora.",
-            objetivo: "Continua no próximo capítulo...",
+            objetivo: "Siga pela saída leste e conheça a vila de Campo-Claro.",
             concluido: function() { return false; }
         }
     ];
@@ -29,6 +29,7 @@ function dados_capitulos() {
     // Nome bonito de cada mapa (aparece na aba Mapa)
     global.nomes_salas = {
         rm_vila: "Vila de Pedra-Funda",
+        rm_vila2: "Vila de Campo-Claro",   // <<< NOVO: nome provisório
         rm_acampamento: "Acampamento",
         rm_casa_vila: "Casa da Vila"   // <<< NOVO
     };

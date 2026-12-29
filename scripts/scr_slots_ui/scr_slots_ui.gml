@@ -224,6 +224,12 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
             for (var i = 0; i < 14; i++) desenhar_canto(spr_arvore, i mod 2, 8 + i * 31, _chao - 21);
             desenhar_canto(spr_tenda, 0, 128, _chao - 28);
             desenhar_canto(spr_tenda, 0, 318, _chao - 28);
+        } else if (_inf.sala == "rm_vila2") {   // <<< NOVO
+            desenhar_canto(spr_casa_verde, _noite, 126, _chao - 60);
+            desenhar_canto(spr_poco, 0, 214, _chao - 22);
+            desenhar_canto(spr_barraca_feira, 0, 282, _chao - 30);
+            desenhar_canto(spr_casa_verde, _noite, 322, _chao - 60);
+            desenhar_canto(spr_arvore, 0, 404, _chao - 21);
         } else if (_inf.sala == "rm_vila") {
             desenhar_canto(spr_arvore, 0, 118, _chao - 21);
             desenhar_canto(spr_forja, _noite, 134, _chao - 60);

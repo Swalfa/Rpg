@@ -38,7 +38,11 @@
 - **Mouse na interface:** `hover_em`, `clique_em`, `mouse_sobre`, `mouse_gui_x()`. Interface desenhada com `desenhar_caixa(x1, y1, x2, y2)`.
 - **Origem dos sprites: sempre Middle Centre** (pedido do Pedro). O `x, y` dos objetos continua sendo o **canto superior esquerdo do tile** (colisão, portas e saves dependem disso). Para desenhar, use `desenhar_canto(spr, frame, x, y, escala)` (`scr_desenho`), que compensa a origem; `draw_sprite` direto sai deslocado meio sprite.
 - **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
-- **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila).
+- **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila), `rm_vila2` (segunda vila, "Campo-Claro", **nome provisório**).
+  - **Caminho:** saída leste da `rm_vila` (tile 39,10) <-> entrada oeste da `rm_vila2` (tile 0,10), com `obj_porta` invisível. A passagem só abre depois de resolver o bandido (`flag_req` aceita várias flags, `"a|b|c"`, basta uma), porque dá para contornar o muro pelo mato. O leste da `rm_vila2` está fechado (deslizamento), reservado para o futuro.
+  - **Moradores da `rm_vila2`:** Rurik (vigia), Nilo (feirante, futura loja), Sálvia (herborista), Brasa (dá a pista da Kimi).
+  - **Casa de outra cor:** `casa_tipo = "verde"` no Creation Code do telhado do canto usa `spr_casa_verde`; outra cor = `spr_casa_<cor>`.
+  - **Placas:** `obj_placa_trilha` com `dialogo_id` no Creation Code.
   - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
   - `rm_acampamento_Edit`: versão antiga do acampamento, guardada para mudanças visuais. O jogo usa a `rm_acampamento`.
   - Salas que escurecem à noite: `global.salas_externas` (`scr_ciclo_dia`).

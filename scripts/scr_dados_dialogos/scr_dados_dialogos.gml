@@ -319,6 +319,79 @@ function dados_dialogos() {
         },
 
         // =============================================================
+        //  PLACAS DE ESTRADA   // <<< NOVO
+        //  Na sala, a placa escolhe o texto pelo Creation Code: dialogo_id = "placa_leste";
+        // =============================================================
+        placa_leste:   { inicio: { quem: "narrador", fala: "LESTE: vila de Campo-Claro. Siga a estrada.", ir: "fim" } },
+        placa_oeste:   { inicio: { quem: "narrador", fala: "OESTE: vila de Pedra-Funda. LESTE: praça de Campo-Claro.", ir: "fim" } },
+        placa_fechada: { inicio: { quem: "narrador", fala: "ESTRADA FECHADA. Um deslizamento cobriu o caminho. Volte outro dia!", ir: "fim" } },
+
+        // =============================================================
+        //  SEGUNDA VILA (rm_vila2)   // <<< NOVO
+        // =============================================================
+        rurik: {
+            inicio: {
+                fala: function() {
+                    if (flag("bandido_derrotado")) return "Você é quem limpou a estrada! Entre, entre. Aqui a sua caneca nunca fica vazia.";
+                    if (flag("bandido_acordo"))    return "Os mercadores continuam sendo roubados na estrada... e você chega com a bolsa cheia. Curioso, não?";
+                    if (flag("bandido_pago"))      return "Pagou o pedágio do bandido, foi? Todo mundo paga. Alguém ainda precisa dar um jeito nele.";
+                    return fala_por_reputacao("Conheço a sua fama. Um passo em falso e você dorme na cela.", "Estou de olho em você.",
+                        "Alto! Ah, só um viajante. Bem-vindo a Campo-Claro.", "Bem-vindo! Falam bem de você por aqui.", "É uma honra receber você em Campo-Claro!");
+                },
+                opcoes: [
+                    { texto: "O que tem para ver por aqui?", ir: "vila" },
+                    { texto: "E a estrada para o leste?", ir: "estrada" },
+                    { texto: "Bom trabalho aí.", ir: "fim" }
+                ]
+            },
+            vila:    { fala: "A praça, a feira do Nilo e o jardim da Sálvia. Não é muito, mas é tudo nosso.", ir: "inicio" },
+            estrada: { fala: "Fechada. Desceu meio morro em cima dela. Até limparem, ninguém passa.", ir: "inicio" }
+        },
+
+        nilo: {
+            inicio: {
+                fala: "Freguês! Que alegria! Que pena! Minha carroça ainda não chegou e a barraca está vazia.",
+                opcoes: [
+                    { texto: "O que você vai vender?", ir: "vender" },
+                    { texto: "Eu volto depois.", ir: "fim" }
+                ]
+            },
+            vender: { fala: "De tudo! Poções, lâminas, chapéus... Guarde as suas moedas, elas vão ter para onde ir.", ir: "fim" }
+        },
+
+        salvia: {
+            inicio: {
+                fala: "Cuidado com os canteiros, por favor. Cada flor dessas demora uma estação para abrir.",
+                opcoes: [
+                    { texto: "São lindas. Posso ajudar a regar?", ir: "ajudar", se: function() { return !flag("salvia_ajudou"); },
+                      reputacao: 5, aprovacao: { lyra: 4, kimi: 2 } },
+                    { texto: "Para que servem essas flores?", ir: "flores" },
+                    { texto: "Até mais.", ir: "fim" }
+                ]
+            },
+            ajudar: {
+                fala: "Que gentileza! Tome, uma poção feita com as flores do ano passado.",
+                acao: function() { flag_set("salvia_ajudou"); inv_adicionar("pocao_vida"); },
+                ir: "inicio"
+            },
+            flores: { fala: "As vermelhas fecham feridas, as amarelas baixam a febre. As brancas... só são bonitas. Isso também serve.", ir: "inicio" }
+        },
+
+        brasa: {
+            inicio: {
+                fala: "Oi! Você é de fora, né? Dá para ver pela bota suja.",
+                opcoes: [
+                    { texto: "Alguma novidade na vila?", ir: "novidade" },
+                    { texto: "Você sempre fica perto do poço?", ir: "poco" },
+                    { texto: "Tchau!", ir: "fim" }
+                ]
+            },
+            // prepara a chegada da Kimi, que vai morar aqui
+            novidade: { fala: "Tem uma mulher de cabelo preto que vive contando piada sozinha. Dizem que ela lutava num coliseu!", ir: "inicio" },
+            poco:     { fala: "É o melhor lugar! Todo mundo vem buscar água, então eu fico sabendo de tudo primeiro.", ir: "inicio" }
+        },
+
+        // =============================================================
         //  LYRA — elfa estudiosa (gosta de compaixão e conhecimento)
         // =============================================================
         camp_lyra: {

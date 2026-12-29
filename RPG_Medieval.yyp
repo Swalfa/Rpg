@@ -52,6 +52,12 @@
   },
   "name":"RPG_Medieval",
   "resources":[
+    {"id":{"name":"rm_vila2","path":"rooms/rm_vila2/rm_vila2.yy",},},
+    {"id":{"name":"obj_npc_brasa","path":"objects/obj_npc_brasa/obj_npc_brasa.yy",},},
+    {"id":{"name":"obj_npc_salvia","path":"objects/obj_npc_salvia/obj_npc_salvia.yy",},},
+    {"id":{"name":"obj_npc_nilo","path":"objects/obj_npc_nilo/obj_npc_nilo.yy",},},
+    {"id":{"name":"obj_npc_rurik","path":"objects/obj_npc_rurik/obj_npc_rurik.yy",},},
+    {"id":{"name":"spr_casa_verde","path":"sprites/spr_casa_verde/spr_casa_verde.yy",},},
     {"id":{"name":"obj_sombras","path":"objects/obj_sombras/obj_sombras.yy",},},
     {"id":{"name":"scr_sombras","path":"scripts/scr_sombras/scr_sombras.yy",},},
     {"id":{"name":"spr_frente_bram","path":"sprites/spr_frente_bram/spr_frente_bram.yy",},},
@@ -232,6 +238,7 @@
     {"roomId":{"name":"Room10","path":"rooms/Room10/Room10.yy",},},
     {"roomId":{"name":"rm_casa_vila","path":"rooms/rm_casa_vila/rm_casa_vila.yy",},},
     {"roomId":{"name":"rm_acampamento_Edit","path":"rooms/rm_acampamento_Edit/rm_acampamento_Edit.yy",},},
+    {"roomId":{"name":"rm_vila2","path":"rooms/rm_vila2/rm_vila2.yy",},},
   ],
   "templateType":null,
   "TextureGroups":[

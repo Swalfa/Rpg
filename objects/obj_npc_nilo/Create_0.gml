@@ -1,0 +1,9 @@
+/// obj_npc_nilo — Create (filho de obj_npc)
+// Feirante (a loja vai ser com ele). Mora na segunda vila (rm_vila2).
+nome         = "Nilo";
+raca         = "halfling";
+dialogo_id   = "nilo";
+equipamentos = "tunica_linho";
+direcao      = DIR.BAIXO;
+retrato = "spr_retrato_nilo";
+event_inherited();

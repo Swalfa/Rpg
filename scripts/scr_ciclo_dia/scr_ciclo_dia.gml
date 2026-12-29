@@ -7,7 +7,7 @@
 #macro SEGUNDOS_POR_HORA 30   // na velocidade "Normal", 1 hora do jogo = 30 s (um dia = 12 min)
 
 // Mapas ao ar livre (onde a luz muda). O acampamento tem a própria noite.
-global.salas_externas = ["rm_vila"];
+global.salas_externas = ["rm_vila", "rm_vila2"];   // <<< NOVO
 
 function sala_ao_ar_livre() {
     return array_get_index(global.salas_externas, room_get_name(room)) != -1;
