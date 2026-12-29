@@ -78,8 +78,8 @@ function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) 
     global.reserva = [];   // <<< NOVO: companheiros que esperam no acampamento
 
     // ---------- companheiro inicial (complementa a classe do herói) ----------
-    // O outro (Lyra ou Bram) e a Mira podem ser recrutados na vila.
-    var _inicial = (_classe == "mago") ? "bram" : "lyra";
+    // A outra (Lyra ou Mira) pode ser recrutada na vila.
+    var _inicial = (_classe == "mago") ? "mira" : "lyra";   // <<< NOVO: era o Bram, que virou ferreiro
     array_push(global.grupo, companheiro_criar(_inicial));
     flag_set("recrutado_" + _inicial);
     global.aprovacao[$ _inicial] = 10;   // já viajam juntos há alguns dias

@@ -10,6 +10,7 @@
 
 #macro DANO_FRAQUEZA    1.5
 #macro DANO_RESISTENCIA 0.5
+#macro CONJUNTO_PODER   0.6    // <<< NOVO: força de cada pessoa no Ataque em Conjunto (1 = um ataque comum)
 
 function dados_tipos_golpe() {
     global.tipos_golpe = {

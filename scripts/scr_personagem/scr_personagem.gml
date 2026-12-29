@@ -22,7 +22,7 @@ function Personagem(_nome, _raca) constructor {
 
     // aparência escolhida na criação (undefined/0 = padrão da raça)
     classe     = "";
-    comp       = "";     // id do companheiro ("lyra", "bram", "mira"); "" = herói
+    comp       = "";     // id do companheiro ("lyra", "mira", "kimi"); "" = herói
     cor_cabelo = undefined;
     tom_pele   = 0;      // -1 mais clara | 0 padrão | 1 mais escura
 

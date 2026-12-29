@@ -72,6 +72,12 @@ function dados_itens() {
             cor: make_color_rgb(95, 95, 110), sprite: "spr_eq_machado_guerra", tipo_golpe: "corte",   // <<< NOVO
             desc: "Lento e devastador."
         },
+        picareta: {   // <<< NOVO: arma da Dagna
+            nome: "Picareta", tipo: "equip", slot: SLOT.ARMA,
+            bonus: { ataque: 5 },
+            cor: make_color_rgb(164, 168, 188), sprite: "spr_picareta", tipo_golpe: "impacto",
+            desc: "Quebra pedra. E o que mais aparecer."
+        },
         // ---------------- ESCUDO ----------------
         escudo_madeira: {
             nome: "Escudo de Madeira", tipo: "equip", slot: SLOT.ESCUDO,
@@ -92,14 +98,19 @@ function dados_itens() {
             desc: "Recupera 25 de vida."
         },
         erva_curativa: {
-            nome: "Erva Curativa", tipo: "consumivel", cura: 10,
+            nome: "Erva Curativa", tipo: "consumivel", cura: 10, icone: 2,   // <<< NOVO: frame do spr_itens_chao
             desc: "Recupera 10 de vida."
+        },
+        // ---------------- MATERIAIS ----------------   // <<< NOVO: usados na forja (scr_melhorias)
+        minerio: {
+            nome: "Minério Azul", tipo: "material",
+            desc: "O Bram usa para melhorar equipamentos."
         },
         // ---------------- CHAVES ----------------   // <<< NOVO
         // tipo "chave": só serve para abrir portas. "icone" = frame do spr_chaves.
         chave_ferro: {
             nome: "Chave de Ferro", tipo: "chave", icone: 0,
-            desc: "Uma chave pesada. Abre alguma porta da vila."
+            desc: "Uma chave pesada. Abre alguma fechadura por aí."
         },
         chave_dourada: {
             nome: "Chave Dourada", tipo: "chave", icone: 1,
@@ -110,4 +121,5 @@ function dados_itens() {
             desc: "Coberta de limo. Cheira a masmorra."
         }
     };
+    melhorias_criar();   // <<< NOVO: versões +1, +2 e +3 dos equipamentos (scr_melhorias)
 }

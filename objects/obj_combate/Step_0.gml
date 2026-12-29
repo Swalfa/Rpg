@@ -19,7 +19,29 @@ var _voltar = TECLA_VOLTAR || mouse_check_button_pressed(mb_right);
 hover_combatente = combatente_no_mouse(array_concat(vivos(inimigos),
     (estado == "alvo" && alvo_lado == "fora") ? alvos_validos() : vivos(grupo)));   // <<< NOVO
 
+if (tremor > 0) tremor--;   // <<< NOVO
+
 switch (estado) {
+    // ---------------------------------------------------------------
+    case "conjunto":        // <<< NOVO: atacar junto ou continuar sozinho?
+        for (var i = 0; i < 2; i++) {
+            var _r = comando_rect(i);
+            if (hover_em(_r[0], _r[1], _r[2], _r[3])) {
+                conjunto_sel = i;
+                if (_clique) _ok = true;
+            }
+        }
+        conjunto_sel = ciclo(conjunto_sel + _mov, 2);
+        if (_ok && conjunto_sel == 0) conjunto_comecar();
+        else if (_ok || _voltar)      iniciar_vez("Turno extra! ");
+    break;
+
+    case "conjunto_anim":   // <<< NOVO
+        conjunto_t++;
+        if (conjunto_t == CONJUNTO_GOLPE) conjunto_golpe();
+        if (conjunto_t >= CONJUNTO_FIM) { estado = "mensagem"; timer = 70; }   // turno_extra já é false: a rodada segue
+    break;
+
     case "inicio":
         timer--;
         if (timer <= 0 || _ok || _clique) { comecar_rodada(); proximo_turno(); }

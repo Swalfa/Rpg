@@ -4,14 +4,14 @@
 //  Cada árvore começa no nó "inicio". Um nó pode ter:
 //    fala         : texto (ou function que devolve texto, para falas dinâmicas)
 //    quem         : quem fala neste nó: "narrador", "heroi", "grupo1" (1º companheiro)
-//                   ou o id de um companheiro ("lyra", "bram", "mira", "kimi")
+//                   ou o id de um companheiro ("lyra", "mira", "kimi")
 //    opcoes       : lista de escolhas, cada uma com:
 //                     texto       (string ou function)
 //                     ir          (próximo nó; "fim" fecha)
 //                     se          (function: a opção só aparece se der true)
 //                     acao        (function executada ao escolher)
 //                     reputacao   (número: + positivo, 0 neutro, - negativo -> mostra emote)
-//                     aprovacao   ({ lyra: 5, bram: -3 } ou function que devolve isso)
+//                     aprovacao   ({ lyra: 5, mira: -3 } ou function que devolve isso)
 //    ir           : próximo nó quando não há opções
 //    acao         : function executada ao entrar no nó
 //    combate      : lista de inimigos (a luta começa quando o diálogo fecha)
@@ -68,6 +68,7 @@ function dados_dialogos() {
                     { texto: "Preciso de uma arma.", ir: "arma_negada", se: function() { return !flag("ganhou_espada") && rep_ruim(); } },
                     { texto: "Ouvi dizer que você ajuda os amigos da vila.", ir: "presente",
                       se: function() { return rep_boa() && !flag("borin_presente"); } },
+                    { texto: "Dá para melhorar as minhas armas?", ir: "melhorar" },   // <<< NOVO
                     { texto: "Quem é você?", ir: "quem" },
                     { texto: "Alguma notícia da estrada?", ir: "estrada" },
                     { texto: "Até mais.", ir: "fim" }
@@ -78,9 +79,9 @@ function dados_dialogos() {
                 acao: function() { inv_adicionar("espada_ferro"); flag_set("ganhou_espada"); },
                 opcoes: [
                     { texto: "Obrigado, Borin. Vou usá-la para proteger a vila.", ir: "arma_bom",
-                      reputacao: 5, aprovacao: { bram: 3, lyra: 2 } },
+                      reputacao: 5, aprovacao: { lyra: 2 } },
                     { texto: "Só isso? Achei que um anão faria coisa melhor.", ir: "arma_ruim",
-                      reputacao: -5, aprovacao: { bram: -5, mira: 2 } },
+                      reputacao: -5, aprovacao: { mira: 2 } },
                     { texto: "Certo.", ir: "inicio", reputacao: 0 }
                 ]
             },
@@ -103,6 +104,10 @@ function dados_dialogos() {
                 acao: function() { inv_adicionar("pocao_vida", 2); flag_set("borin_presente"); },
                 ir: "inicio"
             },
+            melhorar: {   // <<< NOVO
+                fala: "Isso é com o Bram, que trabalha comigo. Ele está lá dentro, na bigorna. A porta está aberta.",
+                ir: "inicio"
+            },
             quem: {
                 fala: "Martelo ferro desde antes do seu avô nascer. Anões vivem muito, e eu trabalho mais ainda.",
                 ir: "inicio"
@@ -115,6 +120,118 @@ function dados_dialogos() {
                 },
                 ir: "inicio"
             }
+        },
+
+        // =============================================================
+        //  BRAM — ferreiro, melhora as armas dentro da forja (rm_forja)   // <<< NOVO
+        // =============================================================
+        bram: {
+            inicio: {
+                fala: function() {
+                    return fala_por_reputacao(
+                        "Conheço a sua fama. Pague adiantado e não encoste em nada.",
+                        "Hmpf. Fala logo, que o ferro está esfriando.",
+                        "Cuidado com as faíscas. Trouxe alguma lâmina para eu dar um jeito?",
+                        "Entre! Para gente honrada, a bigorna está sempre livre.",
+                        "Hah! O herói de Pedra-Funda na minha bigorna! O que vamos afiar hoje?");
+                },
+                opcoes: [
+                    { texto: "Quero melhorar uma arma.", ir: "fim",
+                      acao: function() { instance_create_depth(0, 0, -1000, obj_melhoria); } },
+                    { texto: "Trouxemos o minério!", ir: "entrega",
+                      se: function() { return flag("minerio_encontrado") && !flag("missao_mina_concluida"); } },
+                    { texto: "Dá para melhorar ainda mais?", ir: "falta", se: function() { return !flag("missao_mina"); } },
+                    { texto: "Como funciona?", ir: "como" },
+                    { texto: "Quem é você?", ir: "quem" },
+                    { texto: "O que achou da história do bandido?", ir: "bandido",
+                      se: function() { return flag_alguma("bandido_derrotado|bandido_pago|bandido_acordo"); } },
+                    { texto: "Até mais, Bram.", ir: "fim" }
+                ]
+            },
+            como: { fala: "A primeira melhoria é só ouro e braço. Da segunda em diante, eu preciso de minério azul. Cada peça aguenta três.", ir: "inicio" },
+            falta: { fala: "Com minério azul eu faria milagres, até em armaduras. Mas acabou. Fale com a Dagna, minha esposa: ela sabe onde tem.", ir: "inicio" },
+            entrega: {
+                quem: "dagna",
+                fala: "Amor, olha o tamanho desse veio! E o golem? Virou cascalho.",
+                ir: "entrega2"
+            },
+            entrega2: {
+                fala: "Hah! Pelas barbas de Brok, é minério azul mesmo. Obrigado por trazer minha esposa inteira. O minério é de vocês, e agora eu mexo em armaduras também.",
+                acao: function() { missao_mina_concluir(); },
+                ir: "inicio"
+            },
+            quem: {
+                fala: "Bram, filho de Brok. Fui da guarda da montanha, até contar ao conselho que o meu capitão vendia armas para os orcs.",
+                ir: "quem2"
+            },
+            quem2: { fala: "O conselho preferiu acreditar nele. O Borin preferiu acreditar em mim, e me deu este martelo.", ir: "inicio" },
+            bandido: {
+                fala: function() { return fala_reacao_bandido(
+                    "Aquele bandido aprendeu a lição! É assim que se resolve as coisas: de frente.",
+                    "Pagar um ladrão... Me embrulha o estômago até agora.",
+                    "Fazer acordo com bandido. Se meu pai visse isso, cuspiria no chão.",
+                    ""); },
+                ir: "inicio"
+            }
+        },
+
+        // =============================================================
+        //  DAGNA — esposa do Bram: a missão da mina (scr_missao_mina)   // <<< NOVO
+        // =============================================================
+        dagna: {
+            inicio: {
+                fala: function() {
+                    if (flag("missao_mina_concluida")) return "Meus braços ainda doem, mas valeu cada pancada! O veio cresce de novo de um dia para o outro, sabia?";
+                    return "Oi! Sou a Dagna. O Bram martela, e eu acho o que martelar.";
+                },
+                opcoes: [
+                    { texto: "O Bram precisa de minério azul?", ir: "missao", se: function() { return !flag("missao_mina"); } },
+                    { texto: "Onde fica a mina mesmo?", ir: "onde", se: function() { return flag("missao_mina_concluida"); } },
+                    { texto: "Como você conheceu o Bram?", ir: "bram" },
+                    { texto: "Até mais.", ir: "fim" }
+                ]
+            },
+            bram: { fala: "Ele caiu no buraco que eu estava cavando. Ficou lá embaixo dois dias, reclamando do capitão dele. Casei para ele parar de falar.", ir: "inicio" },
+            missao: {
+                fala: "Precisa, e muito! Só tem na mina velha, ao norte de Campo-Claro. O problema são os esqueletos, as aranhas... e uma coisa de pedra lá no fundo.",
+                ir: "missao2"
+            },
+            missao2: {
+                fala: "Eu conheço cada túnel, mas não dou conta sozinha. Se vocês vierem, eu vou junto e levo a picareta. O que acham?",
+                opcoes: [
+                    { texto: "Vamos buscar esse minério!", ir: "aceitou",
+                      acao: function() { missao_mina_comecar(); }, reputacao: 5, aprovacao: { lyra: 2, mira: 2, kimi: 3 } },
+                    { texto: "Agora não.", ir: "fim" }
+                ]
+            },
+            aceitou: {
+                fala: function() {
+                    return "Isso! Amor, já volto! " + (flag_alguma("bandido_derrotado|bandido_pago|bandido_acordo")
+                        ? "É só pegar a estrada leste até Campo-Claro e subir, entre as casas do norte."
+                        : "Campo-Claro fica depois da estrada leste. Mas tem um bandido parado lá... Vamos ter que falar com ele antes.");
+                },
+                ir: "fim"
+            },
+            onde: { fala: "Ao norte de Campo-Claro, entre as casas. Agora que vocês conhecem o caminho, podem ir sem mim.", ir: "inicio" }
+        },
+        camp_dagna: {
+            inicio: {
+                fala: function() {
+                    return flag("minerio_encontrado") ? "Já temos o minério! Vamos levar para o Bram antes que ele derreta as panelas."
+                                                      : "Fogueira boa. Descansa bem: aquela mina não perdoa gente cansada.";
+                },
+                opcoes: [
+                    { texto: "Alguma dica para a mina?", ir: "dica" },
+                    { texto: "Boa noite, Dagna.", ir: "fim" }
+                ]
+            },
+            dica: { fala: "O portão do fundo está trancado, e a chave ficou num baú, no canto noroeste. E a coisa de pedra odeia pancada: espada nela nem faz cócegas.", ir: "inicio" }
+        },
+        mina_entrada: {
+            inicio: { quem: "dagna", fala: "Chegamos. Fiquem perto da luz. O portão do fundo está trancado, mas a chave deve estar num baú, no canto noroeste.", ir: "fim" }
+        },
+        mina_golem: {
+            inicio: { quem: "dagna", fala: "Ali! A coisa de pedra. Espada não faz nem cócegas nela. Tem que ser na pancada, ou no gelo!", ir: "fim" }
         },
 
         // =============================================================
@@ -136,10 +253,10 @@ function dados_dialogos() {
                     { texto: "Tem algo para vender?", ir: "compra_negada", se: function() { return rep_ruim(); } },
                     { texto: "Tem um bandido assustando quem passa pela estrada leste.", ir: "avisar",
                       se: function() { return !flag("avisou_guarda") && !flag_alguma("bandido_derrotado|bandido_pago|bandido_acordo"); },
-                      reputacao: 5, aprovacao: { lyra: 2, bram: 3, mira: -3 } },
+                      reputacao: 5, aprovacao: { lyra: 2, mira: -3 } },
                     { texto: "Vigiar essa vila deve ser um tédio, hein?", ir: "zombar",
                       se: function() { return !flag("zombou_guarda"); },
-                      reputacao: -5, aprovacao: { mira: 3, bram: -2 } },
+                      reputacao: -5, aprovacao: { mira: 3 } },
                     { texto: "Tchau.", ir: "fim" }
                 ]
             },
@@ -169,12 +286,12 @@ function dados_dialogos() {
                 fala: "Ora, ora... A bolsa ou a vida!",
                 opcoes: [
                     { texto: "Vem pegar! Ninguém ameaça esta vila.", ir: "luta",
-                      reputacao: 10, aprovacao: { bram: 8, lyra: 3, mira: -2 } },
+                      reputacao: 10, aprovacao: { lyra: 3, mira: -2 } },
                     { texto: "Tome 5 moedas e me deixe passar.", ir: "pagar",
                       se: function() { return global.ouro >= 5; },
-                      reputacao: 0, aprovacao: { mira: 3, bram: -8 } },
+                      reputacao: 0, aprovacao: { mira: 3 } },
                     { texto: "Que tal uma parceria? Me dá uma parte e eu finjo que não te vi.", ir: "acordo",
-                      reputacao: -15, aprovacao: { lyra: -10, bram: -10, mira: 5 } }
+                      reputacao: -15, aprovacao: { lyra: -10, mira: 5 } }
                 ]
             },
             luta: {
@@ -237,17 +354,6 @@ function dados_dialogos() {
                     { texto: "Viaje conosco. Também vamos para o leste.", ir: "fim",
                       acao: function() { companheiro_recrutar("lyra"); } },
                     { texto: "Boa sorte com isso.", ir: "fim" }
-                ]
-            }
-        },
-
-        bram_vila: {
-            inicio: {
-                fala: "Bram, filho de Brok. Fui expulso da guarda da montanha por dizer a verdade ao capitão errado. Procuro uma causa digna do meu machado.",
-                opcoes: [
-                    { texto: "Junte-se a nós. Precisamos de alguém como você.", ir: "fim",
-                      acao: function() { companheiro_recrutar("bram"); } },
-                    { texto: "Talvez outra hora.", ir: "fim" }
                 ]
             }
         },
@@ -324,6 +430,7 @@ function dados_dialogos() {
         // =============================================================
         placa_leste:   { inicio: { quem: "narrador", fala: "LESTE: vila de Campo-Claro. Siga a estrada.", ir: "fim" } },
         placa_oeste:   { inicio: { quem: "narrador", fala: "OESTE: vila de Pedra-Funda. LESTE: praça de Campo-Claro.", ir: "fim" } },
+        placa_mina:    { inicio: { quem: "narrador", fala: "MINA VELHA. Perigo de desmoronamento. Entre por sua conta.", ir: "fim" } },
         placa_fechada: { inicio: { quem: "narrador", fala: "ESTRADA FECHADA. Um deslizamento cobriu o caminho. Volte outro dia!", ir: "fim" } },
 
         // =============================================================
@@ -459,73 +566,6 @@ function dados_dialogos() {
         },
 
         // =============================================================
-        //  BRAM — anão guerreiro (gosta de honra e coragem)
-        // =============================================================
-        camp_bram: {
-            inicio: {
-                fala: function() { return fala_por_laco("bram",
-                    "Hmpf. Fala logo.",
-                    "Precisa de algo? Estou afiando o machado.",
-                    "Puxe um tronco, companheiro. A cerveja acabou, mas a conversa não.",
-                    "Hah! Meu amigo favorito. Senta, senta!"); },
-                opcoes: [
-                    { texto: "Como você está?", ir: "papo", se: function() { return !flag("papo_bram"); } },
-                    { texto: "Por que foi expulso da guarda?", ir: "hist1", se: function() { return !flag("bram_hist1"); } },
-                    { texto: "[Laço] Você ainda pensa em voltar para a montanha?", ir: "hist2",
-                      se: function() { return flag("bram_hist1") && !flag("bram_hist2") && aprovacao("bram") >= 20; } },
-                    { texto: "[Laço profundo] O que significa honra para você?", ir: "hist3",
-                      se: function() { return flag("bram_hist2") && !flag("bram_hist3") && aprovacao("bram") >= 45; } },
-                    { texto: "Boa noite, Bram.", ir: "fim" }
-                ]
-            },
-            papo: {
-                fala: function() { return fala_reacao_bandido(
-                    "Aquele bandido aprendeu a lição! É assim que se resolve as coisas: de frente.",
-                    "Pagar um ladrão... Me embrulha o estômago até agora.",
-                    "Fazer acordo com bandido. Se meu pai visse isso, cuspiria no chão.",
-                    "Os pés doem, o machado está afiado. Um dia bom para um anão."); },
-                acao: function() { flag_set("papo_bram"); },
-                opcoes: [
-                    { texto: "Você é um bom companheiro, Bram.", ir: "inicio", aprovacao: { bram: 2 } },
-                    { texto: "Menos conversa, mais descanso.", ir: "inicio" }
-                ]
-            },
-            hist1: {
-                fala: "Meu capitão vendia armas para os orcs das cavernas. Eu contei ao conselho. O conselho preferiu acreditar nele.",
-                opcoes: [
-                    { texto: "Você fez o certo, mesmo pagando o preço.", ir: "hist1_fim", aprovacao: { bram: 5 } },
-                    { texto: "Às vezes é melhor ficar calado.", ir: "hist1_fim", aprovacao: { bram: -5 } }
-                ]
-            },
-            hist1_fim: { fala: "Calado eu não sei ficar. Por isso estou aqui.", acao: function() { flag_set("bram_hist1"); }, ir: "inicio" },
-            hist2: {
-                fala: "Todo dia. Quero provar que eu estava certo e limpar o nome da minha família. Mas sozinho... ninguém vai me ouvir.",
-                opcoes: [
-                    { texto: "Então não vai estar sozinho. Vamos juntos à montanha.", ir: "hist2_bom", aprovacao: { bram: 8 } },
-                    { texto: "O passado ficou para trás, Bram.", ir: "hist2_ruim", aprovacao: { bram: -6 } }
-                ]
-            },
-            hist2_bom: {
-                fala: "...Por Brok e por todos os meus ancestrais. Você tem minha lealdade.",
-                acao: function() { flag_set("bram_hist2"); laco_recompensa("bram", "defesa", 1); },
-                ir: "inicio"
-            },
-            hist2_ruim: { fala: "Para você, talvez. Para um anão, o passado é pedra: não some.", acao: function() { flag_set("bram_hist2"); }, ir: "inicio" },
-            hist3: {
-                fala: "Honra é ficar de pé quando todos mandam você ajoelhar. Eu achava que precisava de um conselho para isso. Agora sei que só preciso de quem está ao meu lado.",
-                opcoes: [
-                    { texto: "E eu vou estar ao seu lado.", ir: "hist3_fim", aprovacao: { bram: 10 } },
-                    { texto: "Bonitas palavras.", ir: "hist3_fim" }
-                ]
-            },
-            hist3_fim: {
-                fala: "Hah! Então que venham os orcs, os capitães e o mundo inteiro.",
-                acao: function() { flag_set("bram_hist3"); laco_recompensa("bram", "ataque", 2); },
-                ir: "inicio"
-            }
-        },
-
-        // =============================================================
         //  MIRA — halfling ladina (gosta de esperteza e liberdade)
         // =============================================================
         camp_mira: {
@@ -568,7 +608,7 @@ function dados_dialogos() {
             hist2: {
                 fala: "A guilda das Mãos Leves. Eu fugi devendo... bastante. Eles não esquecem dívida, e eu não sei ficar parada.",
                 opcoes: [
-                    { texto: "Se eles vierem, vão ter que passar por mim.", ir: "hist2_bom", aprovacao: { mira: 8, bram: 2 } },
+                    { texto: "Se eles vierem, vão ter que passar por mim.", ir: "hist2_bom", aprovacao: { mira: 8 } },
                     { texto: "Talvez você devesse pagar o que deve.", ir: "hist2_ruim", aprovacao: { mira: -6 } }
                 ]
             },

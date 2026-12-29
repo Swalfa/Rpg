@@ -206,6 +206,27 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
             return;
         }
 
+        if (string_pos("rm_masmorra", _inf.sala) == 1) {   // <<< NOVO: as duas salas da mina
+            for (var _x = 0; _x < larg; _x += 16) {
+                for (var _y = _chao - 16; _y > -16; _y -= 16) draw_sprite_part(spr_tiles_masmorra, 0, ((_x + _y) mod 48 == 0) ? 96 : 80, 0, 16, 16, _x, _y);
+                draw_sprite_part(spr_tiles_masmorra, 0, 16 + ((_x div 16) mod 3) * 16, 0, 16, 16, _x, _chao);
+            }
+            desenhar_canto(spr_tocha, (tempo div 8) mod 3, 150, _chao - 30);
+            desenhar_canto(spr_tocha, (tempo div 8) mod 3, 350, _chao - 30);
+            desenhar_canto(spr_veio, 0, 312, _chao - 12);
+            return;
+        }
+        if (_inf.sala == "rm_forja") {   // <<< NOVO
+            for (var _x = 0; _x < larg; _x += 16) {
+                for (var _y = _chao - 16; _y > -16; _y -= 16) desenhar_canto(spr_parede_interior, 0, _x, _y);
+                desenhar_canto(spr_piso_pedra, (_x div 16) mod 2, _x, _chao);
+            }
+            desenhar_canto(spr_suporte_armas, 0, 150, _chao - 12);
+            desenhar_canto(spr_fornalha, (tempo div 8) mod 3, 306, _chao - 28);
+            desenhar_canto(spr_bigorna, 0, 344, _chao - 12);
+            return;
+        }
+
         draw_rectangle_color(0, 0, larg, _chao, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
         if (_noite) {
             draw_set_color(c_white);

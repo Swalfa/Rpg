@@ -67,13 +67,16 @@
 | Ciclo de dia/noite e luzes | `scr_ciclo_dia` |
 | Sombras | `scr_sombras` + `obj_sombras` (criado pelo `obj_jogo` nas salas com herói) |
 | **Portas** (um objeto para todos os tipos) | `scr_portas` + `obj_porta` (pai) + filhos `obj_porta_madeira` etc. + `obj_transicao` (persistente, fade) |
+| **Baús e itens no chão** | `scr_tesouros` + `obj_bau` (filho de `obj_parede`) + `obj_item_chao` |
+| **Missão da mina** (Dagna) | `scr_missao_mina` (flags da missão no topo) + `rm_masmorra`, `rm_masmorra2` + `obj_veio`, `obj_gatilho`, `obj_tocha` |
+| **Forja** (melhorar equipamentos até +3) | `scr_melhorias` + `obj_melhoria` (tela) + `obj_npc_bram` na `rm_forja` |
 | **Modo debug** (F1 ou Ctrl+D abre; F2…F11; Ctrl+clique teleporta). Antes de publicar: `DEBUG_ATIVO` = `false` | `scr_debug` (`DEBUG_ATIVO`, `global.debug`) + `obj_debug` (persistente, criado no fim do Create do `obj_jogo`) |
 | Controlador | `obj_jogo` (persistente) |
 | Jogador | `obj_player` (toda a movimentação está no Step) |
 | Menus | `obj_menu_principal`, `obj_pausa` (abas Personagem/Mapa/História/Configurações/Sistema), `obj_menu` (equipamentos) |
 | Diálogo e combate | `obj_dialogo`, `obj_combate`, `scr_tipos_golpe` (fraquezas), `scr_habilidades` (habilidades e Vigor) |
 
-### Batalha (detalhes) — em construção, etapas 1 e 2 prontas
+### Batalha (detalhes) — em construção, etapas 1 a 3 prontas
 - **Decisão do grupo:** tela no estilo **Omori** (inimigos no centro, um retrato em cada canto) e regras no estilo **Persona**. **Sem** sistema de emoções.
 - **Tipos de golpe** (`scr_tipos_golpe`): corte, perfuracao, impacto, fogo, gelo, luz. Cada raça e cada inimigo tem `fraquezas` e `resistencias`; a arma tem `tipo_golpe`; a habilidade tem `golpe` (`"arma"` = tipo da arma).
 - **Habilidades** (`scr_habilidades`): todas em `global.habilidades`. Raça, classe e companheiro guardam só os ids; classe e companheiro usam `[id, nível]`. `_p.habilidades()` calcula pelo nível, então a lista não vai no save.
@@ -82,16 +85,19 @@
 - **Inimigo venenoso:** campo opcional `veneno: { chance, turnos }` em `scr_dados_inimigos` (a aranha usa). Quem se defende não é envenenado. `fio: true` desenha a teia até o topo da tela.
 - **Inimigo caído:** mantém a imagem normal e mostra só o aviso "CAÍDO" (o Pedro não quer a imagem virada).
 - **Fraqueza:** 1.5x de dano, o alvo fica `caido` e quem bateu ganha `turno_extra`. Quem se defende não cai; quem já caiu não dá outro turno extra; o caído levanta na própria vez. Vale para os dois lados.
+- **Ataque em Conjunto:** quando um golpe do grupo derruba o último inimigo de pé e pelo menos 2 podem agir, o estado `"conjunto"` pergunta se atacam juntos. `conjunto_golpe()` soma a força de todos (`CONJUNTO_PODER`), ignora fraquezas e levanta quem sobrou. Recusar mantém o turno extra. Só o grupo usa. Som opcional: `snd_conjunto`.
+- **Tremor da tela:** `tremor = 22` no `obj_combate` (hoje só no Ataque em Conjunto).
 - **Fraquezas descobertas** ficam em flags `golpe_<inimigo>_<tipo>` (vão no save).
 - **Retratos:** `spr_retrato_<companheiro>` ou, no herói, `spr_retrato_<raça>`. Sem sprite, usa o boneco ampliado.
 - **Balanceamento:** fica para quando o jogo estiver mais pronto (decisão do Pedro).
-- **Próximas etapas:** 3. Ataque em Conjunto quando todos caem; 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
+- **Próximas etapas:** 4. vantagens de laço; 5. inimigos andando no mapa no lugar do sorteio no mato.
 
 ### Companheiros e troca de grupo
 - `global.grupo` = quem viaja (herói primeiro, máximo `GRUPO_MAX` = 4); `global.reserva` = recrutados que esperam no acampamento (vai no save). `companheiro_buscar(id)` olha os dois; `companheiro_no_grupo(id)`, só quem viaja.
 - **Troca:** fogueira do acampamento, "Trocar quem vai comigo". `troca_montar()` cria as opções a partir de `global.lista_companheiros`. Recrutar com o grupo cheio manda para a reserva. A reserva ganha XP e descansa junto.
+- **Bram não é mais companheiro** (pedido do Pedro): virou o ferreiro da `rm_forja`. O mago agora começa com a Mira. `companheiros_conferir()` tira do grupo, ao carregar um save, quem não está em `global.companheiros` e devolve o equipamento à mochila.
 - **Kimi:** humana, assassina, ex-lutadora de coliseu; engraçada, estrategista, odeia ficar sozinha. Adaga `presa_violeta` (envenena). Só pelo debug (**Ctrl+K**) até a **segunda vila**, onde ela mora, existir. Ainda sem retrato.
-- **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Bram, Mira e Kimi; o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
+- **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Mira, Kimi, Dagna e Bram (que é só NPC); o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
 - **Equipar não muda a aparência** (pedido do Pedro): `desenhar_personagem` só desenha as peças de quem tem `figurino = true`, que são os NPCs comuns (guarda, Borin, bandido).
 - **Camada da frente:** `spr_frente_<corpo>` (opcional) é desenhada por cima da armadura; hoje só a barba (`anao`, `bram`).
 
@@ -110,11 +116,35 @@
 - Cada instância é configurada no **Creation Code** com: `tipo`, `destino` (nome da sala), `destino_x`/`destino_y` (**em tiles**), `destino_dir`, `chave`, `gasta_chave`, `flag_req`, `msg_trancada`, `id_porta`.
 - Tipos ficam em `global.tipos_porta`:
   - `madeira`, `ferro`, `grade`, `alcapao` — modo **"bater"**: a porta abre e o herói entra;
+  - `masmorra` (48x40, a grade sobe em 4 quadros) — "bater"; `mina` (48x32) — "pisar". As duas ocupam 3 tiles de largura: precisam de parede dos dois lados;
   - `caverna`, `escada_desce`, `escada_sobe`, `tapete`, `invisivel` — modo **"pisar"**: é só andar em cima.
 - **Desenho:** quem alinha é o `ox`/`oy` da tabela (contado do canto do tile) (portas altas `oy: -8`; caverna `-8, -16`).
 - **Exemplo pronto:** a porta da casa vermelha (`rm_vila`, tile 21,5) leva a `rm_casa_vila`, e o tapete de lá volta para a vila.
-- **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). Ainda não há porta trancada nem chave no mapa (só pelo F11 do debug).
+- **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). A `chave_ferro` está no chão da `rm_vila` (38,1) e abre o baú trancado da `rm_vila2`. Ainda não há porta trancada.
 - **Trancas:** o herói chega um tile para dentro, nunca em cima da saída. Uma porta destrancada vira a flag `"porta_" + id_porta`.
+
+### Baús e itens no chão (detalhes)
+- Configurados no **Creation Code**: `itens` (array de ids), `ouro`; só no baú: `chave`, `gasta_chave`, `msg_trancada`.
+- **Memória:** flags `"bau_" + id_bau` e `"item_" + id_item`. Sem id, usa sala e tile: mudar de lugar um que já foi aberto faz ele voltar cheio.
+- **Baú:** "confirmar" de frente. **Item no chão:** só passar por cima. Os dois são tratados no Step do `obj_player`.
+- **Onde estão:** baús em `rm_casa_vila` (10,3), `rm_vila` (5,1) e (37,13), `rm_vila2` (16,1) e (33,17, trancado).
+- **Sprites:** `spr_bau` (3 frames) e `spr_itens_chao` (ouro, poção, erva, embrulho). Sons opcionais: `snd_bau`, `snd_item`.
+
+### Forja (detalhes)
+- **Entrada:** porta da forja na `rm_vila` (5,5) -> `rm_forja`. O **Bram** é o ferreiro e abre a tela pela conversa. O Borin fica do lado de fora, em (4,6).
+- **Versões:** `melhorias_criar()` (fim do `dados_itens`) cria `<item>_mais1` a `_mais3` em `global.itens` para armas, elmos, armaduras e escudos. Melhorar troca um id pelo outro, então nada muda no save. Item novo ganha as versões sozinho.
+- **Ajustes** (`scr_melhorias`): `MELHORIA_MAX`, `melhoria_bonus()` (arma +2, armadura +1), `global.melhoria_precos` (15, 30, 50) e `global.melhoria_minerio` (0, 1, 2).
+- **Armaduras** só abrem depois da missão da mina (`missao_mina_concluida`).
+- Para comparar equipamentos, use `global.itens[$ id].id_base`, e não o id, porque ele muda com a melhoria.
+- Som opcional: `snd_martelo`.
+
+### Missão da mina e masmorra (detalhes)
+- **Dagna:** esposa do Bram, convidada: está em `global.companheiros`, mas **não** em `lista_companheiros` (não aparece na troca do acampamento). Entra com `missao_mina_comecar()` e sai com `missao_mina_concluir()`. Com o grupo cheio, o último espera no acampamento e volta depois.
+- **Caminho:** `rm_vila2` (22,1) -> `rm_masmorra` -> portão (19,9, `chave_masmorra` no baú noroeste) -> `rm_masmorra2` (golem na passagem 10,9; veio grande em 10,3).
+- **`obj_veio`:** dá `quantidade` de `minerio` e enche de novo no dia seguinte (a flag guarda o dia).
+- **`obj_gatilho`:** conversa automática, uma vez só (`dialogo_id`, `com_quem`, `raio`).
+- **Sala escura:** acrescentar em `global.salas_escuras` (`scr_ciclo_dia`); a luz vem de `obj_tocha` e da lanterna.
+- **Tileset `ts_masmorra`:** 1-3 piso, 4 topo da rocha, 5-6 parede de frente, 7 escuro.
 
 ## Arte (pixel art)
 - O Pedro importou o **pacote v2 "estilo moderno"**:
@@ -134,14 +164,13 @@
 ## Pendências e ideias combinadas
 - **Cor do cabelo e tom de pele** não aparecem no personagem: só valem para o boneco provisório, e agora todas as raças têm sprite.
 - **Próximos passos sugeridos, nesta ordem:**
-  1. baús e itens no chão (com memória, como as portas);
-  2. **loja** (hoje o ouro só é gasto em diálogos);
-  3. diário de missões (aba na pausa, usando flags);
-  4. interiores (casa do Borin, forja, porão); `rm_casa_vila` serve de modelo;
-  5. rotina dos NPCs pelo dia/noite;
-  6. som no texto do diálogo (o letra por letra já existe);
-  7. tremer a tela no combate (piscar e números de dano já existem);
-  8. sons e música (as portas já procuram `snd_porta`, `snd_grade`, `snd_porta_trancada`, `snd_destrancar`).
+  1. **loja** (hoje o ouro só é gasto em diálogos);
+  2. diário de missões (aba na pausa, usando flags);
+  3. interiores (casas da `rm_vila2`, porão); `rm_casa_vila` serve de modelo;
+  4. rotina dos NPCs pelo dia/noite;
+  5. som no texto do diálogo (o letra por letra já existe);
+  6. tremer a tela no combate (piscar e números de dano já existem);
+  7. sons e música (as portas já procuram `snd_porta`, `snd_grade`, `snd_porta_trancada`, `snd_destrancar`).
 - **Ação "correr" no input remapeável:** ainda não existe correr no jogo.
 - **Ao adicionar um valor novo em `SLOT`:** saves antigos têm arrays `equipado` menores, então é preciso checar o tamanho ao carregar.
 

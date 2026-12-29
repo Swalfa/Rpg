@@ -53,6 +53,12 @@ if (!movendo) {
         var _pf = instancia_no_tile(obj_porta, x + _vet[0] * TILE, y + _vet[1] * TILE);          // <<< NOVO
         if (_pf != noone && _pf.bloqueia_passagem()) { _pf.tentar_abrir(); exit; }               // <<< NOVO
 
+        var _bau = instancia_no_tile(obj_bau, x + _vet[0] * TILE, y + _vet[1] * TILE);           // <<< NOVO: baú na frente
+        if (_bau != noone) { _bau.abrir(); exit; }                                               // <<< NOVO
+
+        var _veio = instancia_no_tile(obj_veio, x + _vet[0] * TILE, y + _vet[1] * TILE);         // <<< NOVO: minério
+        if (_veio != noone) { _veio.minerar(); exit; }                                           // <<< NOVO
+
         var _npc = instancia_no_tile(obj_npc, x + _vet[0] * TILE, y + _vet[1] * TILE);
         if (_npc != noone) { _npc.conversar(id); exit; }
     }
@@ -80,6 +86,10 @@ if (movendo) {
         x = alvo_x;
         y = alvo_y;
         movendo = false;
+
+        // Item no chão: pega ao passar por cima   // <<< NOVO
+        var _item = instancia_no_tile(obj_item_chao, x, y);
+        if (_item != noone) _item.pegar();
 
         // Porta / saída para outro mapa
         var _porta = instancia_no_tile(obj_porta, x, y);

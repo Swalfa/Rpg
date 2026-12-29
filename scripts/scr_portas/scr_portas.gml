@@ -10,6 +10,9 @@ global.tipos_porta = {
     grade:        { sprite: "spr_porta_grade",   modo: "bater", quadros: 4, sub: 0, ox: 0,  oy: -8,  chao: false, som: "snd_grade",  cor: make_color_rgb(138, 138, 148) },
     alcapao:      { sprite: "spr_porta_alcapao", modo: "bater", quadros: 4, sub: 0, ox: 0,  oy: 0,   chao: true,  som: "snd_porta",  cor: make_color_rgb(104, 68, 38) },
     caverna:      { sprite: "spr_porta_caverna", modo: "pisar", quadros: 1, sub: 0, ox: -8, oy: -16, chao: false, som: "",           cor: make_color_rgb(40, 30, 36) },
+    // <<< NOVO: entrada da mina (vila) e portão grande da masmorra. Têm 3 tiles de largura: deixe parede dos dois lados.
+    mina:         { sprite: "spr_porta_mina",     modo: "pisar", quadros: 1, sub: 0, ox: -16, oy: -16, chao: false, som: "",         cor: make_color_rgb(40, 30, 36) },
+    masmorra:     { sprite: "spr_porta_masmorra", modo: "bater", quadros: 4, sub: 0, ox: -16, oy: -24, chao: false, som: "snd_grade", cor: make_color_rgb(108, 106, 134) },
     escada_desce: { sprite: "spr_porta_escada",  modo: "pisar", quadros: 1, sub: 0, ox: 0,  oy: 0,   chao: true,  som: "",           cor: make_color_rgb(104, 104, 116) },
     escada_sobe:  { sprite: "spr_porta_escada",  modo: "pisar", quadros: 1, sub: 1, ox: 0,  oy: 0,   chao: true,  som: "",           cor: make_color_rgb(176, 128, 80) },
     tapete:       { sprite: "spr_porta_tapete",  modo: "pisar", quadros: 1, sub: 0, ox: 0,  oy: 0,   chao: true,  som: "",           cor: make_color_rgb(150, 50, 50) },

@@ -229,6 +229,14 @@ switch (aba) {
 
         draw_set_color(make_color_rgb(214, 196, 148));
         draw_rectangle(_ox, _oy, _ox + _mw, _oy + _mh, false);
+        // <<< NOVO: paredes feitas com tiles (casas, masmorra e o muro da vila)
+        var _lay = layer_get_id("Colisao"), _tm = (_lay == -1) ? -1 : layer_tilemap_get_id(_lay);
+        if (_tm != -1) {
+            draw_set_color(make_color_rgb(125, 110, 95));
+            for (var _tx = 0; _tx < room_width div TILE; _tx++) for (var _ty = 0; _ty < room_height div TILE; _ty++) {
+                if (tilemap_get(_tm, _tx, _ty) > 0) draw_rectangle(_ox + _tx * _t, _oy + _ty * _t, _ox + (_tx + 1) * _t, _oy + (_ty + 1) * _t, false);
+            }
+        }
         with (obj_caminho) { draw_set_color(make_color_rgb(178, 140, 92)); draw_rectangle(_ox + x * _esc, _oy + y * _esc, _ox + x * _esc + _t, _oy + y * _esc + _t, false); }
         with (obj_mato)    { draw_set_color(make_color_rgb(150, 165, 105)); draw_rectangle(_ox + x * _esc, _oy + y * _esc, _ox + x * _esc + _t, _oy + y * _esc + _t, false); }
         with (obj_parede) {

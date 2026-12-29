@@ -2,7 +2,7 @@
 //  scr_companheiros  —  companheiros, aprovação e laços (estilo Baldur's Gate)
 //
 //  Cada companheiro tem uma APROVAÇÃO de -100 a 100.
-//  Nos diálogos, coloque numa opção:  aprovacao: { lyra: 5, bram: -3 }
+//  Nos diálogos, coloque numa opção:  aprovacao: { lyra: 5, mira: -3 }
 //  Só conta para quem está no grupo, e aparece um aviso ("Lyra aprova").
 //  Quanto maior a aprovação, mais conversas de laço abrem no acampamento.
 // =====================================================================
@@ -18,13 +18,6 @@ function dados_companheiros() {
             habilidades: [["cura", 1], ["raio_luz", 3]],   // <<< NOVO: [id, nível em que aprende]
             gosta: "compaixão e conhecimento", nao_gosta: "crueldade e ganância"
         },
-        bram: {
-            nome: "Bram", raca: "anao",
-            equip: ["cota_malha", "machado_guerra"],
-            dialogo_camp: "camp_bram",
-            habilidades: [["quebra_escudo", 1]],   // <<< NOVO: [id, nível em que aprende]
-            gosta: "honra e coragem", nao_gosta: "covardia e subornos"
-        },
         mira: {
             nome: "Mira", raca: "halfling",
             equip: ["capuz_couro", "tunica_linho", "adaga"],
@@ -38,9 +31,16 @@ function dados_companheiros() {
             dialogo_camp: "camp_kimi",
             habilidades: [["ataque_furtivo", 1], ["veneno_violeta", 3], ["ler_adversario", 5]],
             gosta: "companheirismo e piadas", nao_gosta: "solidão e abandono"
+        },
+        dagna: {   // <<< NOVO: convidada. Só vem na missão da mina, por isso não está na lista_companheiros.
+            nome: "Dagna", raca: "anao",
+            equip: ["cota_malha", "picareta"],
+            dialogo_camp: "camp_dagna",
+            habilidades: [["quebra_escudo", 1]],
+            gosta: "pedras raras e coragem", nao_gosta: "pressa"
         }
     };
-    global.lista_companheiros = ["lyra", "bram", "mira", "kimi"];   // <<< NOVO
+    global.lista_companheiros = ["lyra", "mira", "kimi"];   // <<< NOVO
     troca_montar();   // <<< NOVO: opções da fogueira
 }
 
@@ -62,6 +62,22 @@ function companheiro_buscar(_id) {
     if (_p != undefined) return _p;
     for (var i = 0; i < array_length(global.reserva); i++) if (global.reserva[i].comp == _id) return global.reserva[i];
     return undefined;
+}
+
+// Tira do grupo quem deixou de ser companheiro (ex.: o Bram, que virou ferreiro) ao abrir um save antigo.   // <<< NOVO
+// O que a pessoa usava volta para a mochila, para ninguém perder equipamento.
+function companheiros_conferir() {
+    var _listas = [global.grupo, global.reserva];
+    for (var l = 0; l < 2; l++) {
+        var _lista = _listas[l];
+        for (var i = array_length(_lista) - 1; i >= ((l == 0) ? 1 : 0); i--) {      // o primeiro do grupo é o herói
+            var _p = _lista[i];
+            if (variable_struct_exists(global.companheiros, _p.comp)) continue;
+            for (var s = 0; s < SLOT.TOTAL; s++) if (_p.equipado[s] != undefined) inv_adicionar(_p.equipado[s]);
+            array_delete(_lista, i, 1);
+            aviso_mostrar(_p.nome + " saiu do grupo. O equipamento está na mochila.", make_color_rgb(255, 220, 140));
+        }
+    }
 }
 
 function grupo_todos() { return array_concat(global.grupo, global.reserva); }
@@ -158,7 +174,7 @@ function aprovacao_mudar(_id, _valor) {
     }
 }
 
-// Aplica o struct { lyra: 5, bram: -3 } de uma opção de diálogo
+// Aplica o struct { lyra: 5, mira: -3 } de uma opção de diálogo
 function aprovacao_aplicar(_mudancas) {
     var _ids = variable_struct_get_names(_mudancas);
     for (var i = 0; i < array_length(_ids); i++) aprovacao_mudar(_ids[i], _mudancas[$ _ids[i]]);

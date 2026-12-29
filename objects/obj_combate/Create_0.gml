@@ -76,6 +76,15 @@ hab_sel        = 0;       // <<< NOVO
 hab_escolhida  = "";      // <<< NOVO: id da habilidade que está sendo mirada
 turno_extra    = false;   // <<< NOVO: quem agiu acertou uma fraqueza e joga de novo
 
+// <<< NOVO: ATAQUE EM CONJUNTO (todos os inimigos caídos)
+conjunto_opcoes = ["Ataque em Conjunto!", "Continuar sozinho"];
+conjunto_sel    = 0;
+conjunto_t      = 0;      // frame da animação
+conjunto_quem   = [];     // quem participa
+tremor          = 0;      // frames com a tela tremendo
+CONJUNTO_GOLPE  = 58;     // frame em que o dano acontece
+CONJUNTO_FIM    = 84;
+
 // ---------- áreas clicáveis (as mesmas posições usadas no Draw GUI) ----------
 // <<< NOVO: comandos e itens em 2 colunas de 3 linhas, preenchidas de cima para baixo
 LINHAS = 3;
@@ -136,6 +145,13 @@ proximo_turno = function() {
     // <<< NOVO: acertou uma fraqueza? A mesma pessoa joga de novo.
     if (turno_extra && atual != undefined && atual.vivo()) {
         turno_extra = false;
+        // <<< NOVO: esse golpe derrubou o último que estava de pé? O grupo pode atacar junto.
+        if (atual.lado == "grupo" && conjunto_pode()) {
+            estado       = "conjunto";
+            conjunto_sel = 0;
+            mensagem     = "Todos os inimigos caíram! É a chance do grupo!";
+            return;
+        }
         iniciar_vez("Turno extra! ");
         return;
     }
@@ -168,6 +184,49 @@ proximo_turno = function() {
         _antes = "Veneno: -" + string(_dv) + ". ";
     }
     iniciar_vez(_antes);
+};
+
+// ---------- ATAQUE EM CONJUNTO ----------   // <<< NOVO
+// Quem pode participar: está na luta e de pé
+conjunto_participantes = function() {
+    return array_filter(grupo, function(_p) { return _p.vivo() && !_p.caido; });
+};
+
+// Precisa de todos os inimigos caídos e de pelo menos duas pessoas
+conjunto_pode = function() {
+    var _v = vivos(inimigos);
+    if (array_length(_v) == 0) return false;
+    for (var i = 0; i < array_length(_v); i++) if (!_v[i].caido) return false;
+    return array_length(conjunto_participantes()) >= 2;
+};
+
+conjunto_comecar = function() {
+    conjunto_quem = conjunto_participantes();
+    conjunto_t    = 0;
+    estado        = "conjunto_anim";
+    som_tocar("snd_conjunto");
+};
+
+// O golpe: a força de todos somada, em cada inimigo. Não tem tipo, então ignora fraqueza e resistência.
+conjunto_golpe = function() {
+    var _v = vivos(inimigos), _total = 0, _fora = 0;
+    for (var i = 0; i < array_length(_v); i++) {
+        var _soma = 0;
+        for (var k = 0; k < array_length(conjunto_quem); k++) {
+            var _p = conjunto_quem[k];
+            var _forca = max(_p.stat("ataque"), _p.stat("magia"));     // cada um usa o que tem de melhor
+            _soma += max(1, _forca - defesa_de(_v[i]) * 0.5) * CONJUNTO_PODER;
+        }
+        _soma = max(1, round(_soma * random_range(0.9, 1.1)));
+        aplicar_dano(_v[i], _soma, make_color_rgb(255, 120, 90));
+        _v[i].caido = false;                                           // quem sobrar se levanta
+        _total += _soma;
+        if (!_v[i].vivo()) _fora++;
+    }
+    tremor   = 22;
+    mensagem = "Ataque em Conjunto! " + string(_total) + " de dano" + ((array_length(_v) > 1) ? " no total." : ".");
+    if (_fora == array_length(_v)) mensagem += " Ninguém ficou de pé!";
+    else if (_fora > 0)            mensagem += " " + string(_fora) + ((_fora == 1) ? " saiu da luta!" : " saíram da luta!");
 };
 
 // Abre o menu (grupo) ou prepara o ataque (inimigo)   // <<< NOVO

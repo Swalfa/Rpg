@@ -142,6 +142,7 @@ function save_info(_slot) {
     // o grupo inteiro, para aparecer na faixa do slot   // <<< NOVO
     var _grupo = [];
     for (var i = 0; i < array_length(_d.grupo); i++) {
+        if (i > 0 && !variable_struct_exists(global.companheiros, _d.grupo[i][$ "comp"] ?? "")) continue;   // <<< NOVO: não é mais companheiro
         var _p = new Personagem(_d.grupo[i].nome, _d.grupo[i].raca);
         _p.comp = _d.grupo[i][$ "comp"] ?? "";
         array_push(_grupo, _p);
@@ -204,6 +205,7 @@ function carregar_jogo(_slot) {
     for (var i = 0; i < array_length(_d.grupo); i++) array_push(global.grupo, personagem_do_save(_d.grupo[i], i == 0));   // <<< NOVO
     var _res = _d[$ "reserva"] ?? [];             // <<< NOVO: saves antigos não têm reserva
     for (var i = 0; i < array_length(_res); i++)  array_push(global.reserva, personagem_do_save(_res[i], false));
+    companheiros_conferir();                      // <<< NOVO: tira quem não é mais companheiro
 
     var _sala = asset_get_index(_d.sala);
     if (_sala == -1) _sala = asset_get_index("rm_vila");

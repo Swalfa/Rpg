@@ -33,6 +33,11 @@ function dados_inimigos() {
             xp: 10, ouro: 3, cor: make_color_rgb(54, 54, 54), sprite: "spr_aranha", fio: true,
             golpe: "perfuracao", fraquezas: ["fogo", "impacto"], resistencias: [],
             veneno: { chance: 0.4, turnos: 3 }
+        },
+        golem: {   // <<< NOVO: chefe da mina. Lento e duro: bata com impacto (a picareta da Dagna) ou gelo.
+            nome: "Golem de Pedra", vida_max: 70, ataque: 11, defesa: 8, magia: 0, agilidade: 2,
+            xp: 40, ouro: 25, cor: make_color_rgb(108, 108, 134), sprite: "spr_inimigo_golem",
+            golpe: "impacto", fraquezas: ["impacto", "gelo"], resistencias: ["corte", "perfuracao", "fogo"]
         }
     };
 }

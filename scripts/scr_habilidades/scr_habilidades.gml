@@ -45,7 +45,7 @@ function dados_habilidades() {
         // ---------------- LYRA ----------------
         cura:              { nome: "Cura",              tipo: "cura",  alvo: "aliado",                    poder: 1.4, custo: 5, desc: "Recupera a vida de um aliado." },
         raio_luz:          { nome: "Raio de Luz",       tipo: "magia", alvo: "inimigos", golpe: "luz",    poder: 0.9, custo: 7, desc: "Atinge todos os inimigos." },
-        // ---------------- BRAM ----------------
+        // ---------------- DAGNA ----------------
         quebra_escudo:     { nome: "Quebra-Escudo",     tipo: "dano",  alvo: "inimigo", golpe: "arma",    poder: 1.1, custo: 5, quebra: 3, desc: "Corta a defesa por 3 turnos." },
         // ---------------- MIRA ----------------
         chuva_adagas:      { nome: "Chuva de Adagas",   tipo: "dano",  alvo: "inimigos", golpe: "perfuracao", poder: 0.8, custo: 6, desc: "Atinge todos os inimigos." },

@@ -9,6 +9,10 @@
 // Mapas ao ar livre (onde a luz muda). O acampamento tem a própria noite.
 global.salas_externas = ["rm_vila", "rm_vila2"];   // <<< NOVO
 
+// Lugares sempre escuros: o herói leva a lanterna e as tochas iluminam.   // <<< NOVO
+global.salas_escuras = ["rm_masmorra", "rm_masmorra2"];
+function sala_escura(_sala = room) { return array_get_index(global.salas_escuras, room_get_name(_sala)) != -1; }
+
 function sala_ao_ar_livre() {
     return array_get_index(global.salas_externas, room_get_name(room)) != -1;
 }
@@ -51,6 +55,7 @@ function ciclo_interpolar(_k) {
 // escuro: 0 = dia, 1 = noite fechada. É o que acende os postes e as janelas aos poucos.
 function ciclo_luz() {
     if (instance_exists(obj_camp)) return { cor: make_color_rgb(92, 98, 150), escuro: 1 };   // acampamento: sempre noite
+    if (sala_escura())             return { cor: make_color_rgb(88, 84, 128), escuro: 1 };   // <<< NOVO: masmorra
     if (!sala_ao_ar_livre())       return { cor: c_white, escuro: 0 };
     return ciclo_luz_hora();
 }
@@ -103,7 +108,23 @@ function luzes_lista() {
     }
 
     // lanterna do herói: clareia, mas não faz sombra
-    if (sala_ao_ar_livre()) with (obj_player) array_push(_r, { x: x + 8, y: y + 8, chao_x: x + 8, chao_y: y + 15,
+    // <<< NOVO: tochas e o brilho azul do minério
+    with (obj_tocha) array_push(_r, { x: x + 8, y: y + 6, chao_x: x + 8, chao_y: y + 18,
+        raio: 66 + sin(current_time / 130 + fase) * 2, cor: make_color_rgb(255, 170, 90), forca: _escuro, halo: 0.3, sombra: true });
+    // <<< NOVO: lampiões da entrada da mina e cristal do portão da masmorra
+    with (obj_porta) {
+        if (tipo == "mina") {
+            for (var i = -1; i <= 1; i += 2) array_push(_r, { x: x + 8 + i * 14, y: y + 1, chao_x: x + 8 + i * 14, chao_y: y + 16,
+                raio: 34 + sin(current_time / 140 + i), cor: make_color_rgb(255, 180, 90), forca: _escuro, halo: 0.3, sombra: false });
+        } else if (tipo == "masmorra") {
+            array_push(_r, { x: x + 8, y: y - 10, chao_x: x + 8, chao_y: y + 16,
+                raio: 44 + sin(current_time / 400) * 2, cor: make_color_rgb(90, 170, 230), forca: _escuro, halo: 0.25, sombra: false });
+        }
+    }
+    with (obj_veio) if (cheio()) array_push(_r, { x: x + 8, y: y + 8, chao_x: x + 8, chao_y: y + 15,
+        raio: 24 + sin(current_time / 400) * 2, cor: make_color_rgb(70, 160, 220), forca: _escuro * 0.8, halo: 0.15, sombra: false });
+
+    if (sala_ao_ar_livre() || sala_escura()) with (obj_player) array_push(_r, { x: x + 8, y: y + 8, chao_x: x + 8, chao_y: y + 15,
         raio: 46 + sin(current_time / 160), cor: make_color_rgb(200, 165, 120), forca: _escuro * 0.75, halo: 0, sombra: false });
     return _r;
 }

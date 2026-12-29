@@ -7,16 +7,38 @@ var _dourado = make_color_rgb(255, 220, 140);
 var _cinza   = make_color_rgb(170, 170, 185);
 var _meio    = GUI_W / 2;
 
+// <<< NOVO: tremor da tela: desloca tudo que este evento desenha
+if (tremor > 0) {
+    var _f = tremor / 22 * 6;
+    matrix_set(matrix_world, matrix_build(random_range(-_f, _f), random_range(-_f, _f), 0, 0, 0, 0, 1, 1, 1));
+}
+
 // ---------- CENÁRIO ----------
-// o céu acompanha o ciclo de dia e noite
-var _ceu = ciclo_cores_ceu();
-draw_rectangle_color(0, 0, GUI_W, 190, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
-// <<< NOVO: o chão também escurece à noite
-var _grama1 = ciclo_tingir(make_color_rgb(70, 95, 60)), _grama2 = ciclo_tingir(make_color_rgb(50, 70, 45));
-draw_rectangle_color(0, 190, GUI_W, GUI_H,
-    _grama1, _grama1, _grama2, _grama2, false);
-draw_set_color(ciclo_tingir(make_color_rgb(60, 80, 50)));
-draw_ellipse(_meio - 200, 196, _meio + 200, 262, false);
+if (is_struct(global.retorno) && sala_escura(global.retorno.sala)) {
+    // <<< NOVO: luta dentro da mina: parede de pedra, chão escuro e duas tochas
+    for (var _x = 0; _x < GUI_W; _x += 32) {
+        for (var _y = 0; _y < 192; _y += 32) draw_sprite_part_ext(spr_tiles_masmorra, 0, ((_x * 3 + _y) mod 160 == 0) ? 96 : 80, 4, 16, 12, _x, _y, 2, 2.67, make_color_rgb(96, 88, 128), 1);
+        for (var _y = 192; _y < GUI_H; _y += 32) draw_sprite_part_ext(spr_tiles_masmorra, 0, 16 + ((_x + _y) div 32 mod 3) * 16, 0, 16, 16, _x, _y, 2, 2, make_color_rgb(120, 110, 150), 1);
+    }
+    gpu_set_blendmode(bm_add);
+    for (var i = 0; i < 2; i++) {
+        draw_set_alpha(0.35 + 0.03 * sin(current_time / 130 + i));
+        draw_circle_color(176 + i * 288, 118, 110, make_color_rgb(200, 110, 50), c_black, false);
+    }
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+    for (var i = 0; i < 2; i++) desenhar_canto(spr_tocha, (current_time div 130 + i) mod 3, 160 + i * 288, 104, 2);
+} else {
+    // o céu acompanha o ciclo de dia e noite
+    var _ceu = ciclo_cores_ceu();
+    draw_rectangle_color(0, 0, GUI_W, 190, _ceu[0], _ceu[0], _ceu[1], _ceu[1], false);
+    // <<< NOVO: o chão também escurece à noite
+    var _grama1 = ciclo_tingir(make_color_rgb(70, 95, 60)), _grama2 = ciclo_tingir(make_color_rgb(50, 70, 45));
+    draw_rectangle_color(0, 190, GUI_W, GUI_H,
+        _grama1, _grama1, _grama2, _grama2, false);
+    draw_set_color(ciclo_tingir(make_color_rgb(60, 80, 50)));
+    draw_ellipse(_meio - 200, 196, _meio + 200, 262, false);
+}
 
 // quem está sendo mirado (teclado) e quem está embaixo do mouse
 var _alvos = (estado == "alvo") ? alvos_validos() : [];
@@ -150,7 +172,7 @@ for (var i = 0; i < array_length(numeros); i++) {
 draw_set_alpha(1);
 
 // ---------- PAINEL DE BAIXO ----------
-if (estado == "menu" || estado == "item" || estado == "habilidade" || estado == "alvo" || estado == "fim") desenhar_caixa(132, 266, 508, 352);
+if (estado == "menu" || estado == "conjunto" || estado == "item" || estado == "habilidade" || estado == "alvo" || estado == "fim") desenhar_caixa(132, 266, 508, 352);
 draw_set_halign(fa_left);
 var _dica = "";
 
@@ -175,6 +197,21 @@ if (estado == "menu") {
         case 3: _dica = "Metade do dano e não pode ser derrubado"; break;
         case 4: _dica = cfg.pode_fugir ? "Tentar escapar da luta" : "Não há como fugir desta luta"; break;
     }
+} else if (estado == "conjunto") {
+    // <<< NOVO: a escolha do Ataque em Conjunto
+    for (var i = 0; i < 2; i++) {
+        var _r = comando_rect(i), _sel = (i == conjunto_sel);
+        if (_sel) {
+            draw_set_alpha(0.18 + 0.1 * sin(current_time / 120)); draw_set_color((i == 0) ? make_color_rgb(255, 90, 60) : _dourado);
+            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
+            draw_set_alpha(1);
+        }
+        draw_set_color(_sel ? _dourado : _cinza);
+        texto_ajustado(_r[0] + 20, _r[1] + 1, conjunto_opcoes[i], 146);
+        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
+    }
+    _dica = (conjunto_sel == 0) ? "Todos batem juntos em todos. Depois, os inimigos se levantam"
+                                : atual.nome + " joga de novo e os inimigos continuam caídos";
 } else if (estado == "habilidade") {
     // <<< NOVO: nome à esquerda, custo em Vigor à direita; apagada se não der para usar
     var _azul = make_color_rgb(120, 190, 255);
@@ -273,5 +310,67 @@ if (estado == "fim" && (current_time div 400) mod 2 == 0) {
     draw_set_halign(fa_center);
     draw_text(_meio, 300, "[" + tecla_da_acao("confirmar") + "] continuar");
 }
+draw_set_halign(fa_left);
+draw_set_color(c_white);
+
+// ---------- ANIMAÇÃO DO ATAQUE EM CONJUNTO ----------   // <<< NOVO
+if (estado == "conjunto_anim") {
+    var _nq = array_length(conjunto_quem);
+    var _verm = make_color_rgb(170, 24, 36);
+
+    if (conjunto_t < CONJUNTO_GOLPE) {
+        // 1) faixas inclinadas entram uma por vez, cada uma com um retrato
+        draw_set_alpha(min(0.8, conjunto_t / 10));
+        draw_set_color(c_black);
+        draw_rectangle(0, 0, GUI_W, GUI_H, false);
+        draw_set_alpha(1);
+        var _lf = GUI_W / _nq;                                          // largura de cada faixa
+        for (var i = 0; i < _nq; i++) {
+            var _e = clamp((conjunto_t - i * 6) / 10, 0, 1);
+            if (_e <= 0) continue;
+            _e = 1 - power(1 - _e, 3);                                  // entra rápido e freia
+            var _dy = (1 - _e) * GUI_H * ((i mod 2 == 0) ? -1 : 1);     // uma de cima, outra de baixo
+            var _x1 = i * _lf, _x2 = _x1 + _lf, _inc = 26;
+            draw_set_color((i mod 2 == 0) ? _verm : make_color_rgb(34, 26, 46));
+            draw_primitive_begin(pr_trianglestrip);
+            draw_vertex(_x1 + _inc, 70 + _dy);  draw_vertex(_x2 + _inc - 4, 70 + _dy);
+            draw_vertex(_x1 - _inc, 290 + _dy); draw_vertex(_x2 - _inc - 4, 290 + _dy);
+            draw_primitive_end();
+            var _tam = min(_lf - 36, 144), _cx = (_x1 + _x2) / 2;
+            desenhar_retrato(conjunto_quem[i], _cx - _tam / 2, 180 - _tam / 2 + _dy, _cx + _tam / 2, 180 + _tam / 2 + _dy);
+        }
+        // 2) o título aparece quando todos chegaram
+        var _tt = clamp((conjunto_t - _nq * 6 - 6) / 8, 0, 1);
+        if (_tt > 0) {
+            usar_fonte_titulo();
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            var _s = lerp(1.6, 0.8, _tt);
+            draw_set_alpha(_tt);
+            draw_set_color(c_black);  draw_text_transformed(_meio + 3, 323, "ATAQUE EM CONJUNTO!", _s, _s, 0);
+            draw_set_color(_dourado); draw_text_transformed(_meio, 320, "ATAQUE EM CONJUNTO!", _s, _s, 0);
+            draw_set_alpha(1);
+            draw_set_valign(fa_top);
+            usar_fonte();
+        }
+    } else {
+        // 3) clarão e cortes cruzando os inimigos
+        var _k = (conjunto_t - CONJUNTO_GOLPE) / (CONJUNTO_FIM - CONJUNTO_GOLPE);
+        draw_set_alpha(max(0, 0.75 - _k * 3));
+        draw_set_color(c_white);
+        draw_rectangle(-10, -10, GUI_W + 10, GUI_H + 10, false);
+        draw_set_alpha(1 - _k);
+        for (var i = 0; i < _nq * 2; i++) {
+            var _ang = 25 + i * 137, _cy = 170 + ((i * 53) mod 60) - 30, _cx2 = _meio + ((i * 97) mod 160) - 80;
+            var _comp = 260 * min(1, _k * 5 + 0.3);
+            draw_set_color((i mod 2 == 0) ? c_white : make_color_rgb(255, 150, 110));
+            draw_line_width(_cx2 - lengthdir_x(_comp, _ang), _cy - lengthdir_y(_comp, _ang), _cx2 + lengthdir_x(_comp, _ang), _cy + lengthdir_y(_comp, _ang), 5 * (1 - _k));
+        }
+        draw_set_alpha(1);
+    }
+}
+
+// fim do tremor: volta ao normal para não mexer nas outras telas   // <<< NOVO
+matrix_set(matrix_world, matrix_build_identity());
 draw_set_halign(fa_left);
 draw_set_color(c_white);

@@ -1,11 +1,11 @@
 {
   "$GMObject":"",
-  "%Name":"obj_npc_bram_vila",
+  "%Name":"obj_npc_bram",
   "eventList":[
     {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
-  "name":"obj_npc_bram_vila",
+  "name":"obj_npc_bram",
   "overriddenProperties":[],
   "parent":{
     "name":"NPCs",
