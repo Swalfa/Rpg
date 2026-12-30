@@ -8,6 +8,13 @@ if (!variable_instance_exists(id, "retrato"))       retrato = "";        // nome
 if (!variable_instance_exists(id, "equipamentos"))  equipamentos = "";   // ex: "cota_malha, espada_ferro"
 if (!variable_instance_exists(id, "direcao"))       direcao = DIR.BAIXO;
 if (!variable_instance_exists(id, "sumir_se_flag")) sumir_se_flag = "";
+if (!variable_instance_exists(id, "rotina"))        rotina = "";         // <<< NOVO: nome em global.rotinas (scr_rotina)
+
+// <<< NOVO: usados por quem anda. desl = quanto o desenho ainda está atrás do tile de destino
+rot    = undefined;
+desl_x = 0;
+desl_y = 0;
+anim   = 0;
 
 x = floor(x / TILE) * TILE;
 y = floor(y / TILE) * TILE;

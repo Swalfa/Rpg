@@ -6,4 +6,5 @@ dialogo_id   = "rurik";
 equipamentos = "elmo_ferro, cota_malha, machado_guerra";
 direcao      = DIR.ESQUERDA;
 retrato = "spr_retrato_rurik";
+rotina  = "rurik";     // <<< NOVO: anda pela vila durante o dia (scr_rotina)
 event_inherited();

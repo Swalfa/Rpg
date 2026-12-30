@@ -81,7 +81,7 @@ function posicao_bloqueada(_x, _y) {
 
 // O mapa mudou e o herói do save ficou em cima de algo? Vai para o tile livre mais perto.   // <<< NOVO
 function jogador_desprender() {
-    if (!instance_exists(obj_player) || instance_exists(obj_camp)) return;
+    if (!instance_exists(obj_player)) return;
     var _p = obj_player;
     if (!posicao_bloqueada(_p.x, _p.y)) return;
     for (var _r = 1; _r <= 6; _r++) {                       // anéis cada vez maiores em volta dele
@@ -179,12 +179,10 @@ function usar_fonte() {
 }
 
 function desenhar_caixa(_x1, _y1, _x2, _y2) {
-    draw_set_alpha(0.93);
-    draw_set_color(make_color_rgb(24, 20, 32));
-    draw_roundrect_ext(_x1, _y1, _x2, _y2, 12, 12, false);
+    // <<< NOVO: moldura de verdade (scr_ui). Caixa baixa vira uma placa; o resto, painel com estampa.
+    if (_y2 - _y1 < 46) ui_moldura(UI.PLACA, _x1, _y1, _x2, _y2);
+    else ui_painel(_x1, _y1, _x2, _y2);
     draw_set_alpha(1);
-    draw_set_color(make_color_rgb(214, 182, 120));
-    draw_roundrect_ext(_x1, _y1, _x2, _y2, 12, 12, true);
     draw_set_color(c_white);
 }
 

@@ -9,6 +9,7 @@ aba    = 0;
 foco   = "barra";     // "barra" (escolhendo a aba) ou "conteudo"
 espera = 2;
 tempo  = 0;
+mapa_pronto = false;   // <<< NOVO: o mapa da sala já foi pintado nesta pausa?
 
 // ---------- layout ----------
 px1 = 16;  py1 = 10;  px2 = GUI_W - 16;  py2 = GUI_H - 10;   // painel

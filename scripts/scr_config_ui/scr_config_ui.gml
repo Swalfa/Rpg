@@ -260,20 +260,14 @@ function ConfigUI(_x1, _y1, _x2, _y2) constructor {
             var _r = aba_rect(i);
             var _ativa = (i == aba);
             var _hover = mouse_sobre(_r[0], _r[1], _r[2], _r[3]);
-            if (_ativa) desenhar_caixa(_r[0], _r[1], _r[2], _r[3]);
-            else if (_hover) {
-                draw_set_alpha(0.25); draw_set_color(_dourado);
-                draw_roundrect_ext(_r[0], _r[1], _r[2], _r[3], 10, 10, false);
-                draw_set_alpha(1);
-            }
+            ui_moldura(_ativa ? UI.PLACA : UI.BOTAO, _r[0], _r[1], _r[2], _r[3], 1, (_ativa || _hover) ? c_white : make_color_rgb(190, 180, 205));   // <<< NOVO
             draw_set_halign(fa_center);
             draw_set_color(_ativa ? _dourado : _cinza);
             var _rot = abas[i];
             if (_ativa && linha == 0) _rot = "< " + _rot + " >";
             draw_text((_r[0] + _r[2]) / 2, (_r[1] + _r[3]) / 2, _rot);
         }
-        draw_set_color(make_color_rgb(214, 182, 120));
-        draw_line(x1 + 14, y1 + 38, x2 - 14, y1 + 38);
+        ui_ornamento((x1 + x2) / 2, y1 + 37, x2 - x1 - 30);   // <<< NOVO
 
         var _itens = itens_aba[aba];
         if (aba == 1) {
@@ -300,6 +294,7 @@ function ConfigUI(_x1, _y1, _x2, _y2) constructor {
             var _it = _itens[i];
             var _y  = linha_y(i);
             var _sl = (linha == i + 1);
+            if (_sl) ui_selecao(x1 + 20, _y - passo() / 2, x2 - 20, _y + passo() / 2 - 1);   // <<< NOVO
             draw_set_color(_sl ? _dourado : _cinza);
 
             switch (_it.tipo) {
@@ -309,8 +304,8 @@ function ConfigUI(_x1, _y1, _x2, _y2) constructor {
                     draw_set_halign(fa_center);
                     draw_text((valor_x1() + valor_x2()) / 2, _y, _it.valor());
                     if (_sl) {
-                        draw_text(valor_x1() + 8, _y, "<");
-                        draw_text(valor_x2() - 8, _y, ">");
+                        ui_seta(valor_x1() + 8, _y, -1);
+                        ui_seta(valor_x2() - 8, _y, 1);
                     }
                 break;
 
@@ -322,7 +317,7 @@ function ConfigUI(_x1, _y1, _x2, _y2) constructor {
                     for (var s = 0; s < 2; s++) {
                         var _kx  = col_x(s);
                         var _cel = _sl && col_tecla == s;
-                        if (_cel) desenhar_caixa(_kx - 54, _y - passo() / 2 + 1, _kx + 54, _y + passo() / 2 - 1);
+                        ui_moldura(_cel ? UI.PLACA : UI.BOTAO, _kx - 54, _y - passo() / 2 + 1, _kx + 54, _y + passo() / 2 - 1);   // <<< NOVO
                         draw_set_color(_cel ? _dourado : c_white);
                         draw_text(_kx, _y, (remap && _cel) ? "..." : tecla_nome(_teclas[s]));
                     }
@@ -332,14 +327,15 @@ function ConfigUI(_x1, _y1, _x2, _y2) constructor {
                     draw_set_halign(fa_left);
                     draw_text(x1 + 30, _y, _it.nome);
                     draw_set_halign(fa_center);
-                    if (_sl) desenhar_caixa(pad_x() - 70, _y - passo() / 2 + 1, pad_x() + 70, _y + passo() / 2 - 1);
+                    ui_moldura(_sl ? UI.PLACA : UI.BOTAO, pad_x() - 70, _y - passo() / 2 + 1, pad_x() + 70, _y + passo() / 2 - 1);   // <<< NOVO
                     draw_set_color(_sl ? _dourado : c_white);
                     draw_text(pad_x(), _y, (remap && _sl) ? "..." : pad_botao_nome(global.pad_mapa[$ _it.acao][0]));
                 break;
 
                 case "botao":
                     draw_set_halign(fa_center);
-                    draw_text((x1 + x2) / 2, _y, _sl ? "> " + _it.nome + " <" : _it.nome);
+                    draw_text((x1 + x2) / 2, _y, _it.nome);
+                    if (_sl) { var _lb = string_width(_it.nome) / 2 + 14; ui_seta((x1 + x2) / 2 - _lb, _y, 1); ui_seta((x1 + x2) / 2 + _lb, _y, -1); }
                 break;
             }
         }

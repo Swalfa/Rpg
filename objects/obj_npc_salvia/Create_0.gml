@@ -6,4 +6,5 @@ dialogo_id   = "salvia";
 equipamentos = "manto_arcano";
 direcao      = DIR.BAIXO;
 retrato = "spr_retrato_salvia";
+rotina  = "salvia";     // <<< NOVO: anda pela vila durante o dia (scr_rotina)
 event_inherited();

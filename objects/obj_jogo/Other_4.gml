@@ -8,6 +8,7 @@ surface_resize(application_surface, CAM_W, CAM_H);
 
 if (instance_exists(obj_player) && !instance_exists(obj_sombras)) instance_create_depth(0, 0, 45, obj_sombras);   // <<< NOVO
 jogador_desprender();     // <<< NOVO: save antigo em cima de algo que agora bloqueia?
+rotina_sala_comecar();    // <<< NOVO: moradores vão para o lugar da hora (scr_rotina)
 seguidores_atualizar();   // <<< NOVO: cria quem anda atrás do herói nesta sala
 
 if (instance_exists(obj_player)) {

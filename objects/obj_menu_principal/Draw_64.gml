@@ -6,67 +6,36 @@ var _t       = tempo;
 // =====================================================================
 //  CENÁRIO: céu ao entardecer, estrelas, lua, montanhas e castelo
 // =====================================================================
-draw_rectangle_color(0, 0, GUI_W, 230,
-    make_color_rgb(20, 18, 48), make_color_rgb(20, 18, 48),
-    make_color_rgb(150, 70, 80), make_color_rgb(150, 70, 80), false);
-
+// <<< NOVO: o cenário é uma imagem (spr_fundo_menu, 320x180) no dobro do tamanho; só o que se mexe é código
+desenhar_canto(spr_fundo_menu, 0, 0, 0, 2);
 for (var i = 0; i < array_length(estrelas); i++) {
     var _e = estrelas[i];
-    draw_set_alpha(0.4 + 0.6 * abs(sin(_t / 40 + _e.fase)));
+    if (_e.y > 110 || point_distance(_e.x, _e.y, 516, 64) < 50) continue;   // nem no pôr do sol, nem na frente da lua
+    draw_set_alpha(0.3 + 0.6 * abs(sin(_t / 40 + _e.fase)));
     draw_set_color(c_white);
     draw_rectangle(_e.x, _e.y, _e.x + _e.tam - 1, _e.y + _e.tam - 1, false);
 }
 draw_set_alpha(1);
-
-// lua
-draw_set_color(make_color_rgb(250, 240, 200));
-draw_circle(520, 60, 26, false);
-draw_set_color(make_color_rgb(225, 215, 175));
-draw_circle(512, 54, 5, false);
-draw_circle(530, 70, 3, false);
-
-// montanhas ao fundo
-draw_set_color(make_color_rgb(55, 40, 75));
-draw_triangle(-40, 260, 120, 120, 280, 260, false);
-draw_triangle(160, 260, 330, 105, 500, 260, false);
-draw_triangle(400, 260, 560, 140, 720, 260, false);
-draw_set_color(make_color_rgb(230, 225, 240));   // neve nos picos
-draw_triangle(120, 120, 104, 140, 136, 140, false);
-draw_triangle(330, 105, 312, 126, 348, 126, false);
-
-// colina com castelo
-draw_set_color(make_color_rgb(30, 28, 45));
-draw_ellipse(360, 205, 700, 330, false);
-var _cx = 500, _cy = 205;
-draw_rectangle(_cx - 50, _cy - 30, _cx + 50, _cy + 10, false);           // muralha
-draw_rectangle(_cx - 62, _cy - 60, _cx - 40, _cy + 10, false);           // torre esq.
-draw_rectangle(_cx + 40, _cy - 60, _cx + 62, _cy + 10, false);           // torre dir.
-draw_rectangle(_cx - 12, _cy - 80, _cx + 12, _cy - 20, false);           // torre central
-for (var i = 0; i < 5; i++) {                                            // ameias
-    draw_rectangle(_cx - 50 + i * 22, _cy - 36, _cx - 42 + i * 22, _cy - 30, false);
+// janelas do castelo: um brilho que pulsa, cada uma no seu tempo
+gpu_set_blendmode(bm_add);
+var _janelas = [[500, 171], [437, 183], [565, 183], [467, 199], [535, 199], [419, 223], [583, 223]];
+for (var i = 0; i < array_length(_janelas); i++) {
+    draw_set_alpha(0.45 + 0.2 * sin(_t / 25 + i * 1.7));
+    draw_circle_color(_janelas[i][0], _janelas[i][1], 13, make_color_rgb(190, 110, 40), c_black, false);
 }
-draw_triangle(_cx - 66, _cy - 60, _cx - 36, _cy - 60, _cx - 51, _cy - 82, false);
-draw_triangle(_cx + 36, _cy - 60, _cx + 66, _cy - 60, _cx + 51, _cy - 82, false);
-draw_triangle(_cx - 16, _cy - 80, _cx + 16, _cy - 80, _cx, _cy - 104, false);
-// janelas acesas piscando
-draw_set_color(make_color_rgb(255, 200, 90));
-draw_set_alpha(0.7 + 0.3 * sin(_t / 25));
-draw_rectangle(_cx - 4, _cy - 62, _cx + 3, _cy - 54, false);
-draw_rectangle(_cx - 54, _cy - 46, _cx - 48, _cy - 40, false);
-draw_rectangle(_cx + 48, _cy - 46, _cx + 54, _cy - 40, false);
+gpu_set_blendmode(bm_normal);
 draw_set_alpha(1);
-// bandeira
-draw_set_color(make_color_rgb(190, 50, 50));
+// bandeira na torre mais alta
+draw_set_color(make_color_rgb(208, 60, 60));
 var _ond = sin(_t / 10) * 2;
-draw_triangle(_cx, _cy - 116, _cx, _cy - 106, _cx + 14, _cy - 111 + _ond, false);
-draw_set_color(make_color_rgb(30, 28, 45));
-draw_line(_cx, _cy - 104, _cx, _cy - 118);
-
-// chão
-draw_set_color(make_color_rgb(45, 70, 45));
-draw_rectangle(0, 300, GUI_W, GUI_H, false);
-draw_set_color(make_color_rgb(140, 110, 70));
-draw_rectangle(0, 318, GUI_W, 336, false);
+draw_triangle(502, 88, 502, 100, 522, 94 + _ond, false);
+// vaga-lumes na grama
+for (var i = 0; i < 14; i++) {
+    draw_set_alpha(max(0, sin(_t / 30 + i * 2.3)) * 0.8);
+    draw_set_color(make_color_rgb(230, 255, 150));
+    draw_circle((i * 137 + sin(_t / 60 + i) * 14) mod GUI_W, 296 + (i * 29) mod 56 + cos(_t / 45 + i) * 5, 1, false);
+}
+draw_set_alpha(1);
 
 // aventureiros caminhando
 var _vao = GUI_W + 360;
@@ -89,6 +58,7 @@ draw_text(GUI_W / 2 + 3, _ty + 3, NOME_JOGO);
 draw_set_color(_dourado);
 draw_text(GUI_W / 2, _ty, NOME_JOGO);
 usar_fonte();
+if (_grande) ui_ornamento(GUI_W / 2, _ty + 52, 300);   // <<< NOVO
 if (_grande) {
     draw_set_color(make_color_rgb(235, 225, 210));
     draw_text(GUI_W / 2, _ty + 34, SUBTITULO_JOGO);
@@ -108,13 +78,13 @@ switch (tela) {
         for (var i = 0; i < _n; i++) {
             var _y = 148 + i * 26;                                            // <<< NOVO (26)
             var _escolhido = (i == sel);
+            if (_escolhido) {                                                 // <<< NOVO: placa e setas
+                ui_moldura(UI.PLACA, GUI_W / 2 - 82, _y - 12, GUI_W / 2 + 82, _y + 12);
+                ui_seta(GUI_W / 2 - 71, _y, 1);
+                ui_seta(GUI_W / 2 + 71, _y, -1);
+            }
             draw_set_color(_escolhido ? _dourado : _cinza);
             draw_text(GUI_W / 2, _y, opcoes[i]);
-            if (_escolhido) {
-                var _off = 70 + sin(_t / 8) * 3;
-                draw_text(GUI_W / 2 - _off, _y, ">");
-                draw_text(GUI_W / 2 + _off, _y, "<");
-            }
         }
         draw_set_halign(fa_left);
         draw_set_color(_cinza);
@@ -124,8 +94,8 @@ switch (tela) {
         if (opcoes[sel] == "Continuar" && resumo_save != "") {
             draw_set_halign(fa_center);
             var _ry = 158 + _n * 26;                                          // <<< NOVO: logo abaixo da caixa
-            draw_set_color(c_black);
-            draw_text(GUI_W / 2 + 1, _ry + 1, resumo_save);
+            var _rw = string_width(resumo_save) / 2 + 16;
+            ui_moldura(UI.PLACA, GUI_W / 2 - _rw, _ry - 11, GUI_W / 2 + _rw, _ry + 11);   // <<< NOVO
             draw_set_color(_dourado);
             draw_text(GUI_W / 2, _ry, resumo_save);
         }
@@ -152,8 +122,7 @@ switch (tela) {
     case "teclado":
         // prévia do personagem
         desenhar_caixa(40, 56, 230, 300);
-        draw_set_color(make_color_rgb(20, 16, 28));
-        draw_ellipse(75, 206, 195, 226, false);
+        ui_pedestal(135, 212, 62);                                            // <<< NOVO
         var _giros = [DIR.BAIXO, DIR.ESQUERDA, DIR.CIMA, DIR.DIREITA];
         desenhar_personagem(preview, 135 - 72, 70, _giros[(_t div 90) mod 4], _t / 20, 9);
         draw_set_halign(fa_center);
@@ -168,11 +137,13 @@ switch (tela) {
             var _rot = linhas_criar[i];
             var _y = 74 + i * 22;
             var _s = (i == linha_criar);
+            if (_s) ui_selecao(252, _y - 10, 592, _y + 10);                   // <<< NOVO
             draw_set_color(_s ? _dourado : _cinza);
 
             if (_rot == "Continuar" || _rot == "Voltar") {
                 draw_set_halign(fa_center);
-                draw_text(422, _y, _s ? "> " + _rot + " <" : _rot);
+                draw_text(422, _y, _rot);
+                if (_s) { ui_seta(422 - 48, _y, 1); ui_seta(422 + 48, _y, -1); }
                 continue;
             }
             draw_set_halign(fa_left);
@@ -192,8 +163,8 @@ switch (tela) {
             draw_set_halign(fa_center);
             draw_text(515, _y, _v);
             if (_s && _rot != "Nome") {
-                draw_text(448, _y, "<");
-                draw_text(582, _y, ">");
+                ui_seta(448, _y, -1);
+                ui_seta(582, _y, 1);
             }
 
             // amostra de cor do cabelo
@@ -240,7 +211,7 @@ switch (tela) {
             draw_text(135, 322, "Digite o nome");
             draw_text(135, 338, "Enter: confirmar");
         } else {
-            draw_text(135, 322, "Esq./Dir. ou setas: mudar");
+            texto_ajustado(135, 322, "Esq./Dir. ou setas: mudar", 172);
             draw_text(135, 338, _ok + ": escolher");
         }
     break;
@@ -258,13 +229,13 @@ switch (tela) {
             var _y1  = 86 - (_s ? 6 : 0);
             desenhar_caixa(_x1, _y1, _x1 + 180, _y1 + 214);
             if (_s) {
-                draw_set_color(_dourado);
-                draw_roundrect_ext(_x1 - 2, _y1 - 2, _x1 + 182, _y1 + 216, 14, 14, true);
+                ui_moldura(UI.BRILHO, _x1 - 5, _y1 - 5, _x1 + 185, _y1 + 219);   // <<< NOVO
             }
             draw_set_valign(fa_top);
             draw_set_halign(fa_center);
             draw_set_color(_s ? _dourado : _cinza);
-            draw_text(_x1 + 90, _y1 + 14, _d.nome);
+            draw_text(_x1 + 90, _y1 + 12, _d.nome);
+            ui_ornamento(_x1 + 90, _y1 + 32, 150);                            // <<< NOVO
             draw_set_color(c_white);
             draw_text_ext(_x1 + 90, _y1 + 40, _d.desc, 16, 156);
 

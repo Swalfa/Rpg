@@ -14,7 +14,7 @@
 global.sup_sombra = -1;
 
 // Quem faz sombra. Os filhos entram junto (árvore, casa e poste são filhos de obj_parede).
-global.sombra_objetos = [obj_parede, obj_npc, obj_inimigo_mapa, obj_player, obj_seguidor];
+global.sombra_objetos = [obj_parede, obj_npc, obj_inimigo_mapa, obj_player, obj_seguidor, obj_galinha];
 
 // Para onde vai a sombra do sol ou da lua agora.
 // sx, sy = quanto a sombra anda no chão para cada pixel de altura do objeto.
@@ -66,7 +66,7 @@ function sombras_desenhar() {
         if (x < _vx - 112 || x > _vx + CAM_W + 80 || y < _vy - 80 || y > _vy + CAM_H + 64) continue;   // fora da tela
 
         // <<< NOVO: móvel encostado na parede: só uma faixa escura nos pés
-        if (object_is_ancestor(object_index, obj_movel) && !sala_ao_ar_livre()) {
+        if (object_is_ancestor(object_index, obj_movel) && sala_casa()) {
             draw_set_alpha(0.3);
             draw_rectangle(x + 1 - _vx, y + TILE - 2 - _vy, x + larg * TILE - 2 - _vx, y + TILE + 1 - _vy, false);
             continue;
@@ -77,14 +77,17 @@ function sombras_desenhar() {
         if (object_index == obj_telhado)   { _alt = 64; _larg = 80; _enc = 0.6; }   // casa: sombra mais curta
         else if (object_is_ancestor(object_index, obj_movel)) _larg = larg * TILE;   // <<< NOVO: banco, carroça...
         else if (object_index == obj_tenda) { _alt = 32; _larg = 48; _enc = 0.7; }
-        var _base = y + _alt - 1;
+        // <<< NOVO: NPC andando: a sombra acompanha o desenho, que ainda não chegou no tile
+        var _px = x, _py = y;
+        if (object_is_ancestor(object_index, obj_npc)) { _px += desl_x; _py += desl_y; }
+        var _base = _py + _alt - 1;
 
         // 1) sol ou lua
         if (_ceu.alpha > 0.01) sombra_projetar(_base, _ceu.sx * _enc, _ceu.sy * _enc, _ceu.alpha, _vx, _vy);
 
         // 2) cada luz do chão por perto empurra a sombra para o lado oposto
         if (object_index != obj_telhado) {
-            var _bx = x + _larg / 2;
+            var _bx = _px + _larg / 2;
             for (var i = 0; i < array_length(_luzes); i++) {
                 var _l = _luzes[i];
                 if (!_l.sombra) continue;
@@ -101,7 +104,7 @@ function sombras_desenhar() {
         matrix_set(matrix_world, _normal);
         if (_larg == TILE && object_index != obj_cerca && object_index != obj_parede) {
             draw_set_alpha(0.25);
-            draw_ellipse(x + 2 - _vx, _base - 2 - _vy, x + 12 - _vx, _base + 1 - _vy, false);
+            draw_ellipse(_px + 2 - _vx, _base - 2 - _vy, _px + 12 - _vx, _base + 1 - _vy, false);
         }
     }
 

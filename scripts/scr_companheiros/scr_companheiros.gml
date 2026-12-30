@@ -209,10 +209,14 @@ function laco_recompensa(_id, _stat, _valor) {
 }
 
 // ---------- acampamento ----------
+// Tile da fogueira na rm_acampamento. Mudou ela de lugar na sala? Mude aqui também.   // <<< NOVO
+#macro CAMP_FOGO_X 17
+#macro CAMP_FOGO_Y 12
+
 function acampamento_ir() {
     if (!instance_exists(obj_player)) return;
     global.camp_retorno = { sala: room, x: obj_player.alvo_x, y: obj_player.alvo_y, dir: obj_player.dir };
-    global.retorno      = { sala: asset_get_index("rm_acampamento"), x: 12 * TILE, y: 11 * TILE, dir: DIR.CIMA };
+    global.retorno      = { sala: asset_get_index("rm_acampamento"), x: 11 * TILE, y: 14 * TILE, dir: DIR.DIREITA };
     global.estado       = ESTADO.EXPLORAR;
     room_goto(global.retorno.sala);
 }

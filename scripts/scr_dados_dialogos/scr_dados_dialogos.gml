@@ -393,12 +393,12 @@ function dados_dialogos() {
         camp_intro: {
             inicio: {
                 quem: "narrador",
-                fala: "A noite cai sobre a floresta. Longe da estrada, o grupo encontra uma clareira escondida entre os pinheiros.",
+                fala: "A noite cai. Longe da estrada, a trilha desce entre os pinheiros até uma praia escondida, onde a lua brilha sobre o mar.",
                 ir: "n2"
             },
             n2: {
                 quem: "grupo1",
-                fala: "Aqui está bom. Ninguém vai nos achar entre essas árvores. Deixa que eu acendo o fogo.",
+                fala: "Aqui está bom. Ninguém vai nos achar com a mata de um lado e o mar do outro. Deixa que eu acendo o fogo.",
                 ir: "n3"
             },
             n3: {
@@ -419,7 +419,7 @@ function dados_dialogos() {
             },
             n5: {
                 quem: "narrador",
-                fala: "Este é o acampamento. Aqui você conversa com seus companheiros e fortalece os laços do grupo. A fogueira deixa todos descansarem e recuperarem as forças. Para voltar à aventura, use a trilha ao sul ou o menu de pausa.",
+                fala: "Este é o acampamento. Aqui você conversa com seus companheiros e fortalece os laços do grupo. A fogueira deixa todos descansarem e recuperarem as forças. Para voltar à aventura, use a placa da trilha, a oeste, ou o menu de pausa.",
                 acao: function() { flag_set("camp_intro"); },
                 ir: "fim"
             }
@@ -461,6 +461,7 @@ function dados_dialogos() {
         placa_oeste:   { inicio: { quem: "narrador", fala: "OESTE: vila de Pedra-Funda. LESTE: praça de Campo-Claro.", ir: "fim" } },
         placa_mina:    { inicio: { quem: "narrador", fala: "MINA VELHA. Perigo de desmoronamento. Entre por sua conta.", ir: "fim" } },
         placa_fechada: { inicio: { quem: "narrador", fala: "ESTRADA FECHADA. Um deslizamento cobriu o caminho. Volte outro dia!", ir: "fim" } },
+        placa_fazenda: { inicio: { quem: "narrador", fala: "FAZENDA BOA TERRA. Tobias e Zélia. Feche a porteira por causa das galinhas!", ir: "fim" } },   // <<< NOVO
 
         // =============================================================
         //  SEGUNDA VILA (rm_vila2)   // <<< NOVO
@@ -480,8 +481,8 @@ function dados_dialogos() {
                     { texto: "Bom trabalho aí.", ir: "fim" }
                 ]
             },
-            vila:    { fala: "A praça, a feira do Nilo e o jardim da Sálvia. Não é muito, mas é tudo nosso.", ir: "inicio" },
-            estrada: { fala: "Fechada. Desceu meio morro em cima dela. Até limparem, ninguém passa.", ir: "inicio" }
+            vila:    { fala: "A praça, a feira do Nilo, o jardim da Sálvia e a fazenda, seguindo a estrada para o leste.", ir: "inicio" },
+            estrada: { fala: "Dá para ir até a fazenda. Depois dela desceu meio morro em cima do caminho. Até limparem, ninguém passa.", ir: "inicio" }
         },
 
         nilo: {
@@ -518,13 +519,47 @@ function dados_dialogos() {
                 fala: "Oi! Você é de fora, né? Dá para ver pela bota suja.",
                 opcoes: [
                     { texto: "Alguma novidade na vila?", ir: "novidade" },
-                    { texto: "Você sempre fica perto do poço?", ir: "poco" },
+                    { texto: "O que você tanto faz por aí?", ir: "poco" },
                     { texto: "Tchau!", ir: "fim" }
                 ]
             },
             // prepara a chegada da Kimi, que vai morar aqui
             novidade: { fala: "Tem uma mulher de cabelo preto que vive contando piada sozinha. Dizem que ela lutava num coliseu!", ir: "inicio" },
-            poco:     { fala: "É o melhor lugar! Todo mundo vem buscar água, então eu fico sabendo de tudo primeiro.", ir: "inicio" }
+            poco:     { fala: "Dou a volta na vila inteira! Mas o poço é o melhor lugar: todo mundo busca água e eu sei de tudo primeiro.", ir: "inicio" }
+        },
+
+        // ---------- fazenda ----------   // <<< NOVO
+        tobias: {
+            inicio: {
+                fala: function() { return (global.hora >= 12 && global.hora < 14)
+                    ? "Hora do almoço! Meia hora de sombra e eu volto para a enxada."
+                    : "Opa! Cuidado onde pisa, que aí tem semente nova."; },
+                opcoes: [
+                    { texto: "O que vocês plantam aqui?", ir: "planta" },
+                    { texto: "É muito trabalho?", ir: "trabalho" },
+                    { texto: "Bom trabalho!", ir: "fim" }
+                ]
+            },
+            planta:   { fala: "Trigo, milho e repolho em cima. Cenoura, abóbora e tomate embaixo. As maçãs ficam no pomar, ao sul da vila.", ir: "inicio" },
+            trabalho: { fala: "Eu capino, a Zélia rega. Do nascer ao pôr do sol. Mato não tira folga, e a gente também não.", ir: "inicio" }
+        },
+
+        zelia: {
+            inicio: {
+                fala: "Bom ver gente nova na fazenda! As galinhas também gostaram, só que elas correm.",
+                opcoes: [
+                    { texto: "Quer ajuda para carregar a água?", ir: "ajudar", se: function() { return !flag("zelia_ajudou"); },
+                      reputacao: 5, aprovacao: { lyra: 2, kimi: 2 } },
+                    { texto: "Vocês não têm medo dos monstros?", ir: "monstros" },
+                    { texto: "Até mais.", ir: "fim" }
+                ]
+            },
+            ajudar: {
+                fala: "Que braço bom! Leve estas ervas, nascem sozinhas na beira da cerca.",
+                acao: function() { flag_set("zelia_ajudou"); inv_adicionar("erva_curativa", 2); },
+                ir: "inicio"
+            },
+            monstros: { fala: "Eles não passam da cerca. O Tobias diz que é a cerca. Eu digo que é o espantalho dele, coitado.", ir: "inicio" }
         },
 
         // =============================================================

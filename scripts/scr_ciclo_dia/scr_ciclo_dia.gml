@@ -58,7 +58,7 @@ function ciclo_interpolar(_k) {
 // Luz do ambiente: a cor MULTIPLICA o mapa (branco = não muda nada).   // <<< NOVO
 // escuro: 0 = dia, 1 = noite fechada. É o que acende os postes e as janelas aos poucos.
 function ciclo_luz() {
-    if (instance_exists(obj_camp)) return { cor: make_color_rgb(92, 98, 150), escuro: 1 };   // acampamento: sempre noite
+    if (instance_exists(obj_camp)) return { cor: make_color_rgb(102, 112, 168), escuro: 1 };   // acampamento: sempre noite, com o luar do mar
     if (sala_escura())             return { cor: make_color_rgb(88, 84, 128), escuro: 1 };   // <<< NOVO: masmorra
     if (sala_casa()) {   // <<< NOVO
         var _fora = ciclo_luz_hora();
@@ -144,6 +144,12 @@ function luzes_lista() {
                 raio: 44 + sin(current_time / 400) * 2, cor: make_color_rgb(90, 170, 230), forca: _escuro, halo: 0.25, sombra: false });
         }
     }
+    // <<< NOVO: lampião da praia e cristais da rocha da mina
+    with (obj_lampiao) array_push(_r, { x: x + 11, y: y - 6, chao_x: x + 8, chao_y: y + 15,
+        raio: 50 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro, halo: 0.35, sombra: true });
+    static _cores_cristal = [make_color_rgb(80, 160, 230), make_color_rgb(160, 100, 230), make_color_rgb(80, 210, 150)];
+    with (obj_cristal) array_push(_r, { x: x + 8, y: y + 6, chao_x: x + 8, chao_y: y + 15,
+        raio: 38 + sin(current_time / 600 + x) * 3, cor: _cores_cristal[qual], forca: _escuro * 0.8, halo: 0.2, sombra: false });
     with (obj_veio) if (cheio()) array_push(_r, { x: x + 8, y: y + 8, chao_x: x + 8, chao_y: y + 15,
         raio: 24 + sin(current_time / 400) * 2, cor: make_color_rgb(70, 160, 220), forca: _escuro * 0.8, halo: 0.15, sombra: false });
 
@@ -203,40 +209,13 @@ function ciclo_hud() {
     if (!sala_ao_ar_livre() || !instance_exists(obj_player) || global.estado != ESTADO.EXPLORAR) return;
     usar_fonte();
     var _x2 = GUI_W - 8, _x1 = _x2 - 160, _y1 = 8, _y2 = 30;
-    draw_set_alpha(0.8);
-    draw_set_color(make_color_rgb(24, 20, 32));
-    draw_roundrect_ext(_x1, _y1, _x2, _y2, 8, 8, false);
-    draw_set_alpha(1);
-    draw_set_color(make_color_rgb(214, 182, 120));
-    draw_roundrect_ext(_x1, _y1, _x2, _y2, 8, 8, true);
-
-    // ícone: sol, lua ou sol baixo
-    var _ix = _x1 + 14, _iy = (_y1 + _y2) / 2;
-    switch (ciclo_periodo()) {
-        case "Dia":
-            draw_set_color(make_color_rgb(255, 210, 80));
-            draw_circle(_ix, _iy, 5, false);
-            for (var a = 0; a < 360; a += 45) draw_line(_ix + lengthdir_x(7, a), _iy + lengthdir_y(7, a), _ix + lengthdir_x(9, a), _iy + lengthdir_y(9, a));
-        break;
-        case "Noite":
-            draw_set_color(make_color_rgb(230, 230, 250));
-            draw_circle(_ix, _iy, 6, false);
-            draw_set_color(make_color_rgb(24, 20, 32));
-            draw_circle(_ix + 3, _iy - 2, 5, false);
-        break;
-        default:   // amanhecer / entardecer: sol no horizonte
-            draw_set_color(make_color_rgb(255, 150, 70));
-            draw_circle(_ix, _iy + 2, 6, false);
-            draw_set_color(make_color_rgb(24, 20, 32));
-            draw_rectangle(_ix - 8, _iy + 3, _ix + 8, _iy + 9, false);
-            draw_set_color(make_color_rgb(255, 150, 70));
-            draw_line(_ix - 8, _iy + 3, _ix + 8, _iy + 3);
-        break;
-    }
+    ui_moldura(UI.PLACA, _x1, _y1, _x2, _y2, 0.95);   // <<< NOVO: placa e ícone da hora
+    var _ix = _x1 + 14, _iy = (_y1 + _y2) / 2, _per = ciclo_periodo();
+    ui_icone((_per == "Dia") ? ICONE.SOL : ((_per == "Noite") ? ICONE.LUA : ICONE.POENTE), _ix - 6, _iy - 8);
     draw_set_halign(fa_left);
     draw_set_valign(fa_middle);
     draw_set_color(c_white);
-    draw_text(_x1 + 28, _iy, ciclo_hora_texto() + "  " + ciclo_periodo());
+    draw_text(_x1 + 30, _iy, ciclo_hora_texto() + "  " + ciclo_periodo());
     draw_set_valign(fa_top);
 }
 

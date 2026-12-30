@@ -44,6 +44,8 @@ chars    = 0;        // efeito máquina de escrever
 opcoes   = [];
 escolha  = 0;
 combate_pendente = undefined;
+abre     = 0;        // animação do balão: 0 = fechado, 1 = aberto   // <<< NOVO
+fala_de  = "";       // quem falou por último: o balão só abre de novo quando muda a pessoa
 
 encerrar = function() {
     instance_destroy();

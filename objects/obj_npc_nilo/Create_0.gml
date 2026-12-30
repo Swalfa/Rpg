@@ -6,4 +6,5 @@ dialogo_id   = "nilo";
 equipamentos = "tunica_linho";
 direcao      = DIR.BAIXO;
 retrato = "spr_retrato_nilo";
+rotina  = "nilo";     // <<< NOVO: anda pela vila durante o dia (scr_rotina)
 event_inherited();

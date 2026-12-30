@@ -155,9 +155,9 @@ function emote_desenhar() {
 // =====================================================================
 //  AVISOS no canto da tela ("Lyra aprova", "Reputação +10"...)
 // =====================================================================
-function aviso_mostrar(_texto, _cor = c_white) {
+function aviso_mostrar(_texto, _cor = c_white, _item = "") {   // <<< NOVO: _item = id do item (ou "ouro") desenhado ao lado
     if (!variable_global_exists("avisos")) global.avisos = [];
-    array_push(global.avisos, { texto: _texto, cor: _cor, t: 0 });
+    array_push(global.avisos, { texto: _texto, cor: _cor, item: _item, t: 0 });
     if (array_length(global.avisos) > 5) array_delete(global.avisos, 0, 1);
 }
 
@@ -177,14 +177,18 @@ function avisos_desenhar() {
         var _al = min(1, _a.t / 10, (200 - _a.t) / 25);
         var _x  = 10 - max(0, 10 - _a.t) * 4;
         var _y  = 14 + i * 24;
-        var _w  = string_width(_a.texto) + 20;
-        draw_set_alpha(_al * 0.85);
-        draw_set_color(make_color_rgb(24, 20, 32));
-        draw_roundrect_ext(_x, _y - 10, _x + _w, _y + 10, 8, 8, false);
+        var _w  = string_width(_a.texto) + ((_a.item == "") ? 20 : 40);   // <<< NOVO
+        ui_moldura(UI.PLACA, _x, _y - 11, _x + _w, _y + 11, _al);   // <<< NOVO
         draw_set_alpha(_al);
+        if (_a.item == "") {
+            ui_losango(_x, _y, 5, make_color_rgb(12, 8, 18));
+            ui_losango(_x, _y, 3.5, _a.cor);
+        } else {                                     // <<< NOVO: o item no lugar do losango
+            var _ic = item_icone(_a.item);
+            desenhar_canto(_ic[0], _ic[1], _x + 9, _y - 8);
+        }
         draw_set_color(_a.cor);
-        draw_roundrect_ext(_x, _y - 10, _x + _w, _y + 10, 8, 8, true);
-        draw_text(_x + 10, _y, _a.texto);
+        draw_text(_x + ((_a.item == "") ? 10 : 30), _y, _a.texto);
     }
     draw_set_alpha(1);
     draw_set_valign(fa_top);

@@ -244,9 +244,21 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
         for (var _x = 0; _x < larg; _x += 16) desenhar_canto(spr_grama, 0, _x, _chao - 2);
 
         if (_inf.sala == "rm_acampamento") {
-            for (var i = 0; i < 14; i++) desenhar_canto(spr_arvore, i mod 2, 8 + i * 31 - 8, _chao - 35);
-            desenhar_canto(spr_tenda, 0, 128, _chao - 28);
-            desenhar_canto(spr_tenda, 0, 318, _chao - 28);
+            // <<< NOVO: a praia. Mar atrás, reflexo da lua, areia na frente
+            draw_rectangle_color(0, _chao - 24, larg, _chao, make_color_rgb(43, 123, 168), make_color_rgb(43, 123, 168), make_color_rgb(98, 192, 204), make_color_rgb(98, 192, 204), false);
+            draw_set_color(make_color_rgb(255, 250, 220));
+            for (var i = 0; i < 6; i++) {
+                var _rl = 5 + i * 2 + 3 * sin(tempo / 25 + i * 2);
+                draw_rectangle(230 - _rl, _chao - 23 + i * 4, 230 + _rl, _chao - 23 + i * 4, false);
+            }
+            draw_set_color(make_color_rgb(228, 203, 148));
+            draw_rectangle(0, _chao - 1, larg, alt, false);
+            draw_set_color(make_color_rgb(244, 251, 248));
+            draw_rectangle(0, _chao - 2, larg, _chao - 1, false);
+            desenhar_canto(spr_coqueiro, 0, 100, _chao - 42);
+            desenhar_canto(spr_coqueiro, 1, 376, _chao - 42);
+            desenhar_canto(spr_barraca_acampamento, 0, 136, _chao - 34);
+            desenhar_canto(spr_barraca_acampamento, 1, 324, _chao - 34);
         } else if (_inf.sala == "rm_vila2") {   // <<< NOVO
             desenhar_canto(spr_casa_verde, _noite, 126, _chao - 60);
             desenhar_canto(spr_poco, 0, 206, _chao - 36);
@@ -333,6 +345,8 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
         // fundo: quase preto, com poeira de luz subindo devagar
         draw_set_alpha(1); draw_set_color(make_color_rgb(8, 7, 14));
         draw_rectangle(0, 0, GUI_W, GUI_H, false);
+        ui_estampa(0, 0, GUI_W, GUI_H, 0.7);   // <<< NOVO
+        ui_degrade(0, 0, GUI_W, GUI_H / 2, make_color_rgb(70, 44, 96), 0.35, 0.35, 0, 0);
         draw_set_color(_dourado);
         for (var i = 0; i < 24; i++) {
             draw_set_alpha(0.12 + 0.1 * sin(tempo / 50 + i * 2));
@@ -366,10 +380,9 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
             draw_surface_part_ext(global.sup_slot, 0, 0, larg * 2, alt * 2, _r[0], _r[1], 0.5, 0.5, c_white, _entra);
 
             // filetes em cima e embaixo
+            ui_moldura(UI.FILETE, _r[0] - 3, _r[1] - 3, _r[2] + 3, _r[3] + 3, _entra, merge_color(make_color_rgb(96, 88, 116), c_white, _s));   // <<< NOVO: moldura
             draw_set_alpha(_entra * (0.35 + 0.65 * _s));
             draw_set_color(merge_color(_escuro, _dourado, _s));
-            draw_line(_r[0], _r[1], _r[2], _r[1]);
-            draw_line(_r[0], _r[3], _r[2], _r[3]);
 
             // número, e a marca do slot em uso
             draw_set_halign(fa_center);

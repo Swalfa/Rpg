@@ -133,16 +133,14 @@ function TecladoVirtual(_texto, _max) constructor {
         usar_fonte();
 
         // fundo
-        draw_set_alpha(0.6); draw_set_color(c_black);
-        draw_rectangle(0, 0, GUI_W, GUI_H, false);
-        draw_set_alpha(1);
+        ui_escurecer(0.6);   // <<< NOVO
         desenhar_caixa(ox - 16, _topo, ox + _larg + 16, oy + linhas() * (tecla_h + gap) + 30);
 
         // campo do nome
         draw_set_halign(fa_center); draw_set_valign(fa_middle);
         draw_set_color(_cinza);
         draw_text(_cx, _topo + 14, "Nome do herói");
-        desenhar_caixa(_cx - 120, _topo + 26, _cx + 120, _topo + 48);
+        ui_moldura(UI.QUADRO, _cx - 120, _topo + 25, _cx + 120, _topo + 49);   // <<< NOVO
         draw_set_color(c_white);
         var _cursor = ((current_time div 400) mod 2 == 0) ? "_" : " ";
         draw_text(_cx, _topo + 37, texto + _cursor);
@@ -155,9 +153,7 @@ function TecladoVirtual(_texto, _max) constructor {
                 var _sel = (_l == lin) && ((_l < 4 && _c == col) || (_l == 4 && comando_em(_c) == comando_em(col)));
                 if (_sel) desenhar_caixa(_r[0], _r[1], _r[2], _r[3]);
                 else {
-                    draw_set_alpha(0.5); draw_set_color(make_color_rgb(45, 38, 60));
-                    draw_roundrect_ext(_r[0], _r[1], _r[2], _r[3], 8, 8, false);
-                    draw_set_alpha(1);
+                    ui_moldura(UI.BOTAO, _r[0], _r[1], _r[2], _r[3]);   // <<< NOVO
                 }
                 var _txt = (_l < 4) ? letra(_l, _c) : comandos[comando_em(_c)][0];
                 if (_l == 4 && comandos[comando_em(_c)][2] == "maiusc") _txt = maiusc ? "ABC" : "abc";
@@ -172,7 +168,7 @@ function TecladoVirtual(_texto, _max) constructor {
             ? botao_nome("confirmar") + ": digitar   " + botao_nome("voltar") + ": apagar   " +
               botao_nome("menu") + ": maiúsc.   " + botao_nome("pausa") + ": confirmar"
             : "Clique nas letras ou use as setas  -  Enter: confirmar  -  Esc: cancelar";
-        draw_text(_cx, oy + linhas() * (tecla_h + gap) + 14, _dica);
+        texto_ajustado(_cx, oy + linhas() * (tecla_h + gap) + 11, _dica, _larg + 8);
 
         draw_set_halign(fa_left); draw_set_valign(fa_top);
         draw_set_color(c_white);

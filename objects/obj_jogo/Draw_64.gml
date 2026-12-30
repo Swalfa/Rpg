@@ -6,13 +6,11 @@ ciclo_hud();
 if (aviso_t > 0 && room_get_name(room) != "rm_combate") {
     var _a = min(1, aviso_t / 30, (240 - aviso_t) / 30);
     usar_fonte();
-    draw_set_alpha(_a * 0.85);
-    draw_set_color(make_color_rgb(24, 20, 32));
-    draw_rectangle(0, 40, GUI_W, 96, false);
+    // <<< NOVO: faixa que some dos lados
+    ui_faixa(38, 100, make_color_rgb(33, 22, 44), _a * 0.92);
+    ui_faixa(38, 40, make_color_rgb(214, 172, 104), _a);
+    ui_faixa(98, 100, make_color_rgb(214, 172, 104), _a);
     draw_set_alpha(_a);
-    draw_set_color(make_color_rgb(214, 182, 120));
-    draw_line(0, 40, GUI_W, 40);
-    draw_line(0, 96, GUI_W, 96);
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     draw_set_color(make_color_rgb(200, 190, 170));

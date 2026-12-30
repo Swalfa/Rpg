@@ -80,8 +80,8 @@ for (var i = 0; i < array_length(inimigos); i++) {
     }
 
     if (_e.vivo()) {
-        draw_healthbar(_e.pos_x - 34, _e.pos_y + 8, _e.pos_x + 34, _e.pos_y + 13,
-            _e.vida / _e.stat("vida_max") * 100, c_black, c_red, c_lime, 0, true, true);
+        ui_barra(_e.pos_x - 34, _e.pos_y + 8, _e.pos_x + 34, _e.pos_y + 13,
+            _e.vida / _e.stat("vida_max") * 100, UI_VIDA1, UI_VIDA2);
         // <<< NOVO: bolinhas ao lado da vida: verde = veneno, laranja = defesa quebrada
         if (_e.veneno > 0) { draw_set_color(make_color_rgb(130, 220, 80)); draw_circle(_e.pos_x - 41, _e.pos_y + 10, 3, false); }
         if (_e.quebra > 0) { draw_set_color(make_color_rgb(250, 150, 60)); draw_circle(_e.pos_x + 41, _e.pos_y + 10, 3, false); }
@@ -100,7 +100,7 @@ for (var i = 0; i < array_length(grupo); i++) {
 
     // retrato: apagado se saiu da luta, piscando se levou dano
     draw_set_alpha(_p.vivo() ? (_p.caido ? 0.55 : 1) : 0.25);
-    if (!(_p.flash > 0 && (_p.flash div 2) mod 2 == 0)) desenhar_retrato(_p, _a[0] + 18, _a[1] + 2, _a[2] - 18, _a[1] + 82);
+    if (!(_p.flash > 0 && (_p.flash div 2) mod 2 == 0)) desenhar_retrato(_p, _a[0] + 18, _a[1] + 6, _a[2] - 18, _a[1] + 82);
     draw_set_alpha(1);
 
     // nome e vida
@@ -110,11 +110,9 @@ for (var i = 0; i < array_length(grupo); i++) {
     draw_set_halign(fa_right);
     draw_set_color(_cinza);
     draw_text(_a[2] - 8, _a[1] + 82, string(_p.vida));
-    draw_healthbar(_a[0] + 8, _a[1] + 98, _a[2] - 8, _a[1] + 102, _p.vida / _p.stat("vida_max") * 100,
-        c_black, c_red, c_lime, 0, true, true);
+    ui_barra(_a[0] + 8, _a[1] + 98, _a[2] - 8, _a[1] + 102, _p.vida / _p.stat("vida_max") * 100, UI_VIDA1, UI_VIDA2);
     // <<< NOVO: barra de Vigor (azul)
-    draw_healthbar(_a[0] + 8, _a[1] + 104, _a[2] - 8, _a[1] + 107, _p.vigor / _p.vigor_max() * 100,
-        c_black, make_color_rgb(70, 120, 230), make_color_rgb(90, 180, 255), 0, true, true);
+    ui_barra(_a[0] + 8, _a[1] + 104, _a[2] - 8, _a[1] + 107, _p.vigor / _p.vigor_max() * 100, make_color_rgb(70, 120, 230), make_color_rgb(90, 180, 255));
 
     // <<< NOVO: bolinha verde no canto do quadro = envenenado (o mesmo sinal dos inimigos)
     if (_p.veneno > 0 && _p.vivo()) { draw_set_color(make_color_rgb(130, 220, 80)); draw_circle(_a[2] - 10, _a[1] + 10, 4, false); }
@@ -133,11 +131,7 @@ for (var i = 0; i < array_length(grupo); i++) {
 
     // moldura brilhando: é a vez dele, ou ele é o alvo
     if ((_p == atual || _p == _alvo_atual) && estado != "fim") {
-        draw_set_alpha((_p == _alvo_atual) ? _pulso : 1);
-        draw_set_color(_dourado);
-        draw_roundrect_ext(_a[0] - 2, _a[1] - 2, _a[2] + 2, _a[3] + 2, 14, 14, true);
-        draw_roundrect_ext(_a[0] - 1, _a[1] - 1, _a[2] + 1, _a[3] + 1, 14, 14, true);
-        draw_set_alpha(1);
+        ui_moldura(UI.BRILHO, _a[0] - 4, _a[1] - 4, _a[2] + 4, _a[3] + 4, (_p == _alvo_atual) ? _pulso : 0.85 + 0.15 * sin(current_time / 200));   // <<< NOVO
     }
 }
 
@@ -146,7 +140,8 @@ draw_set_halign(fa_left);
 var _texto = mensagem;
 if (estado == "habilidade") _texto = "Habilidades de " + atual.nome + "     Vigor " + string(atual.vigor) + "/" + string(atual.vigor_max());   // <<< NOVO
 var _alt = max(28, string_height_ext(_texto, 18, 352) + 12);
-desenhar_caixa(132, 8, 508, 8 + _alt);
+ui_moldura(UI.PLACA, 132, 8, 508, 8 + _alt);   // <<< NOVO
+draw_set_color(c_white);
 draw_text_ext(144, 14, _texto, 18, 352);
 
 // ---------- SETA E DICA DO ALVO ----------
@@ -157,7 +152,11 @@ for (var i = 0; i < array_length(_alvos); i++) {                 // <<< NOVO: um
     var _bx = _al.pos_x;
     var _by = _al.pos_y - _al.tam * (_al.caido ? 0.9 : 1) - 14 + sin(current_time / 120) * 3;
     draw_set_color(_dourado);
+    draw_set_color(make_color_rgb(12, 8, 18));
+    draw_triangle(_bx - 11, _by - 2, _bx + 11, _by - 2, _bx, _by + 13, false);   // <<< NOVO: contorno
+    draw_set_color(_dourado);
     draw_triangle(_bx - 8, _by, _bx + 8, _by, _bx, _by + 10, false);
+    ui_losango(_bx, _by + 3, 2.5, make_color_rgb(208, 72, 60));
 }
 
 // números de dano / cura
@@ -181,13 +180,13 @@ if (estado == "menu") {
         var _r = comando_rect(i), _sel = (i == menu_sel);
         var _txt = menu_opcoes[i];
         if (_sel) {
-            draw_set_alpha(0.18); draw_set_color(_dourado);
-            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
-            draw_set_alpha(1);
+            ui_selecao(_r[0], _r[1], _r[2], _r[3]);   // <<< NOVO
         }
         draw_set_color(_sel ? _dourado : _cinza);
-        draw_text(_r[0] + 20, _r[1] + 1, _txt);
-        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
+        var _ic = [ICONE.ESPADA, ICONE.HABILIDADE, ICONE.MOCHILA, ICONE.ESCUDO, ICONE.BOTA];   // <<< NOVO
+        ui_icone(_ic[i], _r[0] + 20, _r[1] + 1);
+        draw_text(_r[0] + 42, _r[1] + 1, _txt);
+        if (_sel) ui_cursor(_r[0] + 7, _r[1] + 1);
     }
     switch (menu_sel) {
         case 0: _dica = "Golpe de " + golpe_nome(atual.tipo_ataque()); break;
@@ -202,13 +201,11 @@ if (estado == "menu") {
     for (var i = 0; i < 2; i++) {
         var _r = comando_rect(i), _sel = (i == conjunto_sel);
         if (_sel) {
-            draw_set_alpha(0.18 + 0.1 * sin(current_time / 120)); draw_set_color((i == 0) ? make_color_rgb(255, 90, 60) : _dourado);
-            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
-            draw_set_alpha(1);
+            ui_selecao(_r[0], _r[1], _r[2], _r[3], (i == 0) ? make_color_rgb(255, 90, 60) : _dourado);   // <<< NOVO
         }
         draw_set_color(_sel ? _dourado : _cinza);
         texto_ajustado(_r[0] + 20, _r[1] + 1, conjunto_opcoes[i], 146);
-        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
+        if (_sel) ui_cursor(_r[0] + 7, _r[1] + 1);
     }
     _dica = (conjunto_sel == 0) ? "Todos batem juntos em todos. Depois, os inimigos se levantam"
                                 : atual.nome + " joga de novo e os inimigos continuam caídos";
@@ -221,14 +218,13 @@ if (estado == "menu") {
         var _hb = global.habilidades[$ hab_lista[i]];
         var _pode = (habilidade_impedida(_hb) == "");
         if (_sel) {
-            draw_set_alpha(0.18); draw_set_color(_dourado);
-            draw_rectangle(_r[0], _r[1], _r[2], _r[3], false);
-            draw_set_alpha(1);
+            ui_selecao(_r[0], _r[1], _r[2], _r[3]);   // <<< NOVO
         }
         draw_set_alpha(_pode ? 1 : 0.45);
         draw_set_color(_sel ? _dourado : _cinza);
-        if (_sel) draw_text(_r[0] + 5, _r[1] + 1, ">");
-        texto_ajustado(_r[0] + 17, _r[1] + 1, _hb.nome, 134);
+        if (_sel) ui_cursor(_r[0] + 7, _r[1] + 1);
+        texto_ajustado(_r[0] + 19, _r[1] + 1, _hb.nome, 118);
+        ui_icone(ICONE.VIGOR, _r[2] - 34, _r[1] + 1);   // <<< NOVO
         draw_set_halign(fa_right);
         draw_set_color(_azul);
         draw_text(_r[2] - 5, _r[1] + 1, string(_hb.custo));
@@ -243,9 +239,11 @@ if (estado == "menu") {
     var _pag = (item_sel div 6) * 6;
     for (var i = _pag; i < min(_pag + 6, array_length(item_lista)); i++) {
         var _r = item_rect(i), _sel = (i == item_sel), _id = item_lista[i];
+        if (_sel) { ui_selecao(_r[0], _r[1], _r[2], _r[3]); ui_cursor(_r[0] + 7, _r[1] + 1); }   // <<< NOVO
         draw_set_color(_sel ? _dourado : _cinza);
-        draw_text(_r[0] + 20, _r[1] + 1, global.itens[$ _id].nome + " x" + string(inv_contar(_id)));
-        if (_sel) draw_text(_r[0] + 6, _r[1] + 1, ">");
+        var _ico = item_icone(_id);                                     // <<< NOVO
+        desenhar_canto(_ico[0], _ico[1], _r[0] + 20, _r[1] + 1);
+        texto_ajustado(_r[0] + 42, _r[1] + 1, global.itens[$ _id].nome + " x" + string(inv_contar(_id)), 126);
     }
     _dica = global.itens[$ item_lista[item_sel]].desc;
 } else if (_todos) {
@@ -282,6 +280,9 @@ if (estado == "mensagem" && turno_extra) {
     draw_set_halign(fa_center);
     if (global.fonte_titulo != -1) draw_set_font(global.fonte_titulo);
     var _yt = 284 + sin(current_time / 100) * 2;
+    ui_faixa(278, 332, make_color_rgb(40, 12, 24), 0.85, 480);   // <<< NOVO
+    ui_faixa(278, 279, _dourado, 0.9, 480);
+    ui_faixa(331, 332, _dourado, 0.9, 480);
     draw_set_color(c_black);   draw_text(_meio + 2, _yt + 2, "TURNO EXTRA!");
     draw_set_color((atual.lado == "grupo") ? _dourado : make_color_rgb(235, 90, 80));
     draw_text(_meio, _yt, "TURNO EXTRA!");
@@ -299,7 +300,7 @@ if (hover_combatente != undefined && estado == "menu") {
     var _th = (_l3 == "") ? 42 : 60;
     var _tx = clamp(mouse_gui_x() + 14, 4, GUI_W - _tw - 4);
     var _ty = clamp(mouse_gui_y() - _th - 8, 4, GUI_H - _th - 4);
-    desenhar_caixa(_tx, _ty, _tx + _tw, _ty + _th);
+    ui_moldura(UI.PLACA, _tx, _ty, _tx + _tw, _ty + _th);   // <<< NOVO
     draw_set_color(c_white);   draw_text(_tx + 10, _ty + 5, _l1);
     draw_set_color(_cinza);    draw_text(_tx + 10, _ty + 23, _l2);
     draw_set_color(_dourado);  draw_text(_tx + 10, _ty + 41, _l3);

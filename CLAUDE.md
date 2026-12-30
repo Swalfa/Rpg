@@ -39,8 +39,8 @@
 - **Origem dos sprites: sempre Middle Centre** (pedido do Pedro). O `x, y` dos objetos continua sendo o **canto superior esquerdo do tile** (colisão, portas e saves dependem disso). Para desenhar, use `desenhar_canto(spr, frame, x, y, escala)` (`scr_desenho`), que compensa a origem; `draw_sprite` direto sai deslocado meio sprite.
 - **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
 - **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila), `rm_vila2` (segunda vila, "Campo-Claro", **nome provisório**).
-  - **Caminho:** saída leste da `rm_vila` (tile 39,10) <-> entrada oeste da `rm_vila2` (tile 0,10), com `obj_porta` invisível. A passagem só abre depois de resolver o bandido (`flag_req` aceita várias flags, `"a|b|c"`, basta uma), porque dá para contornar o muro pelo mato. O leste da `rm_vila2` está fechado (deslizamento), reservado para o futuro.
-  - **Moradores da `rm_vila2`:** Rurik (vigia), Nilo (feirante, futura loja), Sálvia (herborista), Brasa (dá a pista da Kimi).
+  - **Caminho:** saída leste da `rm_vila` (tile 39,10) <-> entrada oeste da `rm_vila2` (tile 0,10), com `obj_porta` invisível. A passagem só abre depois de resolver o bandido (`flag_req` aceita várias flags, `"a|b|c"`, basta uma), porque dá para contornar o muro pelo mato. O leste da `rm_vila2` vai até a fazenda; depois dela está fechado (deslizamento), reservado para o futuro.
+  - **Moradores da `rm_vila2`:** Rurik (vigia), Nilo (feirante, futura loja), Sálvia (herborista), Brasa (dá a pista da Kimi), Tobias e Zélia (fazendeiros).
   - **Casa de outra cor:** `casa_tipo = "verde"` no Creation Code do telhado do canto usa `spr_casa_verde`; outra cor = `spr_casa_<cor>`.
   - **Placas:** `obj_placa_trilha` com `dialogo_id` no Creation Code.
   - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
@@ -129,15 +129,30 @@
 - **Memória:** flags `"bau_" + id_bau` e `"item_" + id_item`. Sem id, usa sala e tile: mudar de lugar um que já foi aberto faz ele voltar cheio.
 - **Baú:** "confirmar" de frente. **Item no chão:** só passar por cima. Os dois são tratados no Step do `obj_player`.
 - **Onde estão:** baús em `rm_casa_vila` (10,3), `rm_vila` (5,1) e (37,13), `rm_vila2` (16,1) e (33,17, trancado).
-- **Sprites:** `spr_bau` (3 frames) e `spr_itens_chao` (ouro, poção, erva, embrulho). Sons opcionais: `snd_bau`, `snd_item`.
+- **Sprites:** `spr_bau` (3 frames) e `spr_itens_chao` (ouro, poção, erva, embrulho e um por `SLOT`). Sons opcionais: `snd_bau`, `snd_item`.
 
 ### Vilas (detalhes)
 - **Chão** (`ts_vila`), uma camada por cima da outra: `Map` (grama e manchas de tom), `Estrada` (terra e horta), `Calcada` (pedra) e `Detalhes` (flores, cogumelos...). Lagos e muros ficam na `Colisao`, porque bloqueiam.
 - **Bordas:** cada terreno tem 15 tiles de borda, um para cada combinação de cantos. A ordem está em `spr_tiles_vila`.
-- **Casas:** `casa_tipo` = `verde`, `azul`, `palha` ou `forja` no Creation Code do telhado do canto; sem nada, vermelha. A janela e a porta ficam sempre no mesmo lugar do sprite 80x64 (a luz depende disso).
+- **Casas:** `casa_tipo` = `verde`, `azul`, `palha`, `celeiro` ou `forja` no Creation Code do telhado do canto; sem nada, vermelha. A janela e a porta ficam sempre no mesmo lugar do sprite 80x64 (a luz depende disso).
 - **Coisas da rua** (filhas de `obj_movel`): `obj_banco_praca`, `obj_canteiro`, `obj_arbusto`, `obj_arbusto_flor`, `obj_rocha`, `obj_feno`, `obj_lenha`, `obj_carroca`, `obj_espantalho`.
 - **Árvores** 32x40: o tipo depende da posição; ficam transparentes com o herói atrás. `obj_cerca` se vira sozinha conforme as vizinhas.
 - `jogador_desprender()` tira o herói de um save antigo de cima de algo que passou a bloquear.
+
+### Rotina dos moradores e fazenda (detalhes)
+- **`scr_rotina`:** `global.rotinas` diz o que cada morador faz (`casa`, `periodos` com hora e `paradas`). Para um NPC andar: `rotina = "<nome>"` no Create e uma entrada lá. `parada(x, y, dir, segundos, faz)`; `lavoura(x1, y1, x2, y2, segundos, faz)` sorteia uma planta da área. `faz` = `""`, `"enxada"` ou `"regar"`.
+- **Posição:** o `x, y` do NPC já é o tile de destino; `desl_x`/`desl_y` são só do desenho. Fora dos períodos ele entra em casa: `visible = false` e fora do mapa.
+- **Quem anda:** Rurik, Nilo, Sálvia, Brasa, Tobias e Zélia (`rm_vila2`). Os da `rm_vila` ficam parados, porque todos têm função.
+- **Mudou algo de lugar na sala?** Confira se as paradas continuam em tile livre. A grade de caminhos é montada no início da sala (`rotina_sala_comecar()`).
+- **Fazenda** (leste da `rm_vila2`, agora 56x27): casa de palha, celeiro (`casa_tipo = "celeiro"`), quatro plantações, pomar ao sul. A estrada continua fechada depois dela, em (53,10).
+- **Desenhos trocados** (pedido do Pedro, os antigos eram grandes demais): `obj_lenha` é um toco com machado e `obj_caixote` são sacos de grãos. Enfeite pequeno deve caber em 16x16.
+- **Planta nova:** filho de `obj_plantacao` + sprite 16x24, sem código. Não bloqueia. `obj_terra_molhada` é a mancha de quem rega; `obj_galinha` é só enfeite.
+
+### Acampamento na praia (detalhes)
+- **Sala** 40x26: mata ao norte, areia, mar ao sul (`ts_praia`), píer em (29-30, 15-23). Sempre noite. Sai pela placa em (9,13).
+- **Fogueira:** `CAMP_FOGO_X`/`CAMP_FOGO_Y` (`scr_companheiros`). Os lugares de cada um no `obj_camp` são contados a partir dela.
+- **Mar:** tiles na `Colisao` (bloqueiam). Embaixo do píer a água fica na camada `Agua`, que não bloqueia. `obj_mar` só desenha o movimento (espuma, ondas, reflexo da lua).
+- **Coisas da praia:** `obj_coqueiro`, `obj_barco`, `obj_rede`, `obj_tronco_praia`, `obj_rocha_mar`, `obj_panela`, `obj_lampiao` (tem luz).
 
 ### Interiores (detalhes)
 - **Parede de frente:** 2 tiles (cima e baixo). Dos lados e embaixo aparece só o topo dela; em volta fica o jardim escurecido, em vez de preto (pedido do Pedro).
@@ -161,7 +176,24 @@
 - **`obj_veio`:** dá `quantidade` de `minerio` e enche de novo no dia seguinte (a flag guarda o dia).
 - **`obj_gatilho`:** conversa automática, uma vez só (`dialogo_id`, `com_quem`, `raio`).
 - **Sala escura:** acrescentar em `global.salas_escuras` (`scr_ciclo_dia`); a luz vem de `obj_tocha` e da lanterna.
-- **Tileset `ts_masmorra`:** 1-3 piso, 4 topo da rocha, 5-6 parede de frente, 7 escuro.
+- **Tileset `ts_masmorra`:** 1-3 piso, 4 topo da parede, 5-6 parede de frente, 7 escuro, 8-23 rocha (desenho de 4x4 tiles que se repete), 24-38 sombra por cantos, 39-42 detalhes, 43-52 paredes (pares alto/baixo: lisa, musgo, rachada, coluna, buraco), 53 sombra no pé da parede, 54 em diante o topo com as bordas.
+- **Parede da mina:** tem 2 tiles de altura (alto e baixo, os dois na `Colisao`). A camada `SombraParede` escurece o chão embaixo dela.
+- **Fundo da mina** (em vez de preto): camadas `Fundo`, `FundoDetalhes` e `FundoSombra`, embaixo do `Piso`. `obj_cristal` enfeita a rocha e tem luz própria.
+
+### Interface (detalhes)
+- **Peças em `scr_ui`**; toda tela usa elas (não desenhar caixa, barra ou ">" à mão): `ui_moldura(UI.x, ...)`, `ui_painel`, `ui_barra`, `ui_selecao`, `ui_cursor`, `ui_seta`, `ui_icone(ICONE.x, ...)`, `ui_secao`, `ui_ornamento`, `ui_faixa`, `ui_escurecer`, `ui_pedestal`.
+- `desenhar_caixa` continua valendo: altura menor que 46 vira placa; o resto, painel.
+- **Molduras** (`spr_ui_painel`, 48x48 cada, lado a lado): PAINEL, PLACA (escolhido), BOTAO (não escolhido), QUADRO (fundo para retrato), BRILHO (destaque), FILETE (só a borda).
+- **Ícone novo:** acrescentar no fim do `spr_ui_icones` (16x16 cada, lado a lado) e no fim do enum `ICONE`.
+- **Desenho dos itens:** `item_desenhar(id, x, y, escala)` (`scr_tesouros`) usa o `spr_ui_itens` (24x24 cada, lado a lado). Item novo: desenho no fim da tira, **antes do embrulho** (o último), e o id na mesma posição em `item_quadro()`. Sem isso, aparece o embrulho. Os `spr_eq_*` são só para vestir NPCs.
+- **Itens no chão:** `spr_itens_chao` (16x16): ouro, poção, erva, embrulho e um por `SLOT`. `aviso_mostrar(texto, cor, id_do_item)` mostra o item no aviso.
+- **Balão de fala** (pergaminho): `ui_balao`, `ui_fita` e `fala_cor` no fim do `scr_ui`. Narrador e placas usam o rolo, sem rabicho. Companheiro novo: acrescentar a cor dele em `fala_cor()`; os outros NPCs ganham uma cor pelo nome. Cabem **4 linhas** por fala; com mais que isso a letra diminui. Texto no papel usa `BALAO_TINTA`.
+- **Menu principal:** cenário em `spr_fundo_menu` (320x180, desenhado em dobro); as posições das janelas do castelo estão no Draw GUI.
+
+### Mapa da pausa (detalhes)
+- **`scr_mapa`:** `mapa_preparar()` pinta a sala numa surface uma vez, ao abrir a aba; `mapa_desenhar()` põe por cima pessoas, perigos, saídas e o herói. Sala nova aparece sozinha.
+- **Chão:** `mapa_chao()` lê as camadas de tiles (`Colisao`, `Calcada`, `Estrada`, `Areia`, `Pier`, `Piso`) e o `obj_mato`. Dentro de casa usa o próprio desenho dos móveis.
+- **Objeto novo no mapa:** uma linha em `mapa_carimbo_de()`; o desenho vai no fim do `spr_mapa_carimbos` (24x24 cada) e do enum `CARIMBO`. Casa de outra cor: no fim do `spr_mapa_casas` (48x40) e da lista em `mapa_preparar()`.
 
 ## Arte (pixel art)
 - O Pedro importou o **pacote v2 "estilo moderno"**:
@@ -171,7 +203,7 @@
   - `anim += 0.25` por frame andando (2 desenhos por tile).
 - **Padrão da Kimi (pedido do Pedro):** todos os corpos e inimigos 16x16 seguem o estilo dela: contorno escuro contínuo, cabeça arredondada, cabelo com brilho, roupa com gola e cinto. Ao andar, os quadros 1 e 3 sobem 1 px **sem cortar o topo da cabeça**.
 - **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior` (todos importados).
-- **Pasta `Tilesets`** (Asset Browser): os tilesets (`Acampamento`, `ts_interior`, `ts_masmorra`, `ts_vila`); as imagens deles ficam em `Tilesets/Imagens`. Tileset novo vai para lá.
+- **Pasta `Tilesets`** (Asset Browser): os tilesets (`Acampamento`, `ts_interior`, `ts_masmorra`, `ts_praia`, `ts_vila`); as imagens deles ficam em `Tilesets/Imagens`. Tileset novo vai para lá.
 - **Tileset de interiores:** `ts_interior` (8 por linha). O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1, 2, 7 piso de madeira; 3, 4, 8 piso de pedra; 9-12 piso com a sombra da parede; 13-16 jardim; 17-18 moita; 19-20 caminho; depois as paredes da casa e as da forja (cima, baixo, cantos, topo e vão da porta).
 
 ## Mudanças que o Pedro fez por conta própria
@@ -185,7 +217,7 @@
   1. **loja** (hoje o ouro só é gasto em diálogos);
   2. diário de missões (aba na pausa, usando flags);
   3. interiores (casas da `rm_vila2`, porão); `rm_casa_vila` serve de modelo;
-  4. rotina dos NPCs pelo dia/noite;
+  4. rotina dos NPCs pelo dia/noite (**pronta** na `rm_vila2`: `scr_rotina`);
   5. som no texto do diálogo (o letra por letra já existe);
   6. tremer a tela no combate (piscar e números de dano já existem);
   7. sons e música (as portas já procuram `snd_porta`, `snd_grade`, `snd_porta_trancada`, `snd_destrancar`).
