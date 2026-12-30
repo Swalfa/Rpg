@@ -49,14 +49,16 @@ for (var i = 0; i < array_length(desfile); i++) {
 // =====================================================================
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
-var _grande = (tela == "principal" || tela == "creditos");
+var _grande = (tela == "principal");   // <<< NOVO
 if (tela == "slots") _grande = false;                    // <<< NOVO: título pequeno na tela de slots
 var _ty = _grande ? 64 + sin(_t / 50) * 3 : 28;
-usar_fonte_titulo();
-draw_set_color(make_color_rgb(40, 20, 10));
-draw_text(GUI_W / 2 + 3, _ty + 3, NOME_JOGO);
-draw_set_color(_dourado);
-draw_text(GUI_W / 2, _ty, NOME_JOGO);
+if (tela != "creditos") {   // <<< NOVO: nos créditos o título atrapalhava a leitura dos nomes
+    usar_fonte_titulo();
+    draw_set_color(make_color_rgb(40, 20, 10));
+    draw_text(GUI_W / 2 + 3, _ty + 3, NOME_JOGO);
+    draw_set_color(_dourado);
+    draw_text(GUI_W / 2, _ty, NOME_JOGO);
+}
 usar_fonte();
 if (_grande) ui_ornamento(GUI_W / 2, _ty + 52, 300);   // <<< NOVO
 if (_grande) {
@@ -293,6 +295,8 @@ switch (tela) {
         for (var i = 0; i < array_length(creditos); i++) {
             var _y = creditos_y + i * 22;
             if (_y < -20 || _y > GUI_H + 20) continue;
+            // <<< NOVO: aparece aos poucos embaixo (antes do aviso) e some aos poucos em cima
+            draw_set_alpha(clamp((GUI_H - 32 - _y) / 30, 0, 1) * clamp(_y / 30, 0, 1));
             var _linha = creditos[i];
             if (string_char_at(_linha, 1) == "#") {
                 draw_set_color(_dourado);
@@ -302,6 +306,7 @@ switch (tela) {
                 draw_text(GUI_W / 2, _y, _linha);
             }
         }
+        draw_set_alpha(1);   // <<< NOVO
         draw_set_color(_cinza);
         draw_text(GUI_W / 2, GUI_H - 12, "Segure " + _ok + " ou o mouse para acelerar  -  " + _vol + " para voltar");
     break;
