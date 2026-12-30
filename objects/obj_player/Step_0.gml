@@ -61,6 +61,12 @@ if (!movendo) {
         if (_veio != noone) { _veio.minerar(); exit; }                                           // <<< NOVO
 
         var _npc = instancia_no_tile(obj_npc, x + _vet[0] * TILE, y + _vet[1] * TILE);
+        // <<< NOVO: balcão na frente? Fala com quem está do outro lado dele
+        if (_npc == noone) {
+            var _fx = x + _vet[0] * TILE, _fy = y + _vet[1] * TILE, _tem = false;
+            with (obj_balcao) if (_fy == y && _fx >= x && _fx < x + larg * TILE) _tem = true;
+            if (_tem) _npc = instancia_no_tile(obj_npc, _fx + _vet[0] * TILE, _fy + _vet[1] * TILE);
+        }
         if (_npc != noone) { _npc.conversar(id); exit; }
     }
 

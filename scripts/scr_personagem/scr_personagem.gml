@@ -24,7 +24,19 @@ function Personagem(_nome, _raca) constructor {
     classe     = "";
     comp       = "";     // id do companheiro ("lyra", "mira", "kimi"); "" = herói
     cor_cabelo = undefined;
-    tom_pele   = 0;      // -1 mais clara | 0 padrão | 1 mais escura
+    tom_pele   = 0;      // de -2 (mais clara) a 2 (mais escura); 10 em diante = fantasia   // <<< NOVO
+    // <<< NOVO: o resto do visual (listas e desenho no scr_aparencia); "" ou undefined = padrão
+    penteado   = "";
+    barba      = "";
+    cor_olhos  = undefined;
+    marca      = "";
+    altura     = "";
+    roupa      = "";
+    cor_roupa  = undefined;
+    cor_detalhe   = undefined;
+    chapeu        = "";
+    acessorio     = "";
+    cor_acessorio = undefined;
 
     // usados no combate
     defendendo = false;

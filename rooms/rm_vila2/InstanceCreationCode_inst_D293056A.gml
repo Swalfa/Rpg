@@ -1,3 +1,3 @@
-// Escondido atrás da casa verde do norte
-itens = ["pocao_vida"];
+// Escondido atrás da farmácia
+itens = ["pocao_vida", "erva_curativa"];
 ouro  = 20;

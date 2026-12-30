@@ -179,7 +179,7 @@ function mapa_preparar(_larg, _alt) {
         var _fx = x + TILE / 2, _fy = y + TILE;
         if (_obj == obj_telhado) {
             if (instancia_no_tile(obj_telhado, x - TILE, y) != noone || instancia_no_tile(obj_telhado, x, y - TILE) != noone) continue;
-            var _q = max(0, array_get_index(["casa", "verde", "azul", "palha", "forja", "celeiro"], variable_instance_exists(id, "casa_tipo") ? casa_tipo : "casa"));
+            var _q = max(0, array_get_index(["casa", "verde", "azul", "palha", "forja", "celeiro", "farmacia"], variable_instance_exists(id, "casa_tipo") ? casa_tipo : "casa"));
             array_push(_lista, { t: "casa", n: _q, x: x + TILE * 2.5, y: y + TILE * 4 });
         } else if (_obj == obj_tenda) {
             if (instancia_no_tile(obj_tenda, x - TILE, y) != noone || instancia_no_tile(obj_tenda, x, y - TILE) != noone) continue;

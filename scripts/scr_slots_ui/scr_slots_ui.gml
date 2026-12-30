@@ -195,11 +195,17 @@ function SlotsUI(_modo, _pode_novo = false) constructor {
         var _noite = (_luz.escuro > 0.3);
         draw_set_alpha(1);
 
-        if (_inf.sala == "rm_casa_vila") {
+        if (_inf.sala == "rm_casa_vila" || _inf.sala == "rm_farmacia") {
             for (var _x = 0; _x < larg; _x += 16) {
                 draw_sprite_part(spr_tiles_interior, 0, 80, 0, 16, 16, _x, _chao - 16);   // <<< NOVO: parede de baixo e de cima
                 for (var _y = _chao - 32; _y > -16; _y -= 16) draw_sprite_part(spr_tiles_interior, 0, 96, 0, 16, 16, _x, _y);
                 draw_sprite_part(spr_tiles_interior, 0, 16 + ((_x div 16) mod 2) * 16, 0, 16, 16, _x, _chao);
+            }
+            if (_inf.sala == "rm_farmacia") {   // <<< NOVO
+                desenhar_canto(spr_movel_estante_frascos, 0, 142, _chao - 38);
+                desenhar_canto(spr_movel_gaveteiro, 0, 306, _chao - 36);
+                desenhar_canto(spr_movel_cesto_ervas, 0, 344, _chao - 14);
+                return;
             }
             desenhar_canto(spr_movel_lareira, (tempo div 8) mod 3, 306, _chao - 42);   // <<< NOVO
             desenhar_canto(spr_movel_vaso, 0, 344, _chao - 24);

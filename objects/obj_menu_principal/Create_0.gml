@@ -36,15 +36,13 @@ cfg_ui = new ConfigUI(50, 56, GUI_W - 50, 352);
 //  CRIAÇÃO DE PERSONAGEM
 // =====================================================================
 lista_racas  = ["humano", "elfo", "anao", "orc", "tiefling", "halfling"];
-cores_cabelo = [undefined,
-    make_color_rgb(30, 25, 25),  make_color_rgb(95, 60, 35),  make_color_rgb(230, 205, 120),
-    make_color_rgb(175, 60, 30), make_color_rgb(225, 225, 230), make_color_rgb(70, 90, 175),
-    make_color_rgb(60, 140, 80)];
-nomes_cabelo = ["Padrão da raça", "Preto", "Castanho", "Loiro", "Ruivo", "Branco", "Azul", "Verde"];
-nomes_pele   = ["Mais clara", "Padrão", "Mais escura"];
-linhas_criar = ["Nome", "Raça", "Classe", "Cabelo", "Tom de pele", "Continuar", "Voltar"];
+// <<< NOVO: a aparência inteira vem de uma tabela (visual_opcoes, no scr_aparencia)
+visual_tab   = visual_opcoes();
+visual_i     = array_create(array_length(visual_tab), 0);   // opção escolhida em cada linha
+linha_visual = 0;
+linhas_criar = ["Nome", "Raça", "Classe", "Mudar aparência", "Sortear aparência", "Continuar", "Voltar"];
 
-criar = { nome: "", raca: 0, classe: 0, cabelo: 0, pele: 1 };
+criar = { nome: "", raca: 0, classe: 0 };
 linha_criar = 0;
 teclado_v   = undefined;   // teclado virtual (quando está jogando no controle)
 dif_sel     = 1;
@@ -54,15 +52,17 @@ atualizar_preview = function() {
     var _cl = global.lista_classes[criar.classe];
     preview = new Personagem((criar.nome == "") ? "Herói" : criar.nome, lista_racas[criar.raca]);
     preview.classe     = _cl;
-    preview.cor_cabelo = cores_cabelo[criar.cabelo];
-    preview.tom_pele   = criar.pele - 1;
+    for (var i = 0; i < array_length(visual_tab); i++)                              // <<< NOVO
+        preview[$ visual_tab[i].campo] = visual_tab[i].val[visual_i[i]];
     var _kit = global.classes[$ _cl].equip;
     for (var i = 0; i < array_length(_kit); i++) preview.equipar(_kit[i]);
 };
 
 comecar_aventura = function() {
+    var _visual = {};                                                               // <<< NOVO
+    for (var i = 0; i < array_length(visual_tab); i++) _visual[$ visual_tab[i].campo] = visual_tab[i].val[visual_i[i]];
     novo_jogo(criar.nome, lista_racas[criar.raca], global.lista_classes[criar.classe],
-              cores_cabelo[criar.cabelo], criar.pele - 1, dif_sel);
+              preview.cor_cabelo, preview.tom_pele, dif_sel, _visual);
     global.slot_atual = slot_novo;   // <<< NOVO: o jogo já nasce ligado ao slot escolhido
     saindo  = true;
     destino = asset_get_index("rm_vila");
@@ -120,6 +120,7 @@ var _equip = [
 ];
 for (var i = 0; i < array_length(lista_racas); i++) {
     var _p = new Personagem("", lista_racas[i]);
+    _p.classe = global.lista_classes[i mod array_length(global.lista_classes)];   // <<< NOVO: a classe dá a roupa
     for (var j = 0; j < array_length(_equip[i]); j++) _p.equipar(_equip[i][j]);
     array_push(desfile, _p);
 }

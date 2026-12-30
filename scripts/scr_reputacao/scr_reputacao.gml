@@ -139,7 +139,7 @@ function emote_desenhar() {
     var _a   = (_t > 125) ? 1 - (_t - 125) / 25 : 1;
     var _s   = 2 * _pop;                       // cada pixel do emote = 2 px da interface
     var _ox  = _sx - 7.5 * _s;
-    var _oy  = _sy - 16 - 13 * _s - min(_t, 40) * 0.15;
+    var _oy  = _sy - 30 - 13 * _s - min(_t, 40) * 0.15;
 
     var _px = global.emote_artes[$ global.emote];
     draw_set_alpha(_a);

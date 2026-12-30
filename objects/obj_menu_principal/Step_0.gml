@@ -112,7 +112,7 @@ switch (tela) {
                 linha_criar = i;
                 if (_clique) {
                     var _rot = linhas_criar[i];
-                    if (_rot == "Nome" || _rot == "Continuar" || _rot == "Voltar") _ok = true;
+                    if (_rot != "Raça" && _rot != "Classe") _ok = true;   // <<< NOVO: botões
                     else if (mouse_gui_x() >= 440) _dc = (mouse_gui_x() < 515) ? -1 : 1;
                 }
             }
@@ -140,11 +140,11 @@ switch (tela) {
             case "Classe":
                 if (_dc != 0) { criar.classe = ciclo(criar.classe + _dc, array_length(global.lista_classes)); _mudou = true; }
             break;
-            case "Cabelo":
-                if (_dc != 0) { criar.cabelo = ciclo(criar.cabelo + _dc, array_length(cores_cabelo)); _mudou = true; }
+            case "Mudar aparência":                                 // <<< NOVO
+                if (_ok) { tela = "aparencia"; linha_visual = 0; espera = 2; }
             break;
-            case "Tom de pele":
-                if (_dc != 0) { criar.pele = clamp(criar.pele + _dc, 0, 2); _mudou = true; }
+            case "Sortear aparência":                               // <<< NOVO
+                if (_ok) { visual_sortear(visual_tab, visual_i); _mudou = true; }
             break;
             case "Continuar":
                 if (_ok) { tela = "dificuldade"; dif_sel = 1; espera = 2; }
@@ -155,6 +155,34 @@ switch (tela) {
         }
         if (_mudou) atualizar_preview();
         if (tela == "criar" && (TECLA_VOLTAR || mouse_check_button_pressed(mb_right))) tela = "principal";
+    break;
+
+    // =================================================================
+    case "aparencia":                                               // <<< NOVO: uma linha para cada item da tabela
+        var _nv = array_length(visual_tab);      // depois da tabela vêm "Sortear tudo" e "Pronto"
+        var _dc = TECLA_DIR - TECLA_ESQ;
+        var _ok = TECLA_OK;
+        for (var i = 0; i < _nv + 2; i++) {
+            var _y = 70 + i * 19;
+            if (hover_em(244, _y - 9, 600, _y + 9)) {
+                linha_visual = i;
+                if (_clique) {
+                    if (i >= _nv) _ok = true;
+                    else if (mouse_gui_x() >= 400) _dc = (mouse_gui_x() < 495) ? -1 : 1;
+                }
+            }
+        }
+        linha_visual = ciclo(linha_visual + TECLA_BAIXO - TECLA_CIMA, _nv + 2);
+        if (linha_visual < _nv) {
+            if (_dc != 0) {
+                visual_i[linha_visual] = ciclo(visual_i[linha_visual] + _dc, array_length(visual_tab[linha_visual].val));
+                atualizar_preview();
+            }
+        } else if (_ok) {
+            if (linha_visual == _nv) { visual_sortear(visual_tab, visual_i); atualizar_preview(); }
+            else { tela = "criar"; espera = 2; }
+        }
+        if (TECLA_VOLTAR || mouse_check_button_pressed(mb_right)) { tela = "criar"; espera = 2; }
     break;
 
     // =================================================================

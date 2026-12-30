@@ -94,11 +94,11 @@ function dados_itens() {
         },
         // ---------------- CONSUMÍVEIS ----------------
         pocao_vida: {
-            nome: "Poção de Vida", tipo: "consumivel", cura: 25,
+            nome: "Poção de Vida", tipo: "consumivel", cura: 25, preco: 10,   // <<< NOVO: preço na loja (scr_loja)
             desc: "Recupera 25 de vida."
         },
         erva_curativa: {
-            nome: "Erva Curativa", tipo: "consumivel", cura: 10, icone: 2,   // <<< NOVO: frame do spr_itens_chao
+            nome: "Erva Curativa", tipo: "consumivel", cura: 10, preco: 5, icone: 2,   // <<< NOVO: frame do spr_itens_chao
             desc: "Recupera 10 de vida."
         },
         // ---------------- MATERIAIS ----------------   // <<< NOVO: usados na forja (scr_melhorias)

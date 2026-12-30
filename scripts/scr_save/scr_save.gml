@@ -28,6 +28,7 @@ function nome_local(_sala_nome) {
     switch (_sala_nome) {
         case "rm_vila":         return "Vila";
         case "rm_acampamento":  return "Acampamento";
+        case "rm_farmacia":     return "Farmácia";       // <<< NOVO
         case "rm_casa_vila":    return "Casa da Vila";   // <<< NOVO
     }
     return string_replace(_sala_nome, "rm_", "");
@@ -40,23 +41,45 @@ function personagem_para_save(_p) {
     return {
         nome: _p.nome, raca: _p.raca, classe: _p.classe, comp: _p.comp,
         cor_cabelo: _p.cor_cabelo ?? -1, tom_pele: _p.tom_pele,
+        visual: visual_para_save(_p),   // <<< NOVO: o resto da aparência (scr_aparencia)
         base: _p.base, nivel: _p.nivel, xp: _p.xp, vida: _p.vida, vigor: _p.vigor,
         equipado: _eq
     };
 }
 
+// Aparência -> dados simples. undefined não existe no arquivo, então vira -1   // <<< NOVO
+function visual_para_save(_p) {
+    var _d = {};
+    for (var i = 0; i < array_length(global.visual_campos); i++) {
+        var _c = global.visual_campos[i];
+        if (_c != "tom_pele" && _c != "cor_cabelo") _d[$ _c] = _p[$ _c] ?? -1;   // esses dois já ficam fora
+    }
+    return _d;
+}
+
+// Aparência guardada no save (saves antigos não têm tudo: ficam no padrão)   // <<< NOVO
+function aparencia_do_save(_p, _g) {
+    _p.classe     = _g.classe;
+    _p.cor_cabelo = (_g.cor_cabelo == -1) ? undefined : _g.cor_cabelo;
+    _p.tom_pele   = _g.tom_pele;
+    var _d = _g[$ "visual"] ?? {};
+    for (var i = 0; i < array_length(global.visual_campos); i++) {
+        var _v = _d[$ global.visual_campos[i]];
+        if (_v == undefined) continue;                       // save de antes desta opção
+        if (is_string(_v) || _v != -1) _p[$ global.visual_campos[i]] = _v;
+    }
+}
+
 // Dados do arquivo -> um personagem de verdade   // <<< NOVO (antes ficava dentro do carregar_jogo)
 function personagem_do_save(_g, _heroi) {
     var _p = new Personagem(_g.nome, _g.raca);
-    _p.classe     = _g.classe;
+    aparencia_do_save(_p, _g);   // <<< NOVO
     _p.comp       = _g[$ "comp"] ?? "";
     // saves antigos (antes dos companheiros): descobre pelo nome
     if (_p.comp == "" && !_heroi) {
         var _id = string_lower(_g.nome);
         if (variable_struct_exists(global.companheiros, _id)) { _p.comp = _id; flag_set("recrutado_" + _id); }
     }
-    _p.cor_cabelo = (_g.cor_cabelo == -1) ? undefined : _g.cor_cabelo;
-    _p.tom_pele   = _g.tom_pele;
     _p.base       = _g.base;
     _p.nivel      = _g.nivel;
     _p.xp         = _g.xp;
@@ -145,6 +168,7 @@ function save_info(_slot) {
         if (i > 0 && !variable_struct_exists(global.companheiros, _d.grupo[i][$ "comp"] ?? "")) continue;   // <<< NOVO: não é mais companheiro
         var _p = new Personagem(_d.grupo[i].nome, _d.grupo[i].raca);
         _p.comp = _d.grupo[i][$ "comp"] ?? "";
+        aparencia_do_save(_p, _d.grupo[i]);   // <<< NOVO: a faixa mostra o herói com a aparência dele
         array_push(_grupo, _p);
     }
 
@@ -207,6 +231,12 @@ function carregar_jogo(_slot) {
     var _res = _d[$ "reserva"] ?? [];             // <<< NOVO: saves antigos não têm reserva
     for (var i = 0; i < array_length(_res); i++)  array_push(global.reserva, personagem_do_save(_res[i], false));
     companheiros_conferir();                      // <<< NOVO: tira quem não é mais companheiro
+    // <<< NOVO: a chave_ferro saiu do chão e foi para o baú do leste da rm_vila. Num save em que esse baú
+    // já estava aberto e a chave não tinha sido pega, ela vai direto para a mochila.
+    if (flag("bau_rm_vila_37_13") && !flag("item_rm_vila_38_1") && !flag("bau_rm_vila2_33_17") && inv_contar("chave_ferro") == 0) {
+        inv_adicionar("chave_ferro");
+        flag_set("item_rm_vila_38_1");
+    }
 
     var _sala = asset_get_index(_d.sala);
     if (_sala == -1) _sala = asset_get_index("rm_vila");

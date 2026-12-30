@@ -70,6 +70,23 @@ function instancia_no_tile(_obj, _x, _y) {
     return _achou;
 }
 
+// A instância está na tela, ou perto o bastante para a sombra dela aparecer?   // <<< NOVO
+// (o mesmo limite vale para o desenho e para as sombras)
+function perto_da_tela() {
+    var _vx = camera_get_view_x(view_camera[0]), _vy = camera_get_view_y(view_camera[0]);
+    return x >= _vx - 112 && x <= _vx + CAM_W + 80 && y >= _vy - 80 && y <= _vy + CAM_H + 64;
+}
+
+// Este obj_telhado é o canto de cima, à esquerda, da casa? É ele que desenha a casa inteira.   // <<< NOVO
+// Procurar os vizinhos é caro e casa não anda: a conta é feita uma vez só e fica guardada.
+function telhado_canto() {
+    if (!variable_instance_exists(id, "canto")) {
+        canto = instancia_no_tile(obj_telhado, x - TILE, y) == noone
+             && instancia_no_tile(obj_telhado, x, y - TILE) == noone;
+    }
+    return canto;
+}
+
 function posicao_bloqueada(_x, _y) {
     if (_x < 0 || _y < 0 || _x >= room_width || _y >= room_height) return true;
     if (debug_pode_atravessar()) return false;   // F7 do modo debug   // <<< NOVO

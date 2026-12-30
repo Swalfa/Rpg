@@ -63,7 +63,7 @@ function sombras_desenhar() {
 
     for (var o = 0; o < array_length(global.sombra_objetos); o++) with (global.sombra_objetos[o]) {
         if (object_index == obj_fogueira || object_index == obj_bloqueio || object_index == obj_casa) continue;
-        if (x < _vx - 112 || x > _vx + CAM_W + 80 || y < _vy - 80 || y > _vy + CAM_H + 64) continue;   // fora da tela
+        if (!perto_da_tela()) continue;
 
         // <<< NOVO: móvel encostado na parede: só uma faixa escura nos pés
         if (object_is_ancestor(object_index, obj_movel) && sala_casa()) {

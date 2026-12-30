@@ -19,7 +19,7 @@
 // =====================================================================
 
 // Preço da poção do guarda depende da reputação
-function preco_pocao() { return rep_boa() ? 7 : 10; }
+function preco_pocao() { return loja_preco("pocao_vida"); }   // <<< NOVO: o mesmo preço da farmácia (scr_loja)
 
 // Fala de cumprimento que muda com a reputação (5 níveis: odiado..herói)
 function fala_por_reputacao(_odiado, _malvisto, _neutro, _respeitado, _heroi) {
@@ -481,7 +481,7 @@ function dados_dialogos() {
                     { texto: "Bom trabalho aí.", ir: "fim" }
                 ]
             },
-            vila:    { fala: "A praça, a feira do Nilo, o jardim da Sálvia e a fazenda, seguindo a estrada para o leste.", ir: "inicio" },
+            vila:    { fala: "A praça, a feira do Nilo, a farmácia de telhado azul-claro e a fazenda, seguindo a estrada para o leste.", ir: "inicio" },
             estrada: { fala: "Dá para ir até a fazenda. Depois dela desceu meio morro em cima do caminho. Até limparem, ninguém passa.", ir: "inicio" }
         },
 
@@ -526,6 +526,26 @@ function dados_dialogos() {
             // prepara a chegada da Kimi, que vai morar aqui
             novidade: { fala: "Tem uma mulher de cabelo preto que vive contando piada sozinha. Dizem que ela lutava num coliseu!", ir: "inicio" },
             poco:     { fala: "Dou a volta na vila inteira! Mas o poço é o melhor lugar: todo mundo busca água e eu sei de tudo primeiro.", ir: "inicio" }
+        },
+
+        // ---------- farmácia (rm_farmacia) ----------   // <<< NOVO
+        melissa: {
+            inicio: {
+                fala: function() { return fala_por_reputacao(
+                    "Dinheiro na mesa primeiro. Depois a gente conversa.",
+                    "Pode olhar. Mas olhe com os olhos, não com as mãos.",
+                    "Bem-vindo à farmácia! Corte, tombo ou mordida de aranha?",
+                    "Que bom ver você! Para quem cuida da vila, eu faço um desconto.",
+                    "Nosso herói! Sente, respire. Vou separar o melhor da casa."); },
+                opcoes: [
+                    { texto: "Quero comprar remédios.", ir: "fim", acao: function() { loja_abrir("farmacia"); } },
+                    { texto: "De onde vêm as ervas?", ir: "ervas" },
+                    { texto: "Qual a diferença entre eles?", ir: "diferenca" },
+                    { texto: "Até mais!", ir: "fim" }
+                ]
+            },
+            ervas:     { fala: "Do jardim da Sálvia e da beira da cerca da Zélia. Antes nasciam no caminho, mas eu colhi tudo: agora ninguém pisa em cima.", ir: "inicio" },
+            diferenca: { fala: "A erva é barata e recupera um pouco. A poção leva um dia inteiro no alambique, e recupera bem mais.", ir: "inicio" }
         },
 
         // ---------- fazenda ----------   // <<< NOVO

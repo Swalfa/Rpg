@@ -1,1 +1,0 @@
-itens = ["pocao_vida"];

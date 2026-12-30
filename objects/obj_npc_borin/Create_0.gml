@@ -2,7 +2,7 @@
 nome         = "Borin";
 raca         = "anao";
 dialogo_id   = "ferreiro";
-equipamentos = "cota_malha, machado_guerra";
 direcao      = DIR.BAIXO;
 retrato = "spr_retrato_borin";
+comp    = "borin";     // <<< NOVO: corpo próprio (spr_corpo_borin); não é companheiro
 event_inherited();

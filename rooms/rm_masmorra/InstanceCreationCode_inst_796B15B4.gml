@@ -1,2 +1,2 @@
-itens = ["machado_guerra"];
-ouro  = 15;
+itens = ["machado_guerra", "pocao_vida"];
+ouro  = 21;

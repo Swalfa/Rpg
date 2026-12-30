@@ -14,7 +14,7 @@ global.salas_escuras = ["rm_masmorra", "rm_masmorra2"];
 function sala_escura(_sala = room) { return array_get_index(global.salas_escuras, room_get_name(_sala)) != -1; }
 
 // Dentro de casa: luz quente, que acompanha a hora de leve. Fogo, velas e janelas iluminam.   // <<< NOVO
-global.salas_casa = ["rm_casa_vila", "rm_forja"];
+global.salas_casa = ["rm_casa_vila", "rm_forja", "rm_farmacia"];
 function sala_casa() { return array_get_index(global.salas_casa, room_get_name(room)) != -1; }
 
 function sala_ao_ar_livre() {
@@ -105,7 +105,7 @@ function luzes_lista() {
 
     with (obj_telhado) {
         // só o canto superior esquerdo representa a casa inteira
-        if (instancia_no_tile(obj_telhado, x - TILE, y) != noone || instancia_no_tile(obj_telhado, x, y - TILE) != noone) continue;
+        if (!telhado_canto()) continue;   // <<< NOVO: conta guardada
         var _janela = make_color_rgb(255, 200, 110);
         array_push(_r, { x: x + 67, y: y + 41, chao_x: x + 67, chao_y: y + 64, raio: 30, cor: _janela, forca: _escuro, halo: 0.25, sombra: false });
         if (variable_instance_exists(id, "casa_tipo") && casa_tipo == "forja") {
@@ -128,6 +128,10 @@ function luzes_lista() {
         raio: 104 + _treme, cor: make_color_rgb(255, 150, 70), forca: _escuro, halo: 0.35, sombra: true });
     with (obj_mesa)   array_push(_r, { x: x + 16, y: y - 8, chao_x: x + 16, chao_y: y + 12,
         raio: 46 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro * 0.8, halo: 0.3, sombra: false });
+    with (obj_balcao) array_push(_r, { x: x + 26, y: y - 8, chao_x: x + 26, chao_y: y + 12,       // <<< NOVO: vela da farmácia
+        raio: 52 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro * 0.8, halo: 0.3, sombra: false });
+    with (obj_alambique) array_push(_r, { x: x + 9, y: y - 6, chao_x: x + 9, chao_y: y + 12,
+        raio: 40 + _treme * 0.5, cor: make_color_rgb(130, 230, 140), forca: _escuro * 0.7, halo: 0.25, sombra: false });
     with (obj_comoda) array_push(_r, { x: x + 11, y: y - 9, chao_x: x + 11, chao_y: y + 14,
         raio: 38 + _treme * 0.5, cor: make_color_rgb(255, 205, 130), forca: _escuro * 0.8, halo: 0.25, sombra: false });
     var _dia = 1 - ciclo_luz_hora().escuro;

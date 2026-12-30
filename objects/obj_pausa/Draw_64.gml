@@ -3,8 +3,6 @@ usar_fonte();
 var _dourado = make_color_rgb(255, 220, 140);
 var _cinza   = make_color_rgb(180, 175, 195);
 var _verde   = make_color_rgb(120, 220, 120);
-var _ok      = tecla_da_acao("confirmar");
-var _vol     = tecla_da_acao("voltar");
 
 // fundo: o jogo continua aparecendo, escurecido
 ui_escurecer(0.55);   // <<< NOVO
@@ -59,7 +57,7 @@ switch (aba) {
             var _s = (i == membro);
             if (_s) desenhar_caixa(_r[0], _r[1], _r[2], _r[3]);
             else ui_moldura(UI.BOTAO, _r[0], _r[1], _r[2], _r[3], mouse_sobre(_r[0], _r[1], _r[2], _r[3]) ? 1 : 0.75);   // <<< NOVO
-            desenhar_personagem(_p, _r[0] + 6, _r[1] + 3, DIR.BAIXO, 0, 2);
+            desenhar_personagem(_p, _r[0] + 6, _r[1] + 3, DIR.BAIXO, 0, 2, 16);   // <<< NOVO: busto
             draw_set_halign(fa_left);
             draw_set_color(_s ? _dourado : c_white);
             draw_text(_r[0] + 44, _r[1] + 11, _p.nome);
@@ -76,7 +74,7 @@ switch (aba) {
         desenhar_caixa(204, 86, 352, cy2);
         ui_pedestal(278, 224, 52);   // <<< NOVO
         var _giros = [DIR.BAIXO, DIR.ESQUERDA, DIR.CIMA, DIR.DIREITA];
-        desenhar_personagem(_p, 278 - 64, 100, _giros[(tempo div 90) mod 4], tempo / 20, 8);
+        desenhar_personagem(_p, 278 - 40, 148, _giros[(tempo div 90) mod 4], tempo / 20, 5);   // <<< NOVO
         draw_set_halign(fa_center);
         draw_set_color(_dourado);
         draw_text(278, 252, _p.nome);
@@ -120,7 +118,7 @@ switch (aba) {
             draw_text(_colx + 20, _liny, _st[i][0]);
             draw_set_halign(fa_right);
             draw_set_color(c_white);
-            draw_text(_colx + 100, _liny, string(_p.stat(_st[i][1])));
+            draw_text((i mod 2 == 0) ? _colx + 100 : cx2 - 16, _liny, string(_p.stat(_st[i][1])));   // <<< NOVO: "Agilidade" encostava no número
         }
         draw_set_halign(fa_left);
         draw_set_color(_dourado);

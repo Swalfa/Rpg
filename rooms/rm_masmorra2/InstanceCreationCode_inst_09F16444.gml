@@ -1,1 +1,0 @@
-itens = ["erva_curativa"];

@@ -6,16 +6,19 @@
 function dados_classes() {
     global.classes = {
         guerreiro: {
+            roupa: "armadura", cor_roupa: make_color_rgb(176, 60, 52),   // <<< NOVO
             nome: "Guerreiro", desc: "Linha de frente. Aguenta pancada e bate forte.",
             equip: ["cota_malha", "espada_ferro", "escudo_madeira"],
             habilidades: [["corte_giratorio", 1], ["provocar", 3]]   // <<< NOVO: [id, nível em que aprende]
         },
         mago: {
+            roupa: "manto", cor_roupa: make_color_rgb(78, 92, 190),   // <<< NOVO
             nome: "Mago", desc: "Frágil, mas suas magias ignoram armaduras.",
             equip: ["manto_arcano", "cajado_carvalho", "amuleto_lua"],
             habilidades: [["bola_fogo", 1], ["lanca_gelo", 3]]   // <<< NOVO: [id, nível em que aprende]
         },
         ladino: {
+            roupa: "casaco", cor_roupa: make_color_rgb(92, 76, 104),   // <<< NOVO
             nome: "Ladino", desc: "Rápido e furtivo. Age antes de quase todos.",
             equip: ["capuz_couro", "tunica_linho", "adaga"],
             habilidades: [["golpe_duplo", 1], ["lamina_envenenada", 3]]   // <<< NOVO: [id, nível em que aprende]
@@ -47,7 +50,7 @@ function dificuldade() {
 }
 
 // Começa uma aventura nova do zero
-function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) {
+function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade, _visual = {}) {   // <<< NOVO: _visual
     global.dificuldade    = _dificuldade;
     global.flags          = {};
     global.viagem         = undefined;   // <<< NOVO
@@ -71,6 +74,8 @@ function novo_jogo(_nome, _raca, _classe, _cor_cabelo, _tom_pele, _dificuldade) 
     _heroi.classe     = _classe;
     _heroi.cor_cabelo = _cor_cabelo;
     _heroi.tom_pele   = _tom_pele;
+    var _campos = variable_struct_get_names(_visual);   // <<< NOVO: o que foi escolhido na tela de aparência
+    for (var i = 0; i < array_length(_campos); i++) _heroi[$ _campos[i]] = _visual[$ _campos[i]];
     var _kit = global.classes[$ _classe].equip;
     for (var i = 0; i < array_length(_kit); i++) _heroi.equipar(_kit[i]);
     _heroi.vigor = _heroi.vigor_max();   // <<< NOVO

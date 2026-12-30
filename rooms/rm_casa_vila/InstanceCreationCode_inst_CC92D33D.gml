@@ -1,3 +1,3 @@
 // Baú da casa vermelha
 itens = ["pocao_vida"];
-ouro  = 15;
+ouro  = 18;

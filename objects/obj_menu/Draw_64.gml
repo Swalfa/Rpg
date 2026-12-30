@@ -27,7 +27,7 @@ var _orig = _p.equipado[slot_sel];
 if (_previa != undefined) _p.equipado[slot_sel] = (_previa == "") ? undefined : _previa;
 var _giros = [DIR.BAIXO, DIR.ESQUERDA, DIR.CIMA, DIR.DIREITA];
 var _giro  = _giros[(current_time div 1500) mod 4];
-desenhar_personagem(_p, 106 - 64, 70, _giro, current_time / 300, 8);
+desenhar_personagem(_p, 106 - 48, 102, _giro, current_time / 300, 6);   // <<< NOVO: mais alto, escala menor
 _p.equipado[slot_sel] = _orig;
 
 draw_set_color(c_white);

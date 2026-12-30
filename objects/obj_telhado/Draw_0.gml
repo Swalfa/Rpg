@@ -1,7 +1,5 @@
 /// obj_telhado — Draw (filho de obj_parede: telhado)
-var _canto = instancia_no_tile(obj_telhado, x - TILE, y) == noone
-          && instancia_no_tile(obj_telhado, x, y - TILE) == noone;
-if (_canto) {
+if (telhado_canto() && perto_da_tela()) {   // <<< NOVO: a conta dos vizinhos fica guardada (scr_util)
     var _noite = (global.hora >= 18.5 || global.hora < 5.5);
     var _tipo  = variable_instance_exists(id, "casa_tipo") ? casa_tipo : "casa";
     // <<< NOVO: casa_tipo = "verde" usa o spr_casa_verde. Para outra cor, basta criar spr_casa_<cor>

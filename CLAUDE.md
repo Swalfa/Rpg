@@ -37,10 +37,10 @@
   - controle Xbox/PS com `global.pad` e `global.pad_tipo`.
 - **Mouse na interface:** `hover_em`, `clique_em`, `mouse_sobre`, `mouse_gui_x()`. Interface desenhada com `desenhar_caixa(x1, y1, x2, y2)`.
 - **Origem dos sprites: sempre Middle Centre** (pedido do Pedro). O `x, y` dos objetos continua sendo o **canto superior esquerdo do tile** (colisão, portas e saves dependem disso). Para desenhar, use `desenhar_canto(spr, frame, x, y, escala)` (`scr_desenho`), que compensa a origem; `draw_sprite` direto sai deslocado meio sprite.
-- **Sprites são opcionais:** o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Assim o jogo roda sem arte.
+- **Sprites são opcionais** em inimigos, portas, retratos e peças novas: o código procura com `asset_get_index("spr_...")` e, se não existir, desenha um provisório. Personagem sem corpo próprio usa o da raça (`spr_corpo_<raça>`), que precisa existir.
 - **Salas:** `rm_boot` (só o `obj_jogo`, persistente, **sempre começar por ela**), `rm_menu`, `rm_vila`, `rm_acampamento`, `rm_combate`, `rm_casa_vila` (interior da casa vermelha da vila), `rm_vila2` (segunda vila, "Campo-Claro", **nome provisório**).
   - **Caminho:** saída leste da `rm_vila` (tile 39,10) <-> entrada oeste da `rm_vila2` (tile 0,10), com `obj_porta` invisível. A passagem só abre depois de resolver o bandido (`flag_req` aceita várias flags, `"a|b|c"`, basta uma), porque dá para contornar o muro pelo mato. O leste da `rm_vila2` vai até a fazenda; depois dela está fechado (deslizamento), reservado para o futuro.
-  - **Moradores da `rm_vila2`:** Rurik (vigia), Nilo (feirante, futura loja), Sálvia (herborista), Brasa (dá a pista da Kimi), Tobias e Zélia (fazendeiros).
+  - **Moradores da `rm_vila2`:** Rurik (vigia), Nilo (feirante, futura loja), Sálvia (herborista), Brasa (dá a pista da Kimi), Tobias e Zélia (fazendeiros), Melissa (farmacêutica, na `rm_farmacia`).
   - **Casa de outra cor:** `casa_tipo = "verde"` no Creation Code do telhado do canto usa `spr_casa_verde`; outra cor = `spr_casa_<cor>`.
   - **Placas:** `obj_placa_trilha` com `dialogo_id` no Creation Code.
   - Ainda sem uso no jogo: `Caverna`, `Room6` a `Room10`, `Room6_Savio`, `Room8_Savio`.
@@ -99,8 +99,7 @@
 - **Bram não é mais companheiro** (pedido do Pedro): virou o ferreiro da `rm_forja`. O mago agora começa com a Mira. `companheiros_conferir()` tira do grupo, ao carregar um save, quem não está em `global.companheiros` e devolve o equipamento à mochila.
 - **Kimi:** humana, assassina, ex-lutadora de coliseu; engraçada, estrategista, odeia ficar sozinha. Adaga `presa_violeta` (envenena). Só pelo debug (**Ctrl+K**) até a **segunda vila**, onde ela mora, existir. Ainda sem retrato.
 - **Corpo próprio:** `spr_corpo_<companheiro>` tem prioridade sobre `spr_corpo_<raça>`. Existem para Lyra, Mira, Kimi, Dagna e Bram (que é só NPC); o NPC da vila usa o mesmo corpo com `comp = "<id>"` no Create.
-- **Equipar não muda a aparência** (pedido do Pedro): `desenhar_personagem` só desenha as peças de quem tem `figurino = true`, que são os NPCs comuns (guarda, Borin, bandido).
-- **Camada da frente:** `spr_frente_<corpo>` (opcional) é desenhada por cima da armadura; hoje só a barba (`anao`, `bram`).
+- **Equipar não muda a aparência** (pedido do Pedro): só os status.
 
 ### Tela de saves (detalhes)
 - **Estilo Hollow Knight** (pedido do Pedro): 4 faixas com o cenário do lugar salvo, "Apagar" ao lado e confirmação dentro da faixa. Mostra **% da história**; **sem** dinheiro e **sem** vida.
@@ -121,7 +120,7 @@
   - `caverna`, `escada_desce`, `escada_sobe`, `tapete`, `invisivel` — modo **"pisar"**: é só andar em cima.
 - **Desenho:** quem alinha é o `ox`/`oy` da tabela (contado do canto do tile) (portas altas `oy: -8`; caverna `-8, -16`).
 - **Exemplo pronto:** a porta da casa vermelha (`rm_vila`, tile 21,5) leva a `rm_casa_vila`, e o tapete de lá volta para a vila.
-- **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). A `chave_ferro` está no chão da `rm_vila` (38,1) e abre o baú trancado da `rm_vila2`. Ainda não há porta trancada.
+- **Chaves:** `chave_ferro`, `chave_dourada`, `chave_masmorra` (`scr_dados_itens`, tipo `"chave"`). A `chave_ferro` está no baú da `rm_vila` (37,13) e abre o baú trancado da `rm_vila2`. Ainda não há porta trancada.
 - **Trancas:** o herói chega um tile para dentro, nunca em cima da saída. Uma porta destrancada vira a flag `"porta_" + id_porta`.
 
 ### Baús e itens no chão (detalhes)
@@ -134,10 +133,17 @@
 ### Vilas (detalhes)
 - **Chão** (`ts_vila`), uma camada por cima da outra: `Map` (grama e manchas de tom), `Estrada` (terra e horta), `Calcada` (pedra) e `Detalhes` (flores, cogumelos...). Lagos e muros ficam na `Colisao`, porque bloqueiam.
 - **Bordas:** cada terreno tem 15 tiles de borda, um para cada combinação de cantos. A ordem está em `spr_tiles_vila`.
-- **Casas:** `casa_tipo` = `verde`, `azul`, `palha`, `celeiro` ou `forja` no Creation Code do telhado do canto; sem nada, vermelha. A janela e a porta ficam sempre no mesmo lugar do sprite 80x64 (a luz depende disso).
+- **Casas:** `casa_tipo` = `verde`, `azul`, `palha`, `celeiro`, `farmacia` ou `forja` no Creation Code do telhado do canto; sem nada, vermelha. A janela e a porta ficam sempre no mesmo lugar do sprite 80x64 (a luz depende disso).
 - **Coisas da rua** (filhas de `obj_movel`): `obj_banco_praca`, `obj_canteiro`, `obj_arbusto`, `obj_arbusto_flor`, `obj_rocha`, `obj_feno`, `obj_lenha`, `obj_carroca`, `obj_espantalho`.
 - **Árvores** 32x40: o tipo depende da posição; ficam transparentes com o herói atrás. `obj_cerca` se vira sozinha conforme as vizinhas.
 - `jogador_desprender()` tira o herói de um save antigo de cima de algo que passou a bloquear.
+
+### Lojas e farmácia (detalhes)
+- **`scr_loja` + `obj_loja`:** tela de compra que serve para qualquer loja. Loja nova = uma entrada em `global.lojas` e `loja_abrir("nome")` numa conversa. O preço é o campo `preco` do item; boa reputação dá 30% de desconto (`loja_preco`).
+- **Farmácia:** porta na `rm_vila2` (16,5) -> `rm_farmacia`. A **Melissa** vende erva e poção. O guarda da `rm_vila` usa o mesmo preço.
+- **Balcão:** com um `obj_balcao` entre o herói e o NPC, "confirmar" fala com quem está do outro lado.
+- **Itens no chão:** saíram de todas as salas (pedido do Pedro): ou estão à venda, ou nos baús. O `obj_item_chao` continua no projeto, sem uso.
+- Som opcional: `snd_compra`.
 
 ### Rotina dos moradores e fazenda (detalhes)
 - **`scr_rotina`:** `global.rotinas` diz o que cada morador faz (`casa`, `periodos` com hora e `paradas`). Para um NPC andar: `rotina = "<nome>"` no Create e uma entrada lá. `parada(x, y, dir, segundos, faz)`; `lavoura(x1, y1, x2, y2, segundos, faz)` sorteia uma planta da área. `faz` = `""`, `"enxada"` ou `"regar"`.
@@ -201,7 +207,11 @@
   - corpos e equipamentos com **16 frames** (4 por direção, na ordem baixo, esquerda, direita, cima);
   - `quadro_dir(spr, dir, anim)` calcula o frame e funciona com sprites de 8 ou 16 frames;
   - `anim += 0.25` por frame andando (2 desenhos por tile).
-- **Padrão da Kimi (pedido do Pedro):** todos os corpos e inimigos 16x16 seguem o estilo dela: contorno escuro contínuo, cabeça arredondada, cabelo com brilho, roupa com gola e cinto. Ao andar, os quadros 1 e 3 sobem 1 px **sem cortar o topo da cabeça**.
+- **Personagens 16x24** (escolha do Pedro): cabeça grande, olhos de 2 px, contorno contínuo, roupa em camadas. O `x, y` continua sendo o tile dos pés; o desenho sobra 8 px para cima (`desenhar_camada`). Nos quadros 1 e 3 o corpo sobe 1 px. Inimigos ainda são 16x16.
+- **Aparência do herói** (`scr_aparencia`): `desenhar_heroi` monta as peças das folhas `spr_visual_*` (roupas, cabelos, barbas, marcas, chapeus, acessorios, racas): uma linha por peça, 16 quadros de 16x24 em células de 18x26 (1 px vazio em volta). As peças são cinza e recebem a cor no desenho. **Peça nova:** linha no fim da folha + id no fim da lista em `global.visual` + nome em `visual_opcoes()` (tela, sorteio e prévia usam essa tabela). **Opção nova:** campo no `Personagem`, em `global.visual_campos` (save) e em `visual_opcoes()`. Padrões: `penteado`, `barba`, `baixo`, `cor_olhos` em `scr_dados_racas`; `roupa` e `cor_roupa` nas classes.
+- **NPC novo:** `spr_corpo_<nome>` + `comp = "<nome>"` no Create. Os `spr_eq_*` (16x16) não são mais usados.
+- **Desempenho:** no Draw de objeto que se repete muito, comece com `if (!perto_da_tela()) exit;` e guarde contas de vizinhos (veja `telhado_canto()`): `instancia_no_tile` percorre todas as instâncias.
+- **Retratos sem sprite** mostram o busto: `desenhar_personagem(..., 16)`.
 - **Sprites das portas:** `spr_porta_*`, `spr_cadeado`, `spr_chaves`, `spr_piso_madeira`, `spr_piso_pedra`, `spr_parede_interior` (todos importados).
 - **Pasta `Tilesets`** (Asset Browser): os tilesets (`Acampamento`, `ts_interior`, `ts_masmorra`, `ts_praia`, `ts_vila`); as imagens deles ficam em `Tilesets/Imagens`. Tileset novo vai para lá.
 - **Tileset de interiores:** `ts_interior` (8 por linha). O **tile 0 de um tileset nunca é desenhado**, por isso o primeiro fica vazio: 1, 2, 7 piso de madeira; 3, 4, 8 piso de pedra; 9-12 piso com a sombra da parede; 13-16 jardim; 17-18 moita; 19-20 caminho; depois as paredes da casa e as da forja (cima, baixo, cantos, topo e vão da porta).
@@ -212,9 +222,8 @@
 - Correção de aviso: `_sx` duplicado no Draw GUI da pausa (agulha da bússola renomeada para `_agx`/`_agy`).
 
 ## Pendências e ideias combinadas
-- **Cor do cabelo e tom de pele** não aparecem no personagem: só valem para o boneco provisório, e agora todas as raças têm sprite.
 - **Próximos passos sugeridos, nesta ordem:**
-  1. **loja** (hoje o ouro só é gasto em diálogos);
+  1. **loja do Nilo** (a tela já existe: `scr_loja`; falta só a lista dele e a conversa);
   2. diário de missões (aba na pausa, usando flags);
   3. interiores (casas da `rm_vila2`, porão); `rm_casa_vila` serve de modelo;
   4. rotina dos NPCs pelo dia/noite (**pronta** na `rm_vila2`: `scr_rotina`);

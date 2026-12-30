@@ -25,9 +25,9 @@ if (_spr_ret != -1) {
         (_rx1 + _rx2) / 2 - sprite_get_width(_spr_ret) * _esc / 2,
         (_ry1 + _ry2) / 2 - sprite_get_height(_spr_ret) * _esc / 2, _esc);
 } else if (orador.pers != undefined) {
-    // Sem retrato: usa o próprio boneco ampliado (com os equipamentos dele)
+    // Sem retrato: usa o rosto do próprio boneco, ampliado
     var _passo = _digitando ? floor(current_time / 150) : 0;
-    desenhar_personagem(orador.pers, _rx1 + 8, _ry1 + 14, DIR.BAIXO, _passo, 7);
+    desenhar_personagem(orador.pers, _rx1 + 8, _ry1 + 14, DIR.BAIXO, _passo, 7, 16);   // <<< NOVO: busto
 } else {
     // Narrador / fogueira: a própria fogueira do acampamento, com um clarão atrás   // <<< NOVO
     var _cx = (_rx1 + _rx2) / 2, _cy = (_ry1 + _ry2) / 2;

@@ -118,18 +118,56 @@ switch (tela) {
 
     // -----------------------------------------------------------------
     case "criar":
+    case "aparencia":   // <<< NOVO
     case "nome":
     case "teclado":
         // prévia do personagem
         desenhar_caixa(40, 56, 230, 300);
         ui_pedestal(135, 212, 62);                                            // <<< NOVO
         var _giros = [DIR.BAIXO, DIR.ESQUERDA, DIR.CIMA, DIR.DIREITA];
-        desenhar_personagem(preview, 135 - 72, 70, _giros[(_t div 90) mod 4], _t / 20, 9);
+        desenhar_personagem(preview, 135 - 48, 118, _giros[(_t div 90) mod 4], _t / 20, 6);   // <<< NOVO
         draw_set_halign(fa_center);
         draw_set_color(_dourado);
         draw_text(135, 246, preview.nome);
         draw_set_color(_cinza);
         draw_text(135, 268, global.racas[$ preview.raca].nome + " " + global.classes[$ preview.classe].nome);
+
+        // <<< NOVO: tela "Mudar aparência": a tabela inteira, de cima a baixo
+        if (tela == "aparencia") {
+            desenhar_caixa(244, 56, 600, 352);
+            var _nv = array_length(visual_tab);
+            for (var i = 0; i < _nv + 2; i++) {
+                var _y = 70 + i * 19, _s = (i == linha_visual);
+                if (_s) ui_selecao(252, _y - 9, 592, _y + 9);
+                draw_set_color(_s ? _dourado : _cinza);
+                if (i >= _nv) {
+                    var _b = (i == _nv) ? "Sortear tudo" : "Pronto";
+                    draw_set_halign(fa_center);
+                    draw_text(422, _y, _b);
+                    if (_s) { ui_seta(356, _y, 1); ui_seta(488, _y, -1); }
+                    continue;
+                }
+                var _t2 = visual_tab[i];
+                draw_set_halign(fa_left);
+                draw_text(262, _y, _t2.rot);
+                draw_set_halign(fa_center);
+                draw_text(500, _y, _t2.nomes[visual_i[i]]);
+                if (_s) { ui_seta(416, _y, -1); ui_seta(584, _y, 1); }
+                if (_t2.cor) {                                   // quadradinho com a cor
+                    var _qx = 500 - string_width(_t2.nomes[visual_i[i]]) / 2 - 16;
+                    draw_set_color(visual_cor(preview, _t2.campo));
+                    draw_rectangle(_qx, _y - 5, _qx + 10, _y + 5, false);
+                    draw_set_color(c_white);
+                    draw_rectangle(_qx, _y - 5, _qx + 10, _y + 5, true);
+                }
+            }
+            desenhar_caixa(40, 308, 230, 352);
+            draw_set_halign(fa_center);
+            draw_set_color(_cinza);
+            texto_ajustado(135, 322, "Esq./Dir. ou setas: mudar", 172);
+            draw_text(135, 338, "Esc: pronto");
+            break;
+        }
 
         // opções
         desenhar_caixa(244, 56, 600, 232);
@@ -140,10 +178,11 @@ switch (tela) {
             if (_s) ui_selecao(252, _y - 10, 592, _y + 10);                   // <<< NOVO
             draw_set_color(_s ? _dourado : _cinza);
 
-            if (_rot == "Continuar" || _rot == "Voltar") {
+            if (_rot != "Nome" && _rot != "Raça" && _rot != "Classe") {   // <<< NOVO: botões
                 draw_set_halign(fa_center);
                 draw_text(422, _y, _rot);
-                if (_s) { ui_seta(422 - 48, _y, 1); ui_seta(422 + 48, _y, -1); }
+                var _lb = string_width(_rot) / 2 + 14;   // <<< NOVO
+                if (_s) { ui_seta(422 - _lb, _y, 1); ui_seta(422 + _lb, _y, -1); }
                 continue;
             }
             draw_set_halign(fa_left);
@@ -157,8 +196,6 @@ switch (tela) {
                 break;
                 case "Raça":        _v = global.racas[$ lista_racas[criar.raca]].nome; break;
                 case "Classe":      _v = global.classes[$ global.lista_classes[criar.classe]].nome; break;
-                case "Cabelo":      _v = nomes_cabelo[criar.cabelo]; break;
-                case "Tom de pele": _v = nomes_pele[criar.pele]; break;
             }
             draw_set_halign(fa_center);
             draw_text(515, _y, _v);
@@ -167,15 +204,6 @@ switch (tela) {
                 ui_seta(582, _y, 1);
             }
 
-            // amostra de cor do cabelo
-            if (_rot == "Cabelo") {
-                var _cor = cores_cabelo[criar.cabelo] ?? global.racas[$ lista_racas[criar.raca]].cor_cabelo;
-                var _sx = 515 - string_width(_v) / 2 - 18;
-                draw_set_color(_cor);
-                draw_rectangle(_sx, _y - 5, _sx + 10, _y + 5, false);
-                draw_set_color(c_white);
-                draw_rectangle(_sx, _y - 5, _sx + 10, _y + 5, true);
-            }
         }
 
         // informações da raça, classe e status

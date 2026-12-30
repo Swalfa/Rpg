@@ -3,8 +3,8 @@
 nome         = "Nilo";
 raca         = "halfling";
 dialogo_id   = "nilo";
-equipamentos = "tunica_linho";
 direcao      = DIR.BAIXO;
 retrato = "spr_retrato_nilo";
 rotina  = "nilo";     // <<< NOVO: anda pela vila durante o dia (scr_rotina)
+comp    = "nilo";     // <<< NOVO: corpo próprio (spr_corpo_nilo); não é companheiro
 event_inherited();

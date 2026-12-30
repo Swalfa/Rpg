@@ -1,4 +1,5 @@
 /// obj_arvore — Draw (filho de obj_parede)
+if (!perto_da_tela()) exit;   // <<< NOVO: são centenas; as que estão longe não precisam de conta nenhuma
 // Quatro árvores (32x40): spr_arvore = carvalho e pinheiro; spr_arvore_extra = árvore clara e macieira.
 // A conta com a posição sorteia uma delas, mas sempre a mesma no mesmo tile.   // <<< NOVO
 var _k = floor(frac(abs(sin(x * 12.9898 + y * 78.233) * 437.585)) * 10);   // 0 a 9, sem padrão visível

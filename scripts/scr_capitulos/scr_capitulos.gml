@@ -31,6 +31,7 @@ function dados_capitulos() {
         rm_vila: "Vila de Pedra-Funda",
         rm_vila2: "Vila de Campo-Claro",   // <<< NOVO: nome provisório
         rm_acampamento: "Acampamento",
+        rm_farmacia: "Farmácia da Melissa",   // <<< NOVO
         rm_forja: "Forja do Borin",   // <<< NOVO
         rm_masmorra: "Mina Velha",
         rm_masmorra2: "Coração da Mina",

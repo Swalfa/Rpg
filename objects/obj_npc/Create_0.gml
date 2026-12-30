@@ -5,7 +5,6 @@ if (!variable_instance_exists(id, "nome"))          nome = "Aldeão";
 if (!variable_instance_exists(id, "raca"))          raca = "humano";
 if (!variable_instance_exists(id, "dialogo_id"))    dialogo_id = "guarda";
 if (!variable_instance_exists(id, "retrato"))       retrato = "";        // nome de um sprite (opcional)
-if (!variable_instance_exists(id, "equipamentos"))  equipamentos = "";   // ex: "cota_malha, espada_ferro"
 if (!variable_instance_exists(id, "direcao"))       direcao = DIR.BAIXO;
 if (!variable_instance_exists(id, "sumir_se_flag")) sumir_se_flag = "";
 if (!variable_instance_exists(id, "rotina"))        rotina = "";         // <<< NOVO: nome em global.rotinas (scr_rotina)
@@ -25,14 +24,7 @@ if (flag_alguma(sumir_se_flag)) {   // aceita várias: "flag_a|flag_b"
 }
 
 pers = new Personagem(nome, raca);
-if (variable_instance_exists(id, "comp")) pers.comp = comp;   // <<< NOVO: usa o corpo próprio do companheiro
-pers.figurino = (pers.comp == "");   // <<< NOVO: NPC comum aparece vestido; companheiro usa o corpo próprio
-if (equipamentos != "") {
-    var _lista = string_split(equipamentos, ",");
-    for (var i = 0; i < array_length(_lista); i++) {
-        pers.equipar(string_trim(_lista[i]));
-    }
-}
+if (variable_instance_exists(id, "comp")) pers.comp = comp;   // <<< NOVO: qual corpo usar (spr_corpo_<comp>)
 
 dir   = direcao;
 depth = -y;

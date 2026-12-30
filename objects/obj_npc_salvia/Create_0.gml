@@ -3,8 +3,8 @@
 nome         = "Sálvia";
 raca         = "elfo";
 dialogo_id   = "salvia";
-equipamentos = "manto_arcano";
 direcao      = DIR.BAIXO;
 retrato = "spr_retrato_salvia";
 rotina  = "salvia";     // <<< NOVO: anda pela vila durante o dia (scr_rotina)
+comp    = "salvia";     // <<< NOVO: corpo próprio (spr_corpo_salvia); não é companheiro
 event_inherited();

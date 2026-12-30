@@ -20,7 +20,6 @@ enum ICONE {
 }
 
 #macro UI_OURO    make_color_rgb(255, 220, 140)
-#macro UI_APAGADO make_color_rgb(180, 175, 195)
 
 // Desenha uma moldura de qualquer tamanho sem esticar os cantos ("9 fatias"):
 // os 4 cantos ficam inteiros, os lados esticam numa direção só e o meio, nas duas.
